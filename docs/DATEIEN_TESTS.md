@@ -33,6 +33,7 @@ Alle Testdateien. Die Beschreibung ist jeweils der Kopfkommentar der Datei.
 | [test_fake_tutor_client.py](../client/tests/net/test_fake_tutor_client.py) |  |
 | [test_fake_levels.py](../client/tests/net/test_fake_levels.py) | The offline helper uses the same kind of exercise per level as the learning server. |
 | [test_http_token.py](../client/tests/net/test_http_token.py) | The device token only goes to the learning server when it is the administration itself. |
+| [test_live_reconnect.py](../client/tests/net/test_live_reconnect.py) | Saving the administration reconnects the running app, as a restart would. |
 | [test_reconnect.py](../client/tests/net/test_reconnect.py) | WebSocket reconnect backoff and adaptive health-check interval. |
 
 ## `client/tests/ui/`

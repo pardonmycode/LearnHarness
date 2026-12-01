@@ -72,12 +72,20 @@ class HttpTutorClient(HttpRestClient):
             experience_level=experience_level,
         ).model_dump()
 
+        token = self.token
+
         def finished(data: dict[str, object]) -> None:
+            if token != self.token:
+                return  # asked for before use_token(); a newer request is on its way
             session = SessionInfo.model_validate(data)
             self.session_id = session.session_id
             self.session_started.emit(session)
 
-        self._request("POST", "/sessions", payload, finished)
+        def failed(error: ClientError) -> None:
+            if token == self.token:
+                self.error.emit(error)
+
+        self._request("POST", "/sessions", payload, finished, failed)
 
     def send_message(self, message: StudentMessage) -> None:
         raw = message.model_dump_json().encode("utf-8")
@@ -160,6 +168,17 @@ class HttpTutorClient(HttpRestClient):
         # A question that could not be delivered is dropped; the child already saw the error.
         self._pending_message = None
         self._schedule_reconnect()
+
+    def use_token(self, token: str) -> None:
+        """Switch to another device token; the old session and its WebSocket end here."""
+        self.cancel()
+        self._outage_reported = True  # closing on purpose is no lost connection
+        self.socket.abort()
+        self._outage_reported = False
+        self._reconnect_attempt = 0
+        self._stream_url = None
+        self.session_id = None
+        self.token = token.strip()
 
     def cancel(self) -> None:
         self._pending_message = None

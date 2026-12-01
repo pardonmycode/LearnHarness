@@ -101,6 +101,10 @@ class TutorPanel(QWidget):
         self._online = True
         self._streaming = False
 
+    @property
+    def streaming(self) -> bool:
+        return self._streaming
+
     def set_available(self, online: bool) -> None:
         """Offline: the question stays in the input field, only sending is paused."""
         self._online = online

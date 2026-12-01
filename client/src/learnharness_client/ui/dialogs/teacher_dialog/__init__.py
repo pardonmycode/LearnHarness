@@ -31,6 +31,7 @@ class TeacherDialog(QDialog):
     """Only reachable after :func:`unlock_teacher_area` returned ``True``."""
 
     level_changed = pyqtSignal(str, int)  # profile_id, max unlocked level
+    connection_changed = pyqtSignal()  # see AdminDialog
 
     def __init__(
         self,
@@ -186,12 +187,14 @@ class TeacherDialog(QDialog):
         self.refresh()
 
     def _open_admin(self) -> None:
-        AdminDialog(
+        dialog = AdminDialog(
             self.settings,
             self,
             suggested_url=self.server_url,
             cli_url=self.cli_server_url,
-        ).exec()
+        )
+        dialog.connection_changed.connect(self.connection_changed)
+        dialog.exec()
         self.refresh()
         profile_id = self.current_profile_id
         self.level_changed.emit(profile_id, self.settings.max_unlocked_learning_level(profile_id))

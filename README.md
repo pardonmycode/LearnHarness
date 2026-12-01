@@ -71,7 +71,8 @@ Kinder-PC (App) ──HTTP/WebSocket + Gerätetoken──► Server (Django)
 - Level setzen oder senken, Fortschritt zurücksetzen, Profile löschen (nur ohne zentrale
   Verwaltung – sonst passiert das im Admin).
 - **Zentrale Verwaltung …**: Serveradresse, Name des PCs und „Zugang anfragen“ (oder ein
-  vorhandener Gerätetoken) sowie optional die Gruppe dieses PCs.
+  vorhandener Gerätetoken) sowie optional die Gruppe dieses PCs. Nach dem Speichern, Genehmigen
+  oder Trennen verbindet sich die App sofort neu, ohne Neustart.
 
 ### Weitere Bedienung
 - Einstellungen: Lernserver-Adresse, Schriftgröße, helles/dunkles Design, automatisches Speichern,

@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from learnharness_protocol import MissionList
 from PyQt6.QtCore import QByteArray
 from PyQt6.QtWidgets import QDialog, QHBoxLayout, QMessageBox, QSplitter
 
 from learnharness_client import design
+from learnharness_client.admin_sync import AdminSync
 from learnharness_client.net.http_tutor_client import HttpTutorClient
 from learnharness_client.net.http_tutor_client.helpers import same_server
+from learnharness_client.net.tutor_client import ClientError
 
 from ...texts import T
 from ..dialogs.backup_dialog import BackupDialog
@@ -91,15 +94,62 @@ class WindowDialogs:
             cli_server_url=self.cli_server_url,
         )
         dialog.level_changed.connect(self._teacher_level_changed)
+        dialog.connection_changed.connect(self._connection_changed)
         dialog.exec()
+
+    def _connection_changed(self) -> None:
+        """The administration was saved or disconnected: same state as after a restart."""
+        if self.admin_sync is not None:
+            self.admin_sync.client.progress_received.disconnect(self._progress_received)
+        self.admin_sync = AdminSync.from_settings(self.settings)
+        self._connect_admin_sync()
+        profile_id = self.student_profile.profile_id
+        self._teacher_level_changed(
+            profile_id, self.settings.max_unlocked_learning_level(profile_id)
+        )
+        if self.admin_sync is not None:
+            self.admin_sync.fetch_progress(profile_id)
         self._use_device_token()
 
+    def _connect_admin_sync(self) -> None:
+        sync = self.admin_sync
+        if sync is None:
+            self.mission_panel.set_assigned(MissionList())
+            return
+
+        def show_missions(listing: MissionList) -> None:
+            if sync is self.admin_sync:  # not a late answer from the previous server
+                self.mission_panel.set_assigned(listing)
+
+        sync.client.progress_received.connect(self._progress_received)
+        # The copy on this PC first (offline), then the current list from the server.
+        profile_id = self.student_profile.profile_id
+        show_missions(sync.cached_missions(profile_id))
+        sync.fetch_missions(profile_id, show_missions)
+
     def _use_device_token(self) -> None:
-        """A PC approved just now: the learning helper uses the new access without a restart."""
-        if isinstance(self.tutor_client, HttpTutorClient) and same_server(
-            self.server_url, self.settings.admin_url
-        ):
-            self.tutor_client.token = self.settings.admin_token.strip()
+        """The learning helper uses the new access and gets the session it may be missing."""
+        client = self.tutor_client
+        if not isinstance(client, HttpTutorClient):
+            return
+        # Only the administration itself may see the token (see same_server()).
+        same = same_server(self.server_url, self.settings.admin_url)
+        token = self.settings.admin_token.strip() if same else ""
+        if token != client.token:
+            client.use_token(token)
+            self.session_id = None
+            self.diagnostics.set_session(None)
+            if (
+                self._response_owner is not None
+                or self._awaiting_learn_response
+                or self.learn_round_active
+                or self.tutor_panel.streaming
+            ):
+                # The answer will not come any more; no panel may keep waiting for it.
+                self._client_error(ClientError(T.NET_CONNECTION_LOST, "reconnected"))
+        if self.session_id is None:
+            self._start_session()
+        client.check_health()
 
     def _teacher_level_changed(self, profile_id: str, level: int) -> None:
         if profile_id == self.student_profile.profile_id:

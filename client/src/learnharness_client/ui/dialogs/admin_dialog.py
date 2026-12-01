@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
@@ -32,6 +33,8 @@ SYNC_MESSAGES = {
 
 
 class AdminDialog(QDialog):
+    connection_changed = pyqtSignal()  # saved or disconnected: the app reconnects at once
+
     def __init__(
         self,
         settings: AppSettings,
@@ -130,6 +133,7 @@ class AdminDialog(QDialog):
             finally:
                 self.save_button.setEnabled(True)
         self._show(result)
+        self.connection_changed.emit()
         return result
 
     def _say(self, text: str, state: str) -> None:
@@ -179,3 +183,4 @@ class AdminDialog(QDialog):
         self.settings.admin_token = ""
         self.settings.admin_group = ""
         self._show(SyncResult.DISABLED)
+        self.connection_changed.emit()

@@ -135,12 +135,7 @@ class WindowActions:
         )
         self.mission_panel.mission_completed.connect(self._mission_completed)
         self.mission_panel.help_requested.connect(self._open_tutor)
-        if self.admin_sync is not None:
-            self.admin_sync.client.progress_received.connect(self._progress_received)
-            # The copy on this PC first (offline), then the current list from the server.
-            profile_id = self.student_profile.profile_id
-            self.mission_panel.set_assigned(self.admin_sync.cached_missions(profile_id))
-            self.admin_sync.fetch_missions(profile_id, self.mission_panel.set_assigned)
+        self._connect_admin_sync()
 
     def _refresh_recent_menu(self) -> None:
         self.recent_menu.clear()

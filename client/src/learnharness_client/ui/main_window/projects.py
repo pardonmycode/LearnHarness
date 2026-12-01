@@ -70,17 +70,22 @@ class ProjectActions:
         self._refresh_scene_view()
         self.project_status.setText(project.name)
         self.setWindowTitle(T.PROJECT_TITLE.format(project=project.name))
-        self.session_id = None
-        self.tutor_client.start_session(
-            project.project_id,
-            self.student_profile.profile_id,
-            self.student_profile.pseudonym,
-            int(self.student_profile.experience_level),
-        )
+        self._start_session()
         scripts = project.guard.iter_scripts()
         if scripts:
             self.editor_tabs.open_file(scripts[0])
         self.statusBar().showMessage(T.PROJECT_OPENED, 5000)
+
+    def _start_session(self) -> None:
+        self.session_id = None
+        if self.project is None:
+            return
+        self.tutor_client.start_session(
+            self.project.project_id,
+            self.student_profile.profile_id,
+            self.student_profile.pseudonym,
+            int(self.student_profile.experience_level),
+        )
 
     def create_script(self) -> None:
         if not self.project:

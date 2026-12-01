@@ -17,6 +17,7 @@ class FakeAdmin:
         self.requests: list[tuple[str, str, Any]] = []
         self.missions: list[dict[str, Any]] = []
         self.completed: dict[str, set[str]] = {}
+        self.sessions = 0  # started with a valid token
 
     def mission_list(self, profile_id: str) -> dict[str, Any]:
         return {
@@ -43,13 +44,22 @@ def _handler(admin: FakeAdmin) -> type[BaseHTTPRequestHandler]:
             length = int(self.headers.get("Content-Length") or 0)
             body = json.loads(self.rfile.read(length) or b"null") if length else None
             admin.requests.append((method, self.path, body))
+            if self.path == "/api/v1/health":  # needs no token, like the real server
+                self._reply(200, {"type": "health", "server_ok": True, "model_ok": True})
+                return
             if self.headers.get("Authorization") != f"Bearer {TOKEN}":
                 self._reply(
                     401, {"type": "error", "code": "unauthorized", "message_for_child": "x"}
                 )
                 return
             parts = self.path.split("?")[0].strip("/").split("/")  # api v1 children [id] [...]
-            if parts[3:] == [] and method == "GET":
+            if parts[2] == "sessions":
+                admin.sessions += 1
+                session = {"session_id": f"session-{admin.sessions}"}
+                self._reply(201, {**session, "student_pseudonym": body["student_pseudonym"]})
+            elif parts[2] == "progress":
+                self._reply(200, {"type": "progress_update"})
+            elif parts[3:] == [] and method == "GET":
                 profiles = [c for c in admin.children.values()]
                 self._reply(200, {"type": "child_profile_list", "profiles": profiles})
             elif parts[3:] == [] and method == "POST":
