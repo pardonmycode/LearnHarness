@@ -84,7 +84,11 @@ class WindowDialogs:
         if not unlock_teacher_area(self.settings, self):
             return
         dialog = TeacherDialog(
-            self.settings, self.student_profile.profile_id, self, server_url=self.server_url
+            self.settings,
+            self.student_profile.profile_id,
+            self,
+            server_url=self.server_url,
+            cli_server_url=self.cli_server_url,
         )
         dialog.level_changed.connect(self._teacher_level_changed)
         dialog.exec()

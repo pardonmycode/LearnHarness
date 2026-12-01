@@ -66,7 +66,8 @@ Kinder-PC (App) ──HTTP/WebSocket + Gerätetoken──► Server (Django)
 | **Fortschritt** | Stand je Fähigkeit (Noch nicht begonnen · Mit Hilfe · Fast selbstständig · Sicher), ohne Punktestand. |
 
 ### Lehrkraft-Bereich in der App
-**Bearbeiten → Lehrkraft-Bereich …** (mit Passwort):
+**Bearbeiten → Lehrkraft-Bereich …** (mit Passwort; Standard ist `coden`, bis eine Lehrkraft es
+über „Passwort ändern …“ ändert – bitte vor dem Einsatz mit Kindern tun):
 - Level setzen oder senken, Fortschritt zurücksetzen, Profile löschen (nur ohne zentrale
   Verwaltung – sonst passiert das im Admin).
 - **Zentrale Verwaltung …**: Serveradresse, Name des PCs und „Zugang anfragen“ (oder ein
@@ -207,7 +208,7 @@ python -m venv .venv
 | Option | Bedeutung |
 |---|---|
 | `--project PFAD` | Godot-Projekt direkt öffnen |
-| `--server URL` | Lernserver-Adresse für diesen Start |
+| `--server URL` | Lernserver-Adresse für diesen Start; steht auch unter „Zentrale Verwaltung“ schon im Adressfeld (vor einer gespeicherten Adresse, dauerhaft erst nach dem Speichern oder der Genehmigung). Ohne `http://`/`https://` gilt `http://` |
 | `--fake-server` | Eingebauten Übungsserver verwenden |
 
 Nach `pip install` gibt es dafür auch den Befehl `learnharness`.

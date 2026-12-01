@@ -39,6 +39,8 @@ laufenden Server zu benötigen. Für den echten, über Tailscale erreichbaren Le
 .\.venv\Scripts\python.exe -m learnharness_client --server http://TAILSCALE-HOST:PORT
 ```
 
+Dieselbe Adresse steht dann auch unter **Lehrkraft-Bereich → Zentrale Verwaltung** im Adressfeld.
+
 ## Prüfen
 
 ```powershell

@@ -18,6 +18,7 @@ from learnharness_client.admin_sync import AdminSync, SyncResult
 from learnharness_client.config import AppSettings
 from learnharness_client.net.admin_client import AdminClient
 from learnharness_client.net.device_pairing import DevicePairing
+from learnharness_client.net.http_tutor_client.helpers import normalize_server_url, same_server
 
 from ...texts import T
 from ..theme import set_state
@@ -31,7 +32,14 @@ SYNC_MESSAGES = {
 
 
 class AdminDialog(QDialog):
-    def __init__(self, settings: AppSettings, parent=None, *, suggested_url: str = "") -> None:
+    def __init__(
+        self,
+        settings: AppSettings,
+        parent=None,
+        *,
+        suggested_url: str = "",
+        cli_url: str = "",
+    ) -> None:
         super().__init__(parent)
         self.settings = settings
         self.pairing = DevicePairing(self)
@@ -48,11 +56,15 @@ class AdminDialog(QDialog):
         layout.addWidget(intro)
 
         form = QFormLayout()
-        # Started with --server: that is usually the administration as well.
-        self.url = QLineEdit(settings.admin_url or suggested_url)
+        # An address given with --server wins over the saved one; it is saved only on request.
+        self.url = QLineEdit(cli_url or settings.admin_url or suggested_url)
         self.url.setPlaceholderText(T.ADMIN_URL_PLACEHOLDER)
         self.url.setAccessibleName(T.ADMIN_URL_A11Y)
-        self.token = QLineEdit(settings.admin_token)
+        # The saved token belongs to the saved address: never offer it to another server.
+        other_server = bool(
+            cli_url and settings.admin_url and not same_server(cli_url, settings.admin_url)
+        )
+        self.token = QLineEdit("" if other_server else settings.admin_token)
         self.token.setEchoMode(QLineEdit.EchoMode.Password)
         self.token.setAccessibleName(T.ADMIN_TOKEN_A11Y)
         self.group = QLineEdit(settings.admin_group)
@@ -98,7 +110,13 @@ class AdminDialog(QDialog):
         self._say(*SYNC_MESSAGES[result])
 
     def save_and_sync(self, client: AdminClient | None = None) -> SyncResult:
-        self.settings.admin_url = self.url.text()
+        url = normalize_server_url(self.url.text())
+        old_url = self.settings.admin_url
+        if url and old_url and not same_server(url, old_url):
+            # A new server does not know these profiles yet. Register them there instead of
+            # treating its 404 as "deleted by the teacher" and deleting them on this PC.
+            self.settings.set_synced_profile_ids(set())
+        self.settings.admin_url = url
         self.settings.admin_token = self.token.text()
         self.settings.admin_group = self.group.text()
         if not self.settings.admin_enabled:
@@ -131,7 +149,7 @@ class AdminDialog(QDialog):
         self.pair_button.setText(T.ADMIN_PAIR_CANCEL)
         self.save_button.setEnabled(False)
         self._say(T.ADMIN_PAIR_SENDING, "info")
-        self.pairing.start(self.url.text().strip(), self.device_name.text())
+        self.pairing.start(normalize_server_url(self.url.text()), self.device_name.text())
 
     def _code_ready(self, code: str) -> None:
         self._say(T.ADMIN_PAIR_WAIT.format(code=code), "info")

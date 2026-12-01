@@ -11,10 +11,12 @@ from typing import Any
 import pytest
 from pytestqt.qtbot import QtBot
 
+from learnharness_client.app import build_parser
 from learnharness_client.config import AppSettings
 from learnharness_client.net.device_pairing import DevicePairing
 from learnharness_client.texts import T
 from learnharness_client.ui.dialogs.admin_dialog import AdminDialog
+from learnharness_client.ui.dialogs.teacher_dialog import TeacherDialog
 
 REQUEST_ID = "a" * 32
 
@@ -152,3 +154,63 @@ def test_dialog_needs_an_address_first(qtbot: QtBot, settings: AppSettings) -> N
     dialog.device_name.setText("PC 7")
     dialog.pair_button.click()
     assert dialog.status.text() == T.ADMIN_PAIR_NEEDS_URL and not dialog.pairing.waiting
+
+
+def test_server_option_gets_a_scheme() -> None:
+    parser = build_parser()
+    assert parser.parse_args(["--server", "server:8000/"]).server == "http://server:8000"
+    assert parser.parse_args(["--server", "https://a.ts.net"]).server == "https://a.ts.net"
+    assert parser.parse_args([]).server is None
+
+
+def test_server_option_wins_over_the_saved_address(qtbot: QtBot, settings: AppSettings) -> None:
+    settings.admin_url, settings.admin_token = "https://old.example", "old-token"
+    dialog = AdminDialog(settings, suggested_url="http://new:8000", cli_url="http://new:8000")
+    qtbot.addWidget(dialog)
+    assert dialog.url.text() == "http://new:8000"
+    assert dialog.token.text() == ""  # the old token must not reach the new server
+    # Nothing is saved until the teacher asks for it.
+    assert settings.admin_url == "https://old.example" and settings.admin_token == "old-token"
+
+
+def test_saved_address_stays_without_the_option(qtbot: QtBot, settings: AppSettings) -> None:
+    settings.admin_url, settings.admin_token = "https://old.example", "old-token"
+    dialog = AdminDialog(settings, suggested_url="http://learnserver:8765")
+    qtbot.addWidget(dialog)
+    assert dialog.url.text() == "https://old.example" and dialog.token.text() == "old-token"
+
+
+def test_same_server_option_keeps_the_token(qtbot: QtBot, settings: AppSettings) -> None:
+    settings.admin_url, settings.admin_token = "https://old.example", "old-token"
+    dialog = AdminDialog(settings, cli_url="https://OLD.example")
+    qtbot.addWidget(dialog)
+    assert dialog.token.text() == "old-token"
+
+
+def test_changing_the_server_forgets_which_profiles_were_synced(
+    qtbot: QtBot, settings: AppSettings
+) -> None:
+    settings.admin_url, settings.admin_token = "https://old.example", "old-token"
+    settings.set_synced_profile_ids({"child-1"})
+    dialog = AdminDialog(settings)
+    qtbot.addWidget(dialog)
+    dialog.token.clear()  # no token: saves without contacting a server
+    dialog.save_and_sync()
+    assert settings.synced_profile_ids == {"child-1"}
+    dialog.url.setText("new:8000")
+    dialog.save_and_sync()
+    assert settings.admin_url == "http://new:8000" and settings.synced_profile_ids == set()
+
+
+def test_teacher_area_passes_the_server_option_on(
+    qtbot: QtBot, settings: AppSettings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings.admin_url = "https://old.example"
+    shown: list[str] = []
+    monkeypatch.setattr(AdminDialog, "exec", lambda self: shown.append(self.url.text()))
+    teacher = TeacherDialog(
+        settings, "", server_url="http://new:8000", cli_server_url="http://new:8000"
+    )
+    qtbot.addWidget(teacher)
+    teacher._open_admin()
+    assert shown == ["http://new:8000"]

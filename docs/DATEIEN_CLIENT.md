@@ -107,7 +107,7 @@ Die App auf dem Rechner des Kindes. Die Beschreibung ist jeweils der Kopfkomment
 | Datei | Inhalt |
 |---|---|
 | [__init__.py](../client/src/learnharness_client/net/http_tutor_client/__init__.py) | HTTP and WebSocket implementation for a Tailscale-reachable learning server. |
-| [helpers.py](../client/src/learnharness_client/net/http_tutor_client/helpers.py) | Address comparison for the device token. |
+| [helpers.py](../client/src/learnharness_client/net/http_tutor_client/helpers.py) | Server addresses: normal form, and comparison for the device token. |
 | [rest.py](../client/src/learnharness_client/net/http_tutor_client/rest.py) | HTTP requests to the learning server. |
 
 ## `client/src/learnharness_client/texts/`

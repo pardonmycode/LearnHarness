@@ -87,6 +87,6 @@ class PasswordDialog(QDialog):
 
 
 def unlock_teacher_area(settings: AppSettings, parent: QWidget | None = None) -> bool:
-    """First use sets the password, later uses ask for it."""
-    dialog = PasswordDialog(settings, create=not settings.has_teacher_password(), parent=parent)
+    """Asks for the teacher's own password, or the default one until it has been changed."""
+    dialog = PasswordDialog(settings, create=False, parent=parent)
     return dialog.exec() == QDialog.DialogCode.Accepted

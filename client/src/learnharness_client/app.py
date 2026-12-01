@@ -17,6 +17,7 @@ from learnharness_client.domain.project import Project
 from learnharness_client.godot.project_list import known_godot_projects
 from learnharness_client.net.fake_tutor_client import FakeTutorClient
 from learnharness_client.net.http_tutor_client import HttpTutorClient, same_server
+from learnharness_client.net.http_tutor_client.helpers import normalize_server_url
 from learnharness_client.ui.dialogs.first_start_dialog import FirstStartDialog
 from learnharness_client.ui.dialogs.login_dialog import LoginDialog
 from learnharness_client.ui.main_window import MainWindow
@@ -48,7 +49,11 @@ def configure_logging() -> Path:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="LearnHarness learning client")
     parser.add_argument("--project", type=Path, help="Godot or Python project to open")
-    parser.add_argument("--server", help="Learning server base URL")
+    parser.add_argument(
+        "--server",
+        type=normalize_server_url,
+        help="Server base URL, also prefilled in the administration dialog",
+    )
     parser.add_argument(
         "--fake-server",
         action="store_true",
@@ -96,6 +101,7 @@ def main(argv: list[str] | None = None) -> int:
         tutor_client,
         student_profile,
         server_url=server_url,
+        cli_server_url=args.server or "",
         admin_sync=admin_sync,
     )
 

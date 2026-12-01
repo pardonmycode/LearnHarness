@@ -22,16 +22,10 @@ from PyQt6.QtWidgets import (
 
 from learnharness_client import design
 from learnharness_client.config import AppSettings
+from learnharness_client.net.http_tutor_client.helpers import normalize_server_url
 
 from ...texts import T
 from ..theme import set_state
-
-
-def normalize_server_url(text: str) -> str:
-    url = text.strip().rstrip("/")
-    if url and "://" not in url:
-        url = f"http://{url}"
-    return url
 
 
 class FirstStartDialog(QDialog):

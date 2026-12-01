@@ -87,6 +87,7 @@ class MainWindow(
         student_profile: StudentProfile,
         *,
         server_url: str,
+        cli_server_url: str = "",
         admin_sync: AdminSync | None = None,
         parent=None,
     ) -> None:
@@ -95,6 +96,7 @@ class MainWindow(
         self.tutor_client = tutor_client
         self.student_profile = student_profile
         self.server_url = server_url
+        self.cli_server_url = cli_server_url  # only set when started with --server
         self.project: Project | None = None
         self.session_id: str | None = None
         self.current_task_id = GODOT_TASK_ID

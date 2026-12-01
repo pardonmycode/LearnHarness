@@ -14,7 +14,11 @@ from learnharness_client.config import AppSettings
 from learnharness_client.domain.profile import StudentProfile
 from learnharness_client.domain.project import GodotProject
 from learnharness_client.ui.dialogs.changes_dialog import ChangesDialog, line_changes
-from learnharness_client.ui.dialogs.teacher_dialog import PasswordDialog, TeacherDialog
+from learnharness_client.ui.dialogs.teacher_dialog import (
+    PasswordDialog,
+    TeacherDialog,
+    unlock_teacher_area,
+)
 from learnharness_client.ui.editor import editor_tabs as editor_tabs_module
 from learnharness_client.ui.editor.editor_tabs import EditorTabs
 from learnharness_client.ui.panels.learn_agent_panel import LearnAgentPanel
@@ -34,6 +38,30 @@ def test_teacher_password_is_hashed_and_checked(settings: AppSettings) -> None:
     assert "geheim123" not in stored
     assert settings.check_teacher_password("geheim123")
     assert not settings.check_teacher_password("falsch")
+
+
+def test_default_password_only_until_an_own_one_is_set(settings: AppSettings) -> None:
+    assert settings.check_teacher_password("coden")
+    assert not settings.check_teacher_password("")
+    assert not settings.check_teacher_password("schlüssel")
+    settings.set_teacher_password("geheim123")
+    assert settings.check_teacher_password("geheim123")
+    assert not settings.check_teacher_password("coden")
+
+
+@pytest.mark.parametrize(("entered", "opened"), [("coden", True), ("falsch", False)])
+def test_teacher_area_asks_for_the_default_password(
+    qtbot: QtBot, settings: AppSettings, monkeypatch: MonkeyPatch, entered: str, opened: bool
+) -> None:
+    def enter_password(dialog: PasswordDialog) -> int:
+        qtbot.addWidget(dialog)
+        assert not dialog.create
+        dialog.password.setText(entered)
+        dialog._accept()
+        return dialog.result()
+
+    monkeypatch.setattr(PasswordDialog, "exec", enter_password)
+    assert unlock_teacher_area(settings) is opened
 
 
 def test_password_dialog_requires_matching_long_password(
