@@ -15,8 +15,9 @@ def _system_font_dir() -> Path | None:
     return next((path for path in candidates if path.is_dir()), None)
 
 
-# Must run before pytest-qt creates the QApplication.
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+# Must run before pytest-qt creates the QApplication. Always offscreen, even if the desktop sets
+# its own platform (e.g. "wayland;xcb"): a window manager would change the window sizes.
+os.environ["QT_QPA_PLATFORM"] = "offscreen"
 _fonts = _system_font_dir()
 if _fonts is not None:
     os.environ.setdefault("QT_QPA_FONTDIR", str(_fonts))

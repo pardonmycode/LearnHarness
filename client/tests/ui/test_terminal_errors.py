@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -40,7 +41,8 @@ def test_terminal_error_reaches_the_tutor_without_paths(
     with qtbot.waitSignal(window.tutor_client.stream_finished, timeout=3000):
         window.send_tutor_message("Warum kommt ein Fehler?")
     assert "NameError" in sent[0].last_error and "Hallo" not in sent[0].last_error
-    assert str(tmp_path) not in sent[0].last_error and "./main.py" in sent[0].last_error
+    assert str(tmp_path) not in sent[0].last_error
+    assert f'File ".{os.sep}main.py"' in sent[0].last_error  # Windows keeps its backslash
 
 
 def test_successful_run_forgets_old_errors(qtbot: QtBot, window: MainWindow) -> None:
