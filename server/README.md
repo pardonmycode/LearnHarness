@@ -2,7 +2,8 @@
 
 Zentrale Verwaltung aller Kinder, die die LearnHarness-App benutzen, und eingebauter
 **Lernserver mit KI-Harness**: Die Lehrkraft pflegt hier Gruppen, Spitznamen, Level und Missionen
-und wählt, welche KI antwortet (lokales Modell über vLLM, Claude oder ChatGPT). Die Lern-App
+und wählt, welche KI antwortet (lokales Modell über vLLM, Claude über API oder Claude-CLI, oder
+ChatGPT). Die Lern-App
 spricht mit demselben Server. Ein eigener, externer Lernserver kann weiterhin über die JSON-API
 angebunden werden.
 
@@ -12,6 +13,8 @@ Lehrkraft. Archivieren statt Löschen behält den Verlauf; echtes Löschen geht 
 
 ## Lokal ausprobieren (SQLite)
 
+Windows (PowerShell):
+
 ```powershell
 cd server
 $env:DJANGO_DEBUG = "1"
@@ -19,6 +22,17 @@ $env:DJANGO_DEBUG = "1"
 ..\.venv\Scripts\python.exe manage.py migrate
 ..\.venv\Scripts\python.exe manage.py createsuperuser
 ..\.venv\Scripts\python.exe manage.py runserver
+```
+
+Linux (bash):
+
+```bash
+cd server
+export DJANGO_DEBUG=1
+../.venv/bin/python -m pip install -e ".[dev]"
+../.venv/bin/python manage.py migrate
+../.venv/bin/python manage.py createsuperuser
+../.venv/bin/python manage.py runserver
 ```
 
 Danach: <http://localhost:8000/admin/>
@@ -31,6 +45,10 @@ docker compose -f server/docker-compose.yml up -d --build
 docker compose -f server/docker-compose.yml exec web python manage.py createsuperuser
 ```
 
+Unter Linux braucht `docker` meist `sudo` davor. Soll Claude über die Claude-CLI antworten (ohne
+API-Schlüssel), läuft der Webserver ohne Docker: siehe
+[Server ohne Docker](../README.md#server-ohne-docker-linux-z-b-für-claude-über-die-claude-cli).
+
 Für HTTPS einen Proxy (z. B. Caddy) davorsetzen und `DJANGO_SECURE=1` sowie
 `DJANGO_CSRF_TRUSTED_ORIGINS=https://…` setzen. Im Tailscale-Netz reicht auch HTTP.
 
@@ -42,6 +60,7 @@ Im Admin unter **Lernserver (KI) › KI-Einstellungen** wählt die Lehrkraft den
 |---|---|---|
 | Lokales Modell (vLLM) | Adresse (z. B. `http://ki-pc:8001/v1`) und Modellname wie beim Start von vLLM | `VLLM_API_KEY` nur bei `--api-key` |
 | Claude (Anthropic) | Modell (Standard `claude-opus-5-5`), Denkaufwand | `ANTHROPIC_API_KEY` |
+| Claude (Claude-CLI, ohne API-Schlüssel) | dieselben Felder wie Claude | keiner: `claude auth login` für den Benutzer des Servers |
 | ChatGPT (OpenAI) | Modellname | `OPENAI_API_KEY` |
 
 Umschalten wirkt sofort, ohne Neustart und ohne Änderung an der App. „Verbindung testen“ prüft
@@ -183,6 +202,10 @@ Lernserver-Protokoll für die App (gleicher Token): `GET health`, `POST sessions
 ```powershell
 cd server
 ..\.venv\Scripts\python.exe -m pytest
+```
+
+```bash
+cd server && ../.venv/bin/python -m pytest
 ```
 
 Ohne `POSTGRES_DB` laufen die Tests mit SQLite, in der CI gegen PostgreSQL 17.

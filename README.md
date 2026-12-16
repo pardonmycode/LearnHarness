@@ -184,24 +184,40 @@ weitergegeben, damit sie wirklich über das Konto läuft. Es gelten die Nutzungs
   vLLM bleibt alles im eigenen Netz.
 - API-Schlüssel liegen nur in `server/.env`, nie auf den Kinder-PCs.
 - „Fortschritt zurücksetzen“ löscht auch den Verlauf. Die App protokolliert keine Code- oder
-  Chatinhalte; Logs und Sicherungen liegen im AppData-Ordner des Windows-Benutzers.
+  Chatinhalte; Logs und Sicherungen liegen im AppData-Ordner des Windows-Benutzers (unter Linux
+  in `~/.local/share/LearnHarness/`).
 
 ---
 
 ## Befehle
 
 Die App läuft unter **Windows und Linux** (macOS sollte ebenso gehen, ist aber nicht getestet).
-Die Befehle stehen im Repository-Stamm zuerst für Windows PowerShell; unter Linux steht statt
-`.\.venv\Scripts\python.exe` einfach `.venv/bin/python` (Abschnitt [Linux](#linux)).
+Alle Befehle gelten im Repository-Stamm und stehen jeweils für **Windows (PowerShell)** und
+**Linux (bash)** da. Unter Linux immer `/` statt `\` schreiben, sonst verschluckt die Shell den
+Backslash (`.\protocol` wird zu `.protocol`). Systempakete und Unterschiede: Abschnitt
+[Linux](#linux).
 
 ### Einmalig: Umgebung einrichten
+
+Windows (PowerShell):
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e .\protocol -e ".\client[dev]" -e ".\server[dev]"
 ```
 
+Linux (bash):
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ./protocol -e "./client[dev]" -e "./server[dev]"
+```
+
+Wer nur die App braucht (z. B. auf einem Kinder-PC), lässt `-e "./server[dev]"` weg.
+
 ### App starten
+
+Windows (PowerShell):
 
 ```powershell
 # Mit eingebautem Übungsserver und Beispielprojekt (ohne Server, ohne KI)
@@ -214,20 +230,46 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m learnharness_client
 ```
 
+Linux (bash):
+
+```bash
+# Mit eingebautem Übungsserver und Beispielprojekt (ohne Server, ohne KI)
+.venv/bin/python -m learnharness_client --fake-server --project ./client/tests/fixtures/sample_godot_project
+
+# Mit einem Lernserver
+.venv/bin/python -m learnharness_client --server http://SERVER:8000
+
+# Ohne Optionen: Adresse und Projekt aus den Einstellungen (Erststart-Dialog fragt danach)
+.venv/bin/python -m learnharness_client
+```
+
 | Option | Bedeutung |
 |---|---|
 | `--project PFAD` | Godot-Projekt direkt öffnen |
 | `--server URL` | Lernserver-Adresse für diesen Start; steht auch unter „Zentrale Verwaltung“ schon im Adressfeld (vor einer gespeicherten Adresse, dauerhaft erst nach dem Speichern oder der Genehmigung). Ohne `http://`/`https://` gilt `http://` |
 | `--fake-server` | Eingebauten Übungsserver verwenden |
 
-Nach `pip install` gibt es dafür auch den Befehl `learnharness`.
+Nach `pip install` gibt es dafür auch den Befehl `learnharness` (Windows:
+`.\.venv\Scripts\learnharness.exe`, Linux: `.venv/bin/learnharness`).
 
-### App bauen (Windows: Ordner mit EXE; Linux: siehe [Linux](#linux))
+### App bauen
+
+Ergebnis ist der Ordner `client/dist/LearnHarness` mit `LearnHarness.exe` (Windows) bzw. der
+ausführbaren Datei `LearnHarness` (Linux). Gebaut wird immer für das System, auf dem der Befehl
+läuft.
+
+Windows (PowerShell):
 
 ```powershell
 cd client
 ..\.venv\Scripts\pyinstaller.exe learnharness.spec
 cd ..
+```
+
+Linux (bash):
+
+```bash
+(cd client && ../.venv/bin/pyinstaller learnharness.spec)
 ```
 
 ### Linux
@@ -240,27 +282,7 @@ sudo apt install python3-venv libegl1 libgl1 libxkbcommon0 libfontconfig1 libgli
   libdbus-1-3 libgssapi-krb5-2
 ```
 
-Dann wie unter Windows, nur mit Linux-Pfaden:
-
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -e ./protocol -e "./client[dev]" -e "./server[dev]"
-
-# App mit Übungsserver und Beispielprojekt
-.venv/bin/python -m learnharness_client --fake-server --project ./client/tests/fixtures/sample_godot_project
-
-# Tests und Prüfungen
-.venv/bin/python -m pytest
-(cd server && ../.venv/bin/python -m pytest)
-.venv/bin/ruff check client protocol server
-(cd client && ../.venv/bin/mypy)
-
-# App bauen (Ordner dist/LearnHarness mit ausführbarer Datei LearnHarness)
-(cd client && ../.venv/bin/pyinstaller learnharness.spec)
-
-# Server lokal
-cd server && DJANGO_DEBUG=1 ../.venv/bin/python manage.py migrate && DJANGO_DEBUG=1 ../.venv/bin/python manage.py runserver 0.0.0.0:8000
-```
+Die Befehle für Linux stehen in jedem Abschnitt direkt unter den Windows-Befehlen.
 
 Unterschiede zu Windows, die die App selbst berücksichtigt:
 
@@ -278,12 +300,24 @@ Systemen; `..\` gilt auch unter Linux als Versuch, das Projekt zu verlassen.
 
 ### Server lokal (SQLite, zum Ausprobieren)
 
+Windows (PowerShell):
+
 ```powershell
 cd server
 $env:DJANGO_DEBUG = "1"
 ..\.venv\Scripts\python.exe manage.py migrate
 ..\.venv\Scripts\python.exe manage.py createsuperuser
 ..\.venv\Scripts\python.exe manage.py runserver 0.0.0.0:8000
+```
+
+Linux (bash):
+
+```bash
+cd server
+export DJANGO_DEBUG=1
+../.venv/bin/python manage.py migrate
+../.venv/bin/python manage.py createsuperuser
+../.venv/bin/python manage.py runserver 0.0.0.0:8000
 ```
 
 Danach: Admin `http://localhost:8000/admin/`, Übersicht `http://localhost:8000/uebersicht/`,
@@ -299,12 +333,91 @@ docker compose -f server/docker-compose.yml logs -f web       # Protokoll ansehe
 git pull && docker compose -f server/docker-compose.yml up -d --build   # Update (Migrationen laufen beim Start)
 ```
 
+Unter Linux braucht `docker` meist `sudo` davor, außer der Benutzer ist in der Gruppe `docker`.
+
+### Server ohne Docker (Linux, z. B. für Claude über die Claude-CLI)
+
+Der KI-Anbieter **Claude (Claude-CLI)** braucht das Programm `claude` und dessen Anmeldung. Beides
+gibt es im Docker-Container nicht. Dann bleiben nur Datenbank und Sicherung in Docker, und der
+Webserver läuft als normaler Benutzer direkt auf dem Rechner:
+
+1. Die Datenbank nur für den Rechner selbst freigeben, mit einer zusätzlichen Compose-Datei
+   außerhalb des Repositorys, z. B. `~/.config/learnharness/docker-compose.local.yml`:
+
+   ```yaml
+   services:
+     db:
+       ports:
+         - "127.0.0.1:5432:5432"
+   ```
+
+2. Nur Datenbank und Sicherung starten; ein laufender `web`-Container wird entfernt:
+
+   ```bash
+   sudo docker compose -f server/docker-compose.yml rm -sf web
+   sudo docker compose -f server/docker-compose.yml -f ~/.config/learnharness/docker-compose.local.yml up -d db backup
+   ```
+
+   Später immer `db backup` dazuschreiben, sonst startet der `web`-Container wieder und belegt
+   Port 8000.
+
+3. `server/.env` bleibt, wie es ist. Nur `POSTGRES_HOST=db` gilt außerhalb von Docker nicht; das
+   überschreibt eine zweite Datei, z. B. `~/.config/learnharness/server-local.env`:
+
+   ```bash
+   POSTGRES_HOST=127.0.0.1
+   POSTGRES_PORT=5432
+   ```
+
+4. Als systemd-Benutzerdienst `~/.config/systemd/user/learnharness-server.service` (Pfade an
+   Repository und venv anpassen; `%h` ist das Home-Verzeichnis):
+
+   ```ini
+   [Unit]
+   Description=LearnHarness-Lernserver (ohne Docker)
+   After=network-online.target
+
+   [Service]
+   WorkingDirectory=%h/LearnHarness/server
+   # Die spätere Datei gewinnt: server-local.env setzt die Datenbank auf localhost.
+   EnvironmentFile=%h/LearnHarness/server/.env
+   EnvironmentFile=%h/.config/learnharness/server-local.env
+   Environment=PYTHONUNBUFFERED=1
+   ExecStartPre=%h/LearnHarness/.venv/bin/python manage.py collectstatic --noinput -v 0
+   ExecStartPre=%h/LearnHarness/.venv/bin/python manage.py migrate --noinput
+   ExecStart=%h/LearnHarness/.venv/bin/daphne -b 0.0.0.0 -p 8000 learnharness_server.asgi:application
+   Restart=always
+   RestartSec=5
+
+   [Install]
+   WantedBy=default.target
+   ```
+
+   ```bash
+   systemctl --user daemon-reload
+   systemctl --user enable --now learnharness-server
+   sudo loginctl enable-linger "$USER"   # optional: läuft auch ohne Anmeldung, ab dem Hochfahren
+   ```
+
+5. Die Claude-CLI für denselben Benutzer anmelden (`claude auth login`) und im Admin unter
+   **KI-Einstellungen** den Anbieter **Claude (Claude-CLI, ohne API-Schlüssel)** wählen.
+
+Im Alltag:
+
+```bash
+systemctl --user status learnharness-server     # läuft er?
+journalctl --user -u learnharness-server -f     # Protokoll
+git pull && systemctl --user restart learnharness-server   # Update (Migrationen beim Start)
+```
+
 ### Gerätetokens
 
 Am einfachsten verbindet sich ein PC selbst: In der App unter **Lehrkraft-Bereich → Zentrale
 Verwaltung** Adresse und Namen eintragen, **Zugang anfragen** klicken und den PC im Admin unter
 **Wartende Geräte** genehmigen (gleicher Code auf beiden Seiten). Der Token wird dabei nie
 angezeigt. Von Hand geht es weiterhin so:
+
+Im Ordner `server`, Windows (PowerShell):
 
 ```powershell
 # Token für einen Kinder-PC (wird einmal angezeigt)
@@ -313,7 +426,16 @@ angezeigt. Von Hand geht es weiterhin so:
 ..\.venv\Scripts\python.exe manage.py create_api_token "Lernserver" --kind learnserver
 ```
 
+Linux (bash):
+
+```bash
+../.venv/bin/python manage.py create_api_token "PC Raum 12"
+../.venv/bin/python manage.py create_api_token "Lernserver" --kind learnserver
+```
+
 Im Docker-Betrieb: `docker compose -f server/docker-compose.yml exec web python manage.py create_api_token "PC Raum 12"`.
+Läuft der Webserver ohne Docker, braucht `manage.py` dieselben Umgebungsvariablen wie der Dienst:
+`set -a; . server/.env; . ~/.config/learnharness/server-local.env; set +a` vorher ausführen.
 Alternativ im Admin unter „API-Zugänge“.
 
 ### Datensicherung
@@ -334,6 +456,8 @@ Den Ordner `server/backups/` zusätzlich auf ein anderes Gerät kopieren.
 
 ### Tests und Prüfungen
 
+Windows (PowerShell):
+
 ```powershell
 # App und Protokoll
 .\.venv\Scripts\python.exe -m pytest
@@ -348,12 +472,36 @@ cd client; ..\.venv\Scripts\mypy.exe; cd ..
 cd server; $env:DJANGO_SETTINGS_MODULE = "learnharness_server.test_settings"; ..\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run; cd ..
 ```
 
+Linux (bash):
+
+```bash
+# App und Protokoll
+.venv/bin/python -m pytest
+# Server
+(cd server && ../.venv/bin/python -m pytest)
+# Stil und Formatierung
+.venv/bin/ruff check client protocol server
+.venv/bin/ruff format --check client protocol server
+# Typprüfung (strict)
+(cd client && ../.venv/bin/mypy)
+# Fehlende Datenbank-Migrationen?
+(cd server && DJANGO_SETTINGS_MODULE=learnharness_server.test_settings ../.venv/bin/python manage.py makemigrations --check --dry-run)
+```
+
 ### Protokoll-Schemas neu erzeugen (nach Änderungen in `protocol/`)
+
+Windows (PowerShell):
 
 ```powershell
 cd protocol
 ..\.venv\Scripts\python.exe -m learnharness_protocol.export_schema
 cd ..
+```
+
+Linux (bash):
+
+```bash
+(cd protocol && ../.venv/bin/python -m learnharness_protocol.export_schema)
 ```
 
 ---
