@@ -19,6 +19,7 @@ class AiSettings(models.Model):
         VLLM = "vllm", "Lokales Modell (vLLM)"
         ANTHROPIC = "anthropic", "Claude (Anthropic)"
         OPENAI = "openai", "ChatGPT (OpenAI)"
+        CLAUDE_CLI = "claude_cli", "Claude (Claude-CLI, ohne API-Schlüssel)"
 
     class Effort(models.TextChoices):
         DEFAULT = "", "Standard des Modells"
@@ -40,7 +41,12 @@ class AiSettings(models.Model):
         blank=True,
         help_text="Name wie beim Start von vLLM angegeben (z. B. Qwen/Qwen2.5-Coder-14B-Instruct).",
     )
-    anthropic_model = models.CharField("Claude-Modell", max_length=100, default="claude-opus-5-5")
+    anthropic_model = models.CharField(
+        "Claude-Modell",
+        max_length=100,
+        default="claude-opus-5-5",
+        help_text="Gilt für Claude über die API und über die Claude-CLI.",
+    )
     anthropic_effort = models.CharField(
         "Claude: Denkaufwand",
         max_length=10,
@@ -108,6 +114,7 @@ class AiSettings(models.Model):
         return {
             self.Provider.VLLM: self.vllm_model,
             self.Provider.ANTHROPIC: self.anthropic_model,
+            self.Provider.CLAUDE_CLI: self.anthropic_model,
             self.Provider.OPENAI: self.openai_model,
         }.get(self.provider, "")
 

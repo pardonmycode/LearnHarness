@@ -21,7 +21,10 @@ class AiSettingsAdmin(admin.ModelAdmin):
     fieldsets = [
         (None, {"fields": ["provider", "key_status", "tools"]}),
         ("Lokales Modell (vLLM)", {"fields": ["vllm_base_url", "vllm_model"]}),
-        ("Claude (Anthropic)", {"fields": ["anthropic_model", "anthropic_effort"]}),
+        (
+            "Claude (API oder Claude-CLI)",
+            {"fields": ["anthropic_model", "anthropic_effort"]},
+        ),
         ("ChatGPT (OpenAI)", {"fields": ["openai_model"]}),
         (
             "Harness: Grenzen für die KI",
@@ -54,7 +57,9 @@ class AiSettingsAdmin(admin.ModelAdmin):
         rows = []
         for provider, label in AiSettings.Provider.choices:
             present = bool(AiSettings.api_key(provider))
-            if provider == AiSettings.Provider.VLLM:
+            if provider == AiSettings.Provider.CLAUDE_CLI:
+                state = "nicht nötig, nutzt die Anmeldung von „claude auth login“"
+            elif provider == AiSettings.Provider.VLLM:
                 state = "gesetzt" if present else "nicht nötig, außer vLLM läuft mit --api-key"
             else:
                 state = "gesetzt" if present else "fehlt"

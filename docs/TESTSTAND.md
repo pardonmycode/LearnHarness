@@ -18,7 +18,9 @@ python -m pip install -e ./protocol -e "./client[dev]" -e "./server[dev]"
 python -m learnharness_client.teststand
 ```
 
-1. Anbieter wählen: **Claude** (API-Schlüssel, Modell, Denkaufwand) oder **vLLM** (Adresse, Modell).
+1. Anbieter wählen: **Claude** (API-Schlüssel, Modell, Denkaufwand), **Claude-CLI** (ohne
+   Schlüssel, nutzt die Anmeldung von `claude auth login`; Modell, Denkaufwand) oder **vLLM**
+   (Adresse, Modell).
    Bei vLLM darf das Modell leer bleiben: Der Teststand nimmt immer das erste Modell, das der
    vLLM-Server meldet, und trägt es nach „Verbindung testen“ ins Feld ein.
 2. **Verbindung testen** prüft, ob die KI antwortet.

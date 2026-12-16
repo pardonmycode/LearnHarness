@@ -109,7 +109,8 @@ Lernserver und zentrale Verwaltung. Die Beschreibung ist jeweils der Kopfkomment
 
 | Datei | Inhalt |
 |---|---|
-| [__init__.py](../server/tutor/providers/__init__.py) | AI providers behind one small interface: local vLLM, ChatGPT (OpenAI) and Claude (Anthropic). |
+| [__init__.py](../server/tutor/providers/__init__.py) | AI providers behind one small interface: local vLLM, ChatGPT (OpenAI) and Claude (Anthropic API or Claude-CLI). |
 | [anthropic_provider.py](../server/tutor/providers/anthropic_provider.py) | Claude through the Anthropic API. |
+| [claude_cli_provider.py](../server/tutor/providers/claude_cli_provider.py) | Claude through the Claude Code CLI (`claude -p`) with the login of the server's user, no API key. |
 | [base.py](../server/tutor/providers/base.py) | Common provider interface and JSON parsing. |
 | [openai_provider.py](../server/tutor/providers/openai_provider.py) | vLLM and ChatGPT through the OpenAI-compatible API. |

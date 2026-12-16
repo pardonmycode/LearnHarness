@@ -137,10 +137,18 @@ Im Admin unter **Lernserver (KI) › KI-Einstellungen** – wirkt sofort, ohne N
 |---|---|---|
 | Lokales Modell (vLLM) | Adresse, z. B. `http://ki-pc:8001/v1`, und Modellname wie beim vLLM-Start | `VLLM_API_KEY` nur bei `--api-key` |
 | Claude (Anthropic) | Modell (Standard `claude-opus-5-5`), Denkaufwand (Standard niedrig) | `ANTHROPIC_API_KEY` |
+| Claude (Claude-CLI, ohne API-Schlüssel) | dieselben Felder wie Claude | keiner: `claude auth login` auf dem Server |
 | ChatGPT (OpenAI) | Modellname | `OPENAI_API_KEY` |
 
 „Verbindung testen“ prüft die **gespeicherten** Einstellungen. Bei Claude-Modellen, die es
 unterstützen, leitet der Server abgelehnte Anfragen automatisch an ein Ersatzmodell weiter.
+
+**Claude-CLI:** Der Server ruft für jede Anfrage `claude -p` auf (ohne Werkzeuge, Einstellungen,
+MCP-Server und gespeicherte Sitzung) und nutzt das Claude-Konto, mit dem die CLI angemeldet ist,
+z. B. ein Pro- oder Max-Abo. Die CLI muss für denselben Benutzer installiert und angemeldet sein,
+unter dem der Server läuft (`claude auth login`); liegt sie nicht im `PATH`, gehört ihr Pfad als
+`CLAUDE_CLI_PATH` in `server/.env`. Ein gesetzter `ANTHROPIC_API_KEY` wird an die CLI nicht
+weitergegeben, damit sie wirklich über das Konto läuft. Es gelten die Nutzungslimits des Abos.
 
 ### Harness: keine fertigen Lösungen
 - **Feste Regeln** im System-Prompt: kurz, kindgerecht, auf Deutsch, Fragen statt Lösungen, keine
@@ -375,6 +383,7 @@ Server setzen und `DJANGO_SECURE=1` setzen.
 | `DJANGO_SECURE`, `DJANGO_CSRF_TRUSTED_ORIGINS` | Hinter HTTPS-Proxy |
 | `POSTGRES_*` | Datenbank |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `VLLM_API_KEY` | KI-Schlüssel (nur die benötigten) |
+| `CLAUDE_CLI_PATH` | Pfad zum Programm `claude`, nur falls es nicht im `PATH` liegt |
 | `TUTOR_REQUIRE_TOKEN` | `1` = Lernserver nur mit Gerätetoken (empfohlen) |
 | `BACKUP_TIME`, `BACKUP_KEEP_DAYS`, `TZ` | Datensicherung |
 

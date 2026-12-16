@@ -6,16 +6,18 @@ import contextlib
 import json
 import os
 import secrets
+import shutil
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 DATA_DIR = Path.home() / ".learnharness-teststand"
 KEY_FIELDS = ("anthropic_key", "vllm_key")
+CLAUDE_PROVIDERS = ("anthropic", "claude_cli")
 
 
 @dataclass
 class TeststandConfig:
-    provider: str = "anthropic"  # "anthropic" or "vllm"
+    provider: str = "anthropic"  # "anthropic", "claude_cli" (no key, CLI login) or "vllm"
     anthropic_key: str = ""
     anthropic_model: str = "claude-opus-5-5"
     anthropic_effort: str = "low"
@@ -27,16 +29,22 @@ class TeststandConfig:
 
     @property
     def model(self) -> str:
-        return self.anthropic_model if self.provider == "anthropic" else self.vllm_model
+        return self.anthropic_model if self.uses_claude else self.vllm_model
+
+    @property
+    def uses_claude(self) -> bool:
+        return self.provider in CLAUDE_PROVIDERS
 
     def problem(self) -> str | None:
         """What is missing before the stand can start, in plain words."""
         # vLLM may leave it empty: the stand takes the first model the server offers.
-        if self.provider == "anthropic" and not self.model.strip():
+        if self.uses_claude and not self.model.strip():
             return "Bitte trage einen Modellnamen ein."
         claude_key = self.anthropic_key.strip() or os.environ.get("ANTHROPIC_API_KEY")
         if self.provider == "anthropic" and not claude_key:
             return "Bitte trage deinen Claude-API-Schlüssel ein."
+        if self.provider == "claude_cli" and not shutil.which("claude"):
+            return "Das Programm „claude“ wurde nicht gefunden. Installiere die Claude-CLI."
         if self.provider == "vllm" and not self.vllm_url.strip():
             return "Bitte trage die Adresse deines vLLM-Servers ein."
         return None
@@ -93,7 +101,7 @@ def prepare_arguments(config: TeststandConfig) -> list[str]:
     arguments = [f"--provider={config.provider}", f"--admin-password={config.admin_password}"]
     if config.model.strip():
         arguments.append(f"--model={config.model.strip()}")
-    if config.provider == "anthropic":
+    if config.uses_claude:
         arguments.append(f"--effort={config.anthropic_effort}")
     else:
         arguments.append(f"--vllm-url={config.vllm_url.strip()}")

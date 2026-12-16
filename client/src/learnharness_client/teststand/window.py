@@ -28,7 +28,11 @@ from .config import DATA_DIR, TeststandConfig
 from .log_view import LogView
 from .runner import StandRunner, setup_problem
 
-PROVIDERS = (("anthropic", "Claude (Anthropic)"), ("vllm", "Lokales Modell (vLLM)"))
+PROVIDERS = (
+    ("anthropic", "Claude (Anthropic-API)"),
+    ("claude_cli", "Claude (Claude-CLI, ohne Schlüssel)"),
+    ("vllm", "Lokales Modell (vLLM)"),
+)
 EFFORTS = (("low", "niedrig"), ("medium", "mittel"), ("high", "hoch"), ("", "Standard"))
 LINKS = (
     ("KI-Protokoll im Admin", "/admin/tutor/aicall/"),
@@ -66,13 +70,12 @@ class TeststandWindow(QMainWindow):
         self.vllm_model = QLineEdit()
         self.vllm_model.setPlaceholderText("leer lassen: das erste Modell des Servers")
         self.vllm_key = self._secret("nur falls dein vLLM einen Schlüssel verlangt")
-        self.pages.addWidget(
-            self._page(
-                ("API-Schlüssel", self.anthropic_key),
-                ("Modell", self.anthropic_model),
-                ("Denkaufwand", self.anthropic_effort),
-            )
+        self.claude_page = self._page(
+            ("API-Schlüssel", self.anthropic_key),
+            ("Modell", self.anthropic_model),
+            ("Denkaufwand", self.anthropic_effort),
         )
+        self.pages.addWidget(self.claude_page)
         self.pages.addWidget(
             self._page(
                 ("Adresse", self.vllm_url),
@@ -80,7 +83,7 @@ class TeststandWindow(QMainWindow):
                 ("Schlüssel", self.vllm_key),
             )
         )
-        self.provider.currentIndexChanged.connect(self.pages.setCurrentIndex)
+        self.provider.currentIndexChanged.connect(self._show_provider)
         self.remember = QCheckBox("Schlüssel auf diesem Rechner merken (nur für dich lesbar)")
         self.check_button = QPushButton("Verbindung testen")
         self.start_button = QPushButton("Starten")
@@ -149,7 +152,7 @@ class TeststandWindow(QMainWindow):
     def _fill_form(self) -> None:
         c = self.config
         self.provider.setCurrentIndex(max(0, self.provider.findData(c.provider)))
-        self.pages.setCurrentIndex(self.provider.currentIndex())
+        self._show_provider()
         self.anthropic_key.setText(c.anthropic_key)
         self.anthropic_model.setText(c.anthropic_model)
         self.anthropic_effort.setCurrentIndex(
@@ -159,6 +162,14 @@ class TeststandWindow(QMainWindow):
         self.vllm_model.setText(c.vllm_model)
         self.vllm_key.setText(c.vllm_key)
         self.remember.setChecked(c.remember_keys)
+
+    def _show_provider(self, _index: int = 0) -> None:
+        """Both Claude variants share one page; the CLI needs no key."""
+        key = str(self.provider.currentData())
+        self.pages.setCurrentIndex(1 if key == "vllm" else 0)
+        layout = self.claude_page.layout()
+        if isinstance(layout, QFormLayout):
+            layout.setRowVisible(self.anthropic_key, key == "anthropic")
 
     def read_form(self) -> TeststandConfig:
         c = self.config

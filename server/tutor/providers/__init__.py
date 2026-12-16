@@ -1,8 +1,9 @@
-"""AI providers behind one small interface: local vLLM, ChatGPT (OpenAI) and Claude (Anthropic).
+"""AI providers behind one small interface: local vLLM, ChatGPT (OpenAI) and Claude (Anthropic
+API or the Claude Code CLI with the computer's login).
 
 vLLM serves the OpenAI-compatible API, so vLLM and ChatGPT share the ``openai`` SDK with
-different base URLs. Claude uses the official ``anthropic`` SDK. Which one answers is chosen in
-the admin (``AiSettings``); keys come from the environment only.
+different base URLs. Claude uses the official ``anthropic`` SDK, or ``claude -p`` without a
+key. Which one answers is chosen in the admin (``AiSettings``); keys come from the environment only.
 """
 
 from __future__ import annotations
@@ -14,10 +15,12 @@ from django.core.cache import cache
 from ..models import AiSettings
 from .anthropic_provider import FALLBACK_BETA, FALLBACK_MODELS, AnthropicProvider
 from .base import Message, Provider, ProviderError, Usage, parse_json
+from .claude_cli_provider import ClaudeCliProvider
 from .openai_provider import OpenAICompatibleProvider
 
 __all__ = [
     "AnthropicProvider",
+    "ClaudeCliProvider",
     "FALLBACK_BETA",
     "FALLBACK_MODELS",
     "Message",
@@ -39,6 +42,8 @@ def get_provider(settings: AiSettings | None = None) -> Provider:
     model = settings.active_model
     if not model:
         raise ProviderError("Für den aktiven Anbieter ist kein Modell eingetragen.")
+    if settings.provider == AiSettings.Provider.CLAUDE_CLI:
+        return ClaudeCliProvider(model, settings.max_output_tokens, settings.anthropic_effort)
     key = AiSettings.api_key(settings.provider)
     if settings.provider == AiSettings.Provider.ANTHROPIC:
         if not key:
@@ -78,13 +83,15 @@ def adopt_first_model(settings: AiSettings) -> str | None:
 
 def connection_problem(settings: AiSettings) -> str | None:
     """For the admin's connection test: why Claude cannot answer, in plain words."""
-    if settings.provider != AiSettings.Provider.ANTHROPIC:
+    if settings.provider not in (AiSettings.Provider.ANTHROPIC, AiSettings.Provider.CLAUDE_CLI):
         return None
     try:
         provider = get_provider(settings)
     except ProviderError as exc:
         return str(exc)
-    return provider.diagnose() if isinstance(provider, AnthropicProvider) else None
+    if isinstance(provider, AnthropicProvider | ClaudeCliProvider):
+        return provider.diagnose()
+    return None
 
 
 PING_CACHE_SECONDS = 60

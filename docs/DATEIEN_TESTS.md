@@ -108,6 +108,7 @@ Alle Testdateien. Die Beschreibung ist jeweils der Kopfkommentar der Datei.
 | [test_tutor_chat.py](../server/tests/test_tutor_chat.py) | The tutor chat works on the child's project and keeps its history small. |
 | [test_tutor_code_review.py](../server/tests/test_tutor_code_review.py) | Feedback on the open script: about the project, without progress or a fake message. |
 | [mission_helpers.py](../server/tests/mission_helpers.py) | Shared helpers for the tests of mission topics and stages. |
+| [test_tutor_claude_cli.py](../server/tests/test_tutor_claude_cli.py) | Claude through the Claude Code CLI, with a fake `claude` program. |
 | [test_tutor_providers.py](../server/tests/test_tutor_providers.py) | Provider switch, health and session access. |
 | [test_tutor_rounds.py](../server/tests/test_tutor_rounds.py) | Learning rounds and missions. |
 | [tutor_helpers.py](../server/tests/tutor_helpers.py) | Shared helpers of the tutor tests. |

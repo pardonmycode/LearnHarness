@@ -18,7 +18,9 @@ class Command(BaseCommand):
     help = "Richtet den lokalen Teststand ein (KI-Anbieter, Modell, Admin-Zugang)."
 
     def add_arguments(self, parser: CommandParser) -> None:
-        parser.add_argument("--provider", choices=["anthropic", "vllm"], required=True)
+        parser.add_argument(
+            "--provider", choices=["anthropic", "claude_cli", "vllm"], required=True
+        )
         # For vLLM it may stay empty: the first model of the server is taken (adopt_first_model).
         parser.add_argument("--model", default="")
         parser.add_argument("--vllm-url", default="")
@@ -28,7 +30,7 @@ class Command(BaseCommand):
     def handle(self, *args: Any, **options: Any) -> None:
         settings = AiSettings.load()
         settings.provider = options["provider"]
-        if options["provider"] == AiSettings.Provider.ANTHROPIC:
+        if options["provider"] in (AiSettings.Provider.ANTHROPIC, AiSettings.Provider.CLAUDE_CLI):
             settings.anthropic_model = options["model"]
             settings.anthropic_effort = options["effort"]
         else:
