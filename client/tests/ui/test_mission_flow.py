@@ -123,3 +123,16 @@ def test_restored_mission_shows_where_to_continue(qtbot: QtBot) -> None:
     qtbot.addWidget(restored)
     restored.restore(panel.state())
     assert restored.step_button.text() == "Schritt 2 starten: Üben"
+
+
+def test_new_mission_button_sits_top_right_outside_the_mission(qtbot: QtBot) -> None:
+    panel, _requested = _panel(qtbot)
+    panel.resize(500, 300)
+    button = panel.new_button
+    assert button.isVisible() and button.parentWidget() is panel  # not inside the scroll area
+    qtbot.waitUntil(lambda: button.geometry().right() > panel.width() - 30)
+    assert button.geometry().bottom() <= panel._scroll.geometry().top()
+    panel.focusNextChild()
+    assert not button.hasFocus()  # a stray space bar must not drop the mission
+    button.click()
+    assert panel.mission is None and not button.isVisible()

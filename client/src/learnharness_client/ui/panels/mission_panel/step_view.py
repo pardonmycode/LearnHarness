@@ -30,6 +30,7 @@ class MissionStepView:
         self.project_card.setVisible(self.mission is None and self._has_project_idea)
         self.assigned_card.setVisible(self.mission is None and bool(self.assigned))
         self.mission_card.setVisible(self.mission is not None)
+        self.new_button.setVisible(self.mission is not None)
         while self.steps_box.count():
             item = self.steps_box.takeAt(0)
             if item is not None and item.widget() is not None:

@@ -55,10 +55,19 @@ class MissionPanel(MissionChoosing, MissionSteps, MissionStepView, QWidget):
 
         content = QWidget()
         layout = QVBoxLayout(content)
-        layout.setContentsMargins(*design.PANEL_MARGINS)
+        left, top, right, bottom = design.PANEL_MARGINS
+        layout.setContentsMargins(left, 0, right, bottom)
         layout.setSpacing(design.PANEL_SPACING)
         heading = QLabel(T.MISSION_HEADING)
         heading.setProperty("role", "heading")
+        # Leaves the current mission, so it sits above all cards and never scrolls away.
+        self.new_button = QPushButton(T.MISSION_NEW)
+        self.new_button.clicked.connect(self.reset)
+        self.new_button.hide()
+        header = QHBoxLayout()
+        header.setContentsMargins(left, top, right, design.PANEL_SPACING)
+        header.addWidget(heading, 1)
+        header.addWidget(self.new_button)
         self.language = "gdscript"
         intro = QLabel(T.MISSION_INTRO)
         self.intro = intro
@@ -116,16 +125,10 @@ class MissionPanel(MissionChoosing, MissionSteps, MissionStepView, QWidget):
         self.progress.setTextVisible(False)
         self.progress.setAccessibleName(T.MISSION_PROGRESS.format(done=0, total=0))
         self.steps_box = QVBoxLayout()
-        self.new_button = QPushButton(T.MISSION_NEW)
-        self.new_button.clicked.connect(self.reset)
-        buttons = QHBoxLayout()
-        buttons.addWidget(self.new_button)
-        buttons.addStretch(1)
         mission_layout.addWidget(self.goal)
         mission_layout.addWidget(self.progress_label)
         mission_layout.addWidget(self.progress)
         mission_layout.addLayout(self.steps_box)
-        mission_layout.addLayout(buttons)
         self.mission_card.hide()
 
         self.message = QLabel()
@@ -164,7 +167,6 @@ class MissionPanel(MissionChoosing, MissionSteps, MissionStepView, QWidget):
         self.next_project_button.hide()
         self.answer_hint.hide()
 
-        layout.addWidget(heading)
         layout.addWidget(intro)
         layout.addWidget(self.project_card)
         layout.addWidget(self.assigned_card)
@@ -179,5 +181,9 @@ class MissionPanel(MissionChoosing, MissionSteps, MissionStepView, QWidget):
         scroll.setWidget(content)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+        outer.addLayout(header)
         outer.addWidget(scroll)
         self._scroll = scroll
+        # Last in the tab order: the first focus must not land on leaving the mission.
+        self.setTabOrder(self.step_button, self.new_button)
