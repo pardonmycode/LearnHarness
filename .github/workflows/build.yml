@@ -152,6 +152,8 @@ jobs:
           pattern: LearnHarness-*
           path: release
           merge-multiple: true
+          # Otherwise the Windows .zip arrives unpacked, as a folder.
+          skip-decompress: true
 
       # Creates the tag v<version> on the tested commit together with the release.
       - name: Create GitHub release
@@ -161,7 +163,9 @@ jobs:
           SHA: ${{ needs.version.outputs.sha }}
         run: |
           ls -l release
-          gh release create "v$VERSION" release/* \
+          gh release create "v$VERSION" \
+            release/LearnHarness-windows-x64.zip \
+            release/LearnHarness-linux-x64.tar.gz \
             --repo "$GITHUB_REPOSITORY" \
             --target "$SHA" \
             --title "LearnHarness v$VERSION" \
