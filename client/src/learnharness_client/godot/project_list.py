@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-import os
 import re
 from pathlib import Path
 
+from ..domain.path_guard import fold_case
 from .paths import godot_config_dir
 
 # Godot 4: <config dir>/projects.cfg (see paths.py), one ConfigFile section per project:
@@ -51,7 +51,7 @@ def known_godot_projects(config_dir: Path | None = None) -> list[Path]:
             folder = Path(raw)
             if not (folder / "project.godot").is_file():
                 continue
-            key = os.path.normcase(str(folder.resolve()))
+            key = fold_case(str(folder.resolve()))
         except (OSError, ValueError):
             continue
         if key in seen:

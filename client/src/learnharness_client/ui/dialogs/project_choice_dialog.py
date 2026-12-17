@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 from PyQt6.QtCore import Qt
@@ -16,6 +15,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
 )
 
+from learnharness_client.domain.path_guard import fold_case
 from learnharness_client.domain.project import Project
 
 from ...texts import T
@@ -48,14 +48,14 @@ class ProjectChoiceDialog(QDialog):
         entries = [(Path(item), T.PROJECT_CHOICE_RECENT_TAG) for item in recent]
         entries += [(path, T.PROJECT_CHOICE_GODOT_TAG) for path in known]
         for path, tag in entries:
-            key = os.path.normcase(str(path))
+            key = fold_case(str(path))
             if key in seen:
                 continue
             try:
                 project = Project.open(path)
             except (OSError, ValueError):
                 continue
-            seen.add(os.path.normcase(str(project.root)))
+            seen.add(fold_case(str(project.root)))
             seen.add(key)
             item = QListWidgetItem(f"{project.name}\n{tag.format(path=project.root)}")
             item.setToolTip(str(project.root))

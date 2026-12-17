@@ -70,6 +70,16 @@ def test_dialog_lists_recent_first_and_returns_selection(qtbot: QtBot, tmp_path:
     assert dialog.selected.name == "Known"
 
 
+def test_dialog_lists_a_project_once_whatever_the_case(qtbot: QtBot, tmp_path: Path) -> None:
+    # Windows and macOS: the same folder, shown once. Linux: the upper-case folder
+    # does not exist, so it is left out as well.
+    recent = _project(tmp_path, "Jump")
+    upper = Path(str(recent).upper())
+    dialog = ProjectChoiceDialog([upper], [str(recent)])
+    qtbot.addWidget(dialog)
+    assert dialog.project_count() == 1
+
+
 def test_picker_falls_back_to_folder_dialog_without_projects(monkeypatch) -> None:
     calls: list[str] = []
     monkeypatch.setattr(
