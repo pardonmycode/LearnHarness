@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .topics import MAX_EXERCISE_CODE_LINES, MISSION_TOPICS
+from .topics import CHOICE_CODE_RULE, MAX_EXERCISE_CODE_LINES, MISSION_TOPICS
 
 LEVEL_KINDS = {
     1: "multiple_choice",
@@ -21,8 +21,8 @@ SINGLE_BLANK_LEVELS = frozenset({3, 6})
 
 _FORMATS = {
     "multiple_choice": """Antworte als JSON. "message": kurzer Text ohne Lösung. "kind":
-"multiple_choice". "prompt": die Frage. "code": ein kurzes Beispiel (höchstens {max_code} Zeilen)
-oder leer, es verrät die Antwort nicht. "choices": 2 bis 4 Möglichkeiten, genau eine mit
+"multiple_choice". "prompt": die Frage. {choice_code}
+"choices": 2 bis 4 Möglichkeiten, genau eine mit
 correct=true. "blanks" leer.""",
     "fill_blanks": """Antworte als JSON. "message": kurzer Text ohne Lösung. "kind": "fill_blanks".
 "prompt": die Aufgabe. "code": Code (höchstens {max_code} Zeilen) mit {gaps}.
@@ -52,6 +52,7 @@ def level_instructions(level: int) -> str:
     single = level in SINGLE_BLANK_LEVELS
     rule = (
         _FORMATS[LEVEL_KINDS[level]]
+        .replace("{choice_code}", CHOICE_CODE_RULE)
         .replace("{max_code}", str(MAX_EXERCISE_CODE_LINES))
         .replace("{gaps}", "genau einer Lücke {{1}}" if single else "1 bis 2 Lücken {{1}}, {{2}}")
         .replace("{each}", "mit genau einem Eintrag" if single else "in Lückenreihenfolge, je")

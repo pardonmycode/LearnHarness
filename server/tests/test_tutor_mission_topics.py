@@ -134,3 +134,10 @@ def test_stage_prompts_ask_for_the_right_format() -> None:
     assert harness.mission_exercise_schema(3, "loops")["properties"]["kind"]["enum"] == [
         "text_blanks"
     ]
+
+
+def test_choice_questions_get_no_unrelated_example_code() -> None:
+    for text in (harness.stage_instructions("operators", 1), harness.level_instructions(1)):
+        assert '"code": leer, außer die Frage handelt direkt von diesem Code' in text
+        assert "ein kurzes Beispiel" not in text and "Mini-Beispiel" not in text
+        assert "{choice_code}" not in text and "{max_code}" not in text

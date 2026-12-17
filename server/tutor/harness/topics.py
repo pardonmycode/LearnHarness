@@ -16,6 +16,12 @@ STAGE_UP_AFTER = 3  # mission exercises solved at the first try before the next 
 MAX_STAGE = 3
 MAX_EXERCISE_CODE_LINES = 6  # what the child sees in the exercise, not the released file
 UNLOCK_NEXT_AT = 2  # stage a topic needs before the project button offers the next one
+# A snippet next to a choice question only helps when the question is about that snippet.
+CHOICE_CODE_RULE = (
+    '"code": leer, außer die Frage handelt direkt von diesem Code, zum Beispiel „Was zeigt dieses '
+    "Programm an?“. Dann höchstens {max_code} Zeilen, ohne die Antwort zu verraten. Nie ein "
+    "Beispiel, das die Frage nicht braucht."
+)
 STAGE_KINDS = {1: "multiple_choice", 2: "fill_blanks", 3: "text_blanks"}
 
 MISSION_TOPIC_GUIDE = (
@@ -36,12 +42,11 @@ MISSION_TOPIC_GUIDE = (
 
 _STAGE_RULES = {
     1: """Stufe 1 von 3 (Verstehen): Erkläre den Schritt in "message" in 2 bis 4 einfachen Sätzen.
-Steht in <mission> noch kein [x], führe das Thema mit einem Bild aus dem Alltag und einem
-Mini-Beispiel ein. Sonst erkläre nur, was in diesem Schritt neu ist, und wiederhole nichts.
-Stelle danach eine leichte Frage dazu. Ein Beispiel zeigt einen anderen Fall als die Frage:
-Weder "message" noch "code" verraten die Antwort.
-Antworte als JSON. "kind": "multiple_choice". "prompt": die Frage. "code": ein kurzes Beispiel
-(höchstens {max_code} Zeilen) oder leer. "choices": 2 bis 4 Möglichkeiten, genau eine mit
+Steht in <mission> noch kein [x], führe das Thema mit einem Bild aus dem Alltag ein.
+Sonst erkläre nur, was in diesem Schritt neu ist, und wiederhole nichts. Stelle danach eine leichte
+Frage dazu. "message" verrät die Antwort nicht und verweist nicht auf ein Beispiel.
+Antworte als JSON. "kind": "multiple_choice". "prompt": die Frage. {choice_code}
+"choices": 2 bis 4 Möglichkeiten, genau eine mit
 correct=true. "blanks" leer.""",
     2: """Stufe 2 von 3 (Auswählen): Das Kind wählt die richtige Lösung im Dropdown-Menü aus.
 Antworte als JSON. "message": kurzer Text ohne Lösung. "kind": "fill_blanks". "prompt": die Aufgabe.
@@ -79,7 +84,11 @@ def reachable_topics(levels: dict[str, int]) -> list[str]:
 def stage_instructions(topic: str | None, stage: int) -> str:
     about = f"Thema dieser Mission: {MISSION_TOPICS[topic]}\n\n" if topic else ""
     skill = f'"{topic}"' if topic else "das passende Thema"
-    rule = _STAGE_RULES[stage].replace("{max_code}", str(MAX_EXERCISE_CODE_LINES))
+    rule = (
+        _STAGE_RULES[stage]
+        .replace("{choice_code}", CHOICE_CODE_RULE)
+        .replace("{max_code}", str(MAX_EXERCISE_CODE_LINES))
+    )
     done = (
         f'\n"skill": {skill}. "explanation_after_correct": was das Kind nach der richtigen '
         "Antwort liest."

@@ -84,7 +84,7 @@ def test_typed_spelling_only_changes_one_clear_line() -> None:
 def test_prompts_bind_the_exercise_to_project_and_hide_the_answer() -> None:
     system = harness.system_prompt("mission_step", AiSettings.load(), language="python")
     assert "Namen aus <code>" in system and "Jede Zeile mit einer Lücke" in system
-    assert "verraten die Antwort" in harness.stage_instructions("loops", 1)
+    assert "verrät die Antwort nicht" in harness.stage_instructions("loops", 1)
 
 
 def test_snippet_instead_of_the_whole_file_is_rejected(
