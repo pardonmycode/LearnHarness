@@ -132,7 +132,33 @@ def test_new_mission_button_sits_top_right_outside_the_mission(qtbot: QtBot) -> 
     assert button.isVisible() and button.parentWidget() is panel  # not inside the scroll area
     qtbot.waitUntil(lambda: button.geometry().right() > panel.width() - 30)
     assert button.geometry().bottom() <= panel._scroll.geometry().top()
-    panel.focusNextChild()
-    assert not button.hasFocus()  # a stray space bar must not drop the mission
     button.click()
     assert panel.mission is None and not button.isVisible()
+
+
+def test_opening_the_window_does_not_focus_the_new_mission_button(qtbot: QtBot) -> None:
+    panel, _requested = _panel(qtbot)
+    panel.activateWindow()
+    qtbot.waitUntil(lambda: panel.focusWidget() is not None)
+    assert panel.focusWidget() is not panel.new_button
+    panel.step_button.click()
+    assert panel.focusWidget() is not panel.new_button
+
+
+def test_focus_never_jumps_to_the_new_mission_button(qtbot: QtBot) -> None:
+    panel, _requested = _panel(qtbot)
+    mission = panel.mission
+    assert mission is not None
+    panel.reset()
+    panel.activateWindow()
+    for field in (panel.wish, panel.start_button):
+        field.setFocus()
+        qtbot.waitUntil(field.hasFocus)
+        panel.show_mission(mission)  # hides the focused field
+        assert not panel.new_button.hasFocus()
+        panel.reset()
+    panel.show_mission(mission)
+    panel.step_button.setFocus()
+    qtbot.waitUntil(panel.step_button.hasFocus)
+    panel.step_button.click()  # hides itself while loading
+    assert not panel.step_button.isVisible() and not panel.new_button.hasFocus()

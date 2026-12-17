@@ -185,5 +185,6 @@ class MissionPanel(MissionChoosing, MissionSteps, MissionStepView, QWidget):
         outer.addLayout(header)
         outer.addWidget(scroll)
         self._scroll = scroll
-        # Last in the tab order: the first focus must not land on leaving the mission.
-        self.setTabOrder(self.step_button, self.new_button)
+        # Qt hands the focus to the first widget when the window opens or a focused button hides.
+        # That must be the scroll area: a stray space bar must not leave the mission.
+        self.setTabOrder(scroll, self.new_button)
