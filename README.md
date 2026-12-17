@@ -258,11 +258,15 @@ Ergebnis ist der Ordner `client/dist/LearnHarness` mit `LearnHarness.exe` (Windo
 ausführbaren Datei `LearnHarness` (Linux). Gebaut wird immer für das System, auf dem der Befehl
 läuft.
 
-Am einfachsten baut GitHub beide Versionen: im Repository unter **Actions → Build app → Run
-workflow**. Nach einigen Minuten liegen unten auf der Seite des Laufs
-`LearnHarness-windows-x64.zip` und `LearnHarness-linux-x64.tar.gz` zum Herunterladen. Wird ein
-Tag wie `v0.3.0` gepusht, hängt der Workflow beide Dateien an ein GitHub-Release mit diesem
-Namen. Die Linux-Version läuft ab Ubuntu 22.04, Linux Mint 21 und Debian 12.
+Am einfachsten baut GitHub beide Versionen (`LearnHarness-windows-x64.zip` und
+`LearnHarness-linux-x64.tar.gz`). Die Linux-Version läuft ab Ubuntu 22.04, Linux Mint 21 und
+Debian 12.
+
+- **Release:** Version in `client/pyproject.toml` erhöhen (z. B. `0.3.0`) und auf `main`
+  pushen. Sobald die CI grün ist, baut der Workflow *Build app* beide Versionen und erstellt
+  das GitHub-Release `v0.3.0` mit Tag. Pushes ohne neue Version bauen nichts.
+- **Testbuild ohne Release:** im Repository unter **Actions → Build app → Run workflow**. Die
+  Dateien liegen danach unten auf der Seite des Laufs zum Herunterladen.
 
 Von Hand auf dem jeweiligen System:
 

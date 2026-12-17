@@ -3,20 +3,68 @@ name: Build app
 # Builds the ready-to-run client with PyInstaller for Windows and Linux. PyInstaller cannot
 # cross-compile, so each system builds on its own runner.
 #
-# - Actions tab -> "Build app" -> "Run workflow": the builds appear as downloads (artifacts)
-#   at the bottom of the run page.
-# - Pushing a tag such as v0.3.0 also attaches both builds to a GitHub release of that name.
+# - Releases happen by themselves: after every green CI run on main, the version in
+#   client/pyproject.toml is checked. If there is no GitHub release v<version> yet, both
+#   systems are built from exactly the tested commit and released under that tag.
+#   So to release: raise the version, push to main.
+# - Actions tab -> "Build app" -> "Run workflow": test build without a release; the builds
+#   appear as downloads (artifacts) at the bottom of the run page.
 
 on:
   workflow_dispatch:
-  push:
-    tags: ["v*"]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
 
+# One run at a time, so two quick pushes cannot both try to create the same release.
+concurrency:
+  group: build-app
+  cancel-in-progress: false
+
 jobs:
+  version:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.check.outputs.sha }}
+      version: ${{ steps.check.outputs.version }}
+      release: ${{ steps.check.outputs.release }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # workflow_run starts on the latest main; build the commit CI actually tested.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Is this version released yet?
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('client/pyproject.toml', 'rb'))['project']['version'])")
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" != workflow_run ]; then
+            echo "Manual test build of $version, no release."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          elif gh release view "v$version" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "v$version is already released; nothing to build."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "v$version is new: build and release it."
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: version
+    if: github.event_name == 'workflow_dispatch' || needs.version.outputs.release == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -33,6 +81,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.sha }}
 
       - uses: actions/setup-python@v7
         with:
@@ -91,8 +141,8 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: [version, build]
+    if: needs.version.outputs.release == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -103,12 +153,16 @@ jobs:
           path: release
           merge-multiple: true
 
+      # Creates the tag v<version> on the tested commit together with the release.
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+          SHA: ${{ needs.version.outputs.sha }}
         run: |
           ls -l release
-          gh release create "$GITHUB_REF_NAME" release/* \
+          gh release create "v$VERSION" release/* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "LearnHarness $GITHUB_REF_NAME" \
+            --target "$SHA" \
+            --title "LearnHarness v$VERSION" \
             --generate-notes
