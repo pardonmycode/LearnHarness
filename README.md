@@ -258,6 +258,14 @@ Ergebnis ist der Ordner `client/dist/LearnHarness` mit `LearnHarness.exe` (Windo
 ausführbaren Datei `LearnHarness` (Linux). Gebaut wird immer für das System, auf dem der Befehl
 läuft.
 
+Am einfachsten baut GitHub beide Versionen: im Repository unter **Actions → Build app → Run
+workflow**. Nach einigen Minuten liegen unten auf der Seite des Laufs
+`LearnHarness-windows-x64.zip` und `LearnHarness-linux-x64.tar.gz` zum Herunterladen. Wird ein
+Tag wie `v0.3.0` gepusht, hängt der Workflow beide Dateien an ein GitHub-Release mit diesem
+Namen. Die Linux-Version läuft ab Ubuntu 22.04, Linux Mint 21 und Debian 12.
+
+Von Hand auf dem jeweiligen System:
+
 Windows (PowerShell):
 
 ```powershell
@@ -275,12 +283,16 @@ Linux (bash):
 ### Linux
 
 Einmal die Systembibliotheken für Qt installieren (Debian/Ubuntu; auf einem normalen Desktop
-sind sie meist schon da):
+sind sie meist schon da, außer `libxcb-cursor0`). Für die fertig gebaute App gilt dasselbe,
+nur ohne `python3-venv`:
 
 ```bash
 sudo apt install python3-venv libegl1 libgl1 libxkbcommon0 libfontconfig1 libglib2.0-0 \
-  libdbus-1-3 libgssapi-krb5-2
+  libdbus-1-3 libgssapi-krb5-2 libxcb-cursor0
 ```
+
+Ohne `libxcb-cursor0` startet die App auf X11-Desktops (z. B. Linux Mint) nicht und meldet
+`Could not load the Qt platform plugin "xcb"`.
 
 Die Befehle für Linux stehen in jedem Abschnitt direkt unter den Windows-Befehlen.
 
