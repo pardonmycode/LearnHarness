@@ -137,7 +137,10 @@ Harness in `server/tutor/harness/` sorgt dafür, dass die Kinder keine fertigen 
 - Gespeichert werden nur **Spitznamen**, Vorkenntnisse, Level, Stand je Fähigkeit und Verlauf –
   keine echten Namen. Die Zuordnung Spitzname → Kind kennt nur die Lehrkraft.
 - Das KI-Protokoll enthält, was die Kinder schreiben. Es wird nach 30 Tagen gelöscht
-  (einstellbar) und lässt sich ganz abschalten; dann werden nur Tokens und Dauer gezählt.
+  (einstellbar) und lässt sich ganz abschalten; dann werden nur Tokens und Dauer gezählt. Nach
+  derselben Frist verschwinden Lernsitzungen ohne Aktivität samt ihren Übungen, Antworten und
+  erzeugtem Code sowie die Kurzfassungen der Projektideen.
+- Sicherungen enthalten alles weiter, bis sie nach `BACKUP_KEEP_DAYS` gelöscht werden.
 - Bei Claude oder ChatGPT gehen Nachrichten und Code-Ausschnitte an den jeweiligen Anbieter; mit
   vLLM bleibt alles im eigenen Netz.
 - API-Schlüssel liegen nur in `server/.env`, nie auf den Kinder-PCs.

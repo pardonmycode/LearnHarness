@@ -2,16 +2,18 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Any
 
 import pytest
+from django.utils import timezone
 from learnharness_protocol import ErrorMessage, StudentMessage, Submission
 from tutor_helpers import ScriptedProvider, auth_headers, exercise_json
 
 from children.models import ApiClient
 from tutor import engine
 from tutor.engine import submissions
-from tutor.models import TutorSession
+from tutor.models import AiSettings, TutorSession
 
 
 def _round(
@@ -103,3 +105,16 @@ def test_new_sessions_per_device_are_limited(client: Any, token: str, settings: 
         for _ in range(2)
     ]
     assert statuses == [201, 429]
+
+
+@pytest.mark.django_db
+def test_old_sessions_and_their_exercises_are_purged(
+    session: TutorSession, scripted: dict[str, ScriptedProvider]
+) -> None:
+    old = TutorSession.objects.create(profile_id="alt", pseudonym="Eule", project_id="p")
+    TutorSession.objects.filter(pk=old.pk).update(
+        last_activity=timezone.now() - timedelta(days=AiSettings.load().log_retention_days + 1)
+    )
+    _round(session, scripted)  # an AI call starts the daily cleanup
+    assert not TutorSession.objects.filter(pk=old.pk).exists()
+    assert TutorSession.objects.filter(pk=session.pk).exists()

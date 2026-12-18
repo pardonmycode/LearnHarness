@@ -14,7 +14,7 @@ from django.utils import timezone
 from learnharness_protocol import LearningResponse, Mission, ReviewResult, StudentMessage
 
 from .. import harness
-from ..models import AiCall, ProjectDigest
+from ..models import AiCall, ProjectDigest, TutorSession
 from ..providers import Message, Provider, ProviderError, parse_json
 from .context import TutorContext
 from .digests import description_for_ai
@@ -79,6 +79,8 @@ class AiClient:
             AiCall.objects.filter(created_at__lt=limit).delete()
             # Made again when needed; the child's idea is not kept longer than the log.
             ProjectDigest.objects.filter(created_at__lt=limit).delete()
+            # Sessions and their exercises (answers, generated code) on the same schedule.
+            TutorSession.objects.filter(last_activity__lt=limit).delete()
 
     def call_stream(
         self,
