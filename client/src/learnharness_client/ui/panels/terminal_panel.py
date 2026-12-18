@@ -122,6 +122,7 @@ class TerminalPanel(QWidget):
         if not self.console.at_line_start():
             self.console.write("\n")
         self.console.write(self.shell.prompt())
+        self.console.use_program_history(False)
         self.console.focus_input()
 
     # The running program --------------------------------------------------------------
@@ -152,6 +153,7 @@ class TerminalPanel(QWidget):
         self.process.setProgram(target.program)
         self.process.setArguments(list(target.arguments))
         self._flush_timer.start()
+        self.console.use_program_history(True)
         self.process.start()
 
     def _read_output(self) -> None:

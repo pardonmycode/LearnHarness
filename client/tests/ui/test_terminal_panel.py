@@ -134,6 +134,19 @@ def test_up_arrow_brings_back_the_last_command(qtbot: QtBot, window: MainWindow)
     assert window.terminal.console.input_text() == "pwd"
 
 
+def test_up_arrow_after_a_program_skips_its_answers(qtbot: QtBot, window: MainWindow) -> None:
+    window.editor_tabs.current_editor().setPlainText('name = input("Name? ")\nprint(name)\n')
+    window.editor_tabs.save_current()
+    console = window.terminal.console
+    with qtbot.waitSignal(window.terminal.process.finished, timeout=10_000):
+        _type(qtbot, window, "python main.py")
+        qtbot.waitUntil(window.terminal.is_running)
+        _type(qtbot, window, "Fuchs")
+    qtbot.waitUntil(lambda: _text(window).endswith("$ "))
+    qtbot.keyClick(console, Qt.Key.Key_Up)
+    assert console.input_text() == "python main.py"
+
+
 def test_switching_project_ends_the_program(
     qtbot: QtBot, window: MainWindow, tmp_path: Path
 ) -> None:

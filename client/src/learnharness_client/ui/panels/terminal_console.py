@@ -39,7 +39,11 @@ class TerminalConsole(QPlainTextEdit):
         self.setTabChangesFocus(True)
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.NoContextMenu)
         self.setAccessibleName(T.TERMINAL_A11Y)
-        self._history: list[str] = []
+        # Commands and answers to a running program each have their own history, so the
+        # up arrow after a program brings back the command, not the last answer.
+        self._command_history: list[str] = []
+        self._program_history: list[str] = []
+        self._history = self._command_history
         self._history_index = 0
         self._input_start = QTextCursor(self.document())
         # Typing right at the start of the input must not push the boundary forward.
@@ -72,6 +76,11 @@ class TerminalConsole(QPlainTextEdit):
             cursor.removeSelectedText()
         if follow and bar is not None:
             bar.setValue(bar.maximum())
+
+    def use_program_history(self, running: bool) -> None:
+        """Switches the arrow keys between commands and answers to the running program."""
+        self._history = self._program_history if running else self._command_history
+        self._history_index = len(self._history)
 
     def at_line_start(self) -> bool:
         position = self._input_start.position()
