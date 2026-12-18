@@ -1,0 +1,438 @@
+{
+  "godot": {
+    "1": {
+      "exercise": {
+        "difficulty": 1,
+        "prompt": "Welche Achse bewegt eine Figur nach links und rechts?",
+        "kind": "multiple_choice",
+        "choices": [
+          {
+            "id": "x_axis",
+            "text": "Die X-Achse"
+          },
+          {
+            "id": "y_axis",
+            "text": "Die Y-Achse"
+          }
+        ],
+        "multiple": false
+      },
+      "answers": {
+        "choice": "x_axis"
+      }
+    },
+    "2": {
+      "exercise": {
+        "difficulty": 1,
+        "prompt": "Wie bleibt die Bewegung unabhängig von der Bildrate?",
+        "kind": "multiple_choice",
+        "choices": [
+          {
+            "id": "use_delta",
+            "text": "Geschwindigkeit mit delta multiplizieren"
+          },
+          {
+            "id": "fixed_step",
+            "text": "In jedem Bild immer 10 Pixel addieren"
+          }
+        ],
+        "multiple": false
+      },
+      "answers": {
+        "choice": "use_delta"
+      }
+    },
+    "3": {
+      "exercise": {
+        "difficulty": 2,
+        "prompt": "Wähle die waagerechte Achse aus.",
+        "kind": "fill_blanks",
+        "code": "position.{{axis}} += 10",
+        "blanks": [
+          {
+            "id": "axis",
+            "options": [
+              "x",
+              "y"
+            ]
+          }
+        ]
+      },
+      "answers": {
+        "axis": "x"
+      }
+    },
+    "4": {
+      "exercise": {
+        "difficulty": 2,
+        "prompt": "Ergänze Achse und Geschwindigkeit.",
+        "kind": "fill_blanks",
+        "code": "position.{{axis}} += {{value}} * delta",
+        "blanks": [
+          {
+            "id": "axis",
+            "options": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          {
+            "id": "value",
+            "options": [
+              "position",
+              "speed",
+              "delta"
+            ]
+          }
+        ]
+      },
+      "answers": {
+        "axis": "x",
+        "value": "speed"
+      }
+    },
+    "5": {
+      "exercise": {
+        "difficulty": 3,
+        "prompt": "Bringe die Zeilen in die richtige Reihenfolge.",
+        "kind": "ordering",
+        "items": [
+          {
+            "id": "move",
+            "text": "\tposition.x += speed * delta"
+          },
+          {
+            "id": "extends",
+            "text": "extends Node2D"
+          },
+          {
+            "id": "process",
+            "text": "func _process(delta):"
+          },
+          {
+            "id": "speed",
+            "text": "var speed = 200.0"
+          }
+        ]
+      },
+      "answers": {
+        "order": [
+          "extends",
+          "speed",
+          "process",
+          "move"
+        ]
+      }
+    },
+    "6": {
+      "exercise": {
+        "difficulty": 3,
+        "prompt": "Tippe die waagerechte Achse ein.",
+        "kind": "text_blanks",
+        "code": "position.{{axis}} += 10",
+        "blanks": [
+          {
+            "id": "axis",
+            "placeholder": "Achse"
+          }
+        ]
+      },
+      "answers": {
+        "axis": "x"
+      }
+    },
+    "7": {
+      "exercise": {
+        "difficulty": 4,
+        "prompt": "Tippe die waagerechte Achse und die Variable für das Tempo ein.",
+        "kind": "text_blanks",
+        "code": "position.{{axis}} += {{value}} * delta",
+        "blanks": [
+          {
+            "id": "axis",
+            "placeholder": "Achse"
+          },
+          {
+            "id": "value",
+            "placeholder": "Variable"
+          }
+        ]
+      },
+      "answers": {
+        "axis": "x",
+        "value": "speed"
+      }
+    },
+    "8": {
+      "exercise": {
+        "difficulty": 4,
+        "prompt": "Die Figur soll nach rechts laufen. Welche Zeile bewegt sie nach unten?",
+        "kind": "find_bug",
+        "lines": [
+          "extends Node2D",
+          "var speed = 200.0",
+          "func _process(delta):",
+          "\tposition.y += speed * delta"
+        ],
+        "allow_multiple": false
+      },
+      "answers": {
+        "lines": [
+          4
+        ]
+      }
+    },
+    "9": {
+      "exercise": {
+        "difficulty": 5,
+        "prompt": "Die Figur soll nach rechts laufen, läuft aber nach links. Wo liegt es?",
+        "kind": "find_bug",
+        "lines": [
+          "extends Node2D",
+          "var speed = 200.0",
+          "func _process(delta):",
+          "\tposition.x -= speed * delta"
+        ],
+        "allow_multiple": false
+      },
+      "answers": {
+        "lines": [
+          4
+        ]
+      }
+    },
+    "10": {
+      "exercise": {
+        "difficulty": 5,
+        "prompt": "Auf schnellen Computern rennt die Figur viel zu schnell. Wo liegt es?",
+        "kind": "find_bug",
+        "lines": [
+          "extends Node2D",
+          "var speed = 200.0",
+          "func _process(delta):",
+          "\tposition.x += speed"
+        ],
+        "allow_multiple": false
+      },
+      "answers": {
+        "lines": [
+          4
+        ]
+      }
+    }
+  },
+  "python": {
+    "1": {
+      "exercise": {
+        "difficulty": 1,
+        "prompt": "Welcher Befehl zeigt Text auf dem Bildschirm an?",
+        "kind": "multiple_choice",
+        "choices": [
+          {
+            "id": "right",
+            "text": "print"
+          },
+          {
+            "id": "wrong",
+            "text": "input"
+          }
+        ],
+        "multiple": false
+      },
+      "answers": {
+        "choice": "right"
+      }
+    },
+    "2": {
+      "exercise": {
+        "difficulty": 1,
+        "prompt": "Wie schreibst du in Python einen Text?",
+        "kind": "multiple_choice",
+        "choices": [
+          {
+            "id": "right",
+            "text": "In Anführungszeichen"
+          },
+          {
+            "id": "wrong",
+            "text": "Ohne Zeichen drumherum"
+          }
+        ],
+        "multiple": false
+      },
+      "answers": {
+        "choice": "right"
+      }
+    },
+    "3": {
+      "exercise": {
+        "difficulty": 2,
+        "prompt": "Wähle den Befehl, der Text anzeigt.",
+        "kind": "fill_blanks",
+        "code": "{{command}}(\"Hallo\")",
+        "blanks": [
+          {
+            "id": "command",
+            "options": [
+              "print",
+              "input"
+            ]
+          }
+        ]
+      },
+      "answers": {
+        "command": "print"
+      }
+    },
+    "4": {
+      "exercise": {
+        "difficulty": 2,
+        "prompt": "Das Programm soll Hallo und den Namen anzeigen.",
+        "kind": "fill_blanks",
+        "code": "name = input(\"Wie heißt du? \")\n{{command}}(\"Hallo \" + {{value}})",
+        "blanks": [
+          {
+            "id": "command",
+            "options": [
+              "print",
+              "input"
+            ]
+          },
+          {
+            "id": "value",
+            "options": [
+              "name",
+              "\"name\""
+            ]
+          }
+        ]
+      },
+      "answers": {
+        "command": "print",
+        "value": "name"
+      }
+    },
+    "5": {
+      "exercise": {
+        "difficulty": 3,
+        "prompt": "Bringe die Zeilen in die richtige Reihenfolge.",
+        "kind": "ordering",
+        "items": [
+          {
+            "id": "show",
+            "text": "print(gruss)"
+          },
+          {
+            "id": "ask",
+            "text": "name = input(\"Wie heißt du? \")"
+          },
+          {
+            "id": "build",
+            "text": "gruss = \"Hallo \" + name"
+          }
+        ]
+      },
+      "answers": {
+        "order": [
+          "ask",
+          "build",
+          "show"
+        ]
+      }
+    },
+    "6": {
+      "exercise": {
+        "difficulty": 3,
+        "prompt": "Tippe den Befehl ein, der Text anzeigt.",
+        "kind": "text_blanks",
+        "code": "{{command}}(\"Hallo\")",
+        "blanks": [
+          {
+            "id": "command",
+            "placeholder": "Befehl"
+          }
+        ]
+      },
+      "answers": {
+        "command": "print"
+      }
+    },
+    "7": {
+      "exercise": {
+        "difficulty": 4,
+        "prompt": "Zeige Hallo und den Namen an. Tippe Befehl und Variable ein.",
+        "kind": "text_blanks",
+        "code": "name = input(\"Wie heißt du? \")\n{{command}}(\"Hallo \" + {{value}})",
+        "blanks": [
+          {
+            "id": "command",
+            "placeholder": "Befehl"
+          },
+          {
+            "id": "value",
+            "placeholder": "Variable"
+          }
+        ]
+      },
+      "answers": {
+        "command": "print",
+        "value": "name"
+      }
+    },
+    "8": {
+      "exercise": {
+        "difficulty": 4,
+        "prompt": "Python meldet einen Fehler. Welche Zeile ist falsch geschrieben?",
+        "kind": "find_bug",
+        "lines": [
+          "name = input(\"Wie heißt du? \")",
+          "gruss = \"Hallo \" + name",
+          "prin(gruss)"
+        ],
+        "allow_multiple": false
+      },
+      "answers": {
+        "lines": [
+          3
+        ]
+      }
+    },
+    "9": {
+      "exercise": {
+        "difficulty": 5,
+        "prompt": "Das Programm zeigt immer „Hallo name“. Welche Zeile ist falsch?",
+        "kind": "find_bug",
+        "lines": [
+          "name = input(\"Wie heißt du? \")",
+          "gruss = \"Hallo \" + \"name\"",
+          "print(gruss)"
+        ],
+        "allow_multiple": false
+      },
+      "answers": {
+        "lines": [
+          2
+        ]
+      }
+    },
+    "10": {
+      "exercise": {
+        "difficulty": 5,
+        "prompt": "Python kennt gruss noch nicht. Welche Zeile steht zu früh?",
+        "kind": "find_bug",
+        "lines": [
+          "name = input(\"Wie heißt du? \")",
+          "print(gruss)",
+          "gruss = \"Hallo \" + name"
+        ],
+        "allow_multiple": false
+      },
+      "answers": {
+        "lines": [
+          2
+        ]
+      }
+    }
+  }
+}

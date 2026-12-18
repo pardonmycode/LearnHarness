@@ -5,24 +5,13 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from learnharness_protocol import StudentMessage, Submission
+from learnharness_protocol import LEVEL_KINDS, StudentMessage, Submission
 from pytestqt.qtbot import QtBot
 
 from learnharness_client.net.fake_tutor_client import FakeTutorClient
 from learnharness_client.net.fake_tutor_client.level_content import level_answers
 
-KINDS = {
-    1: "multiple_choice",
-    2: "multiple_choice",
-    3: "fill_blanks",
-    4: "fill_blanks",
-    5: "ordering",
-    6: "text_blanks",
-    7: "text_blanks",
-    8: "find_bug",
-    9: "find_bug",
-    10: "find_bug",
-}
+KINDS = LEVEL_KINDS
 LANGUAGES = {"godot": ("gdscript", "player.gd"), "python": ("python", "main.py")}
 
 

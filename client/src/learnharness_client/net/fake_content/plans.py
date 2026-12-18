@@ -1,12 +1,7 @@
-"""Questions of the offline helper about a child's project."""
+"""Questions of the offline helper about a child's project, from data/plan_questions.json."""
 
 from __future__ import annotations
 
-PLAN_QUESTIONS = (
-    "Tolle Idee! Wer spielt oder benutzt dein Projekt?",
-    "Was ist das Ziel?",
-    "Wie gewinnt oder verliert man, oder was kommt am Ende heraus?",
-    "Wie wird es gesteuert oder bedient?",
-    "Was macht dein Projekt besonders?",
-    "Das reicht zum Loslegen! Magst du noch etwas ergänzen?",
-)
+from .data_files import load
+
+PLAN_QUESTIONS: tuple[str, ...] = tuple(load("plan_questions.json"))

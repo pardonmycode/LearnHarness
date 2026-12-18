@@ -1,0 +1,288 @@
+[
+  {
+    "mission": {
+      "id": "python_greeting",
+      "title": "Baue eine Begrüßung!",
+      "goal": "Dein Programm fragt nach deinem Namen und begrüßt dich.",
+      "skill": "variables",
+      "steps": [
+        {
+          "id": "understand",
+          "title": "Verstehen, was input macht",
+          "kind": "understand"
+        },
+        {
+          "id": "greet",
+          "title": "Die Begrüßung vervollständigen",
+          "kind": "exercise"
+        },
+        {
+          "id": "try",
+          "title": "Dein Programm starten",
+          "kind": "try"
+        }
+      ]
+    },
+    "keywords": [],
+    "language": "python",
+    "steps": {
+      "understand": {
+        "message": "input zeigt eine Frage an und wartet, bis du etwas eintippst. Deine Antwort kannst du in einer Variablen speichern.",
+        "exercise": {
+          "difficulty": 1,
+          "prompt": "Was macht input?",
+          "kind": "multiple_choice",
+          "choices": [
+            {
+              "id": "right",
+              "text": "Es wartet auf eine Eingabe."
+            },
+            {
+              "id": "wrong",
+              "text": "Es beendet das Programm."
+            }
+          ],
+          "multiple": false
+        },
+        "answers": {
+          "choice": "right"
+        }
+      },
+      "greet": {
+        "message": "Jetzt soll dein Programm antworten. Wenn du richtig ergänzt, schreibe ich den Code mit Erklärungen in dein Skript.",
+        "exercise": {
+          "difficulty": 2,
+          "prompt": "Welcher Befehl zeigt Text auf dem Bildschirm an?",
+          "kind": "fill_blanks",
+          "code": "{{blank}}(f\"Hallo, {name}!\")",
+          "blanks": [
+            {
+              "id": "blank",
+              "options": [
+                "print",
+                "input",
+                "len"
+              ]
+            }
+          ]
+        },
+        "answers": {
+          "blank": "print"
+        },
+        "code": "# input wartet, bis du etwas eintippst, und merkt es sich in name.\nname = input(\"Wie heißt du? \")\n# print zeigt den Text auf dem Bildschirm an.\nprint(f\"Hallo, {name}!\")\n"
+      }
+    }
+  },
+  {
+    "mission": {
+      "id": "double_jump",
+      "title": "Baue einen Doppelsprung!",
+      "goal": "Deine Figur kann in der Luft noch ein zweites Mal springen.",
+      "skill": "conditions",
+      "steps": [
+        {
+          "id": "understand",
+          "title": "Verstehen, wie der normale Sprung funktioniert",
+          "kind": "understand"
+        },
+        {
+          "id": "variable",
+          "title": "Eine Variable für die Sprunganzahl kennenlernen",
+          "kind": "learn"
+        },
+        {
+          "id": "condition",
+          "title": "Eine passende Bedingung vervollständigen",
+          "kind": "exercise"
+        },
+        {
+          "id": "try",
+          "title": "Den neuen Code in Godot ausprobieren",
+          "kind": "try"
+        }
+      ]
+    },
+    "keywords": [
+      "sprung",
+      "spring",
+      "jump",
+      "hüpf"
+    ],
+    "language": "gdscript",
+    "steps": {
+      "understand": {
+        "message": "Beim Springen setzt dein Spiel velocity.y auf einen negativen Wert, zum Beispiel -400. In Godot zeigt y nach unten – negativ heißt also nach oben. Danach zieht die Schwerkraft die Figur wieder herunter.",
+        "exercise": {
+          "difficulty": 1,
+          "prompt": "Warum ist die Sprunggeschwindigkeit negativ?",
+          "kind": "multiple_choice",
+          "choices": [
+            {
+              "id": "right",
+              "text": "Weil in Godot negative y-Werte nach oben zeigen."
+            },
+            {
+              "id": "wrong",
+              "text": "Weil die Figur sonst zu schnell wird."
+            }
+          ],
+          "multiple": false
+        },
+        "answers": {
+          "choice": "right"
+        }
+      },
+      "variable": {
+        "message": "Für einen Doppelsprung muss sich das Spiel merken, wie viele Sprünge noch übrig sind. Dafür brauchst du eine Variable.",
+        "exercise": {
+          "difficulty": 2,
+          "prompt": "Lege eine Variable für die übrigen Sprünge an.",
+          "kind": "fill_blanks",
+          "code": "{{blank}} jumps_left = 2",
+          "blanks": [
+            {
+              "id": "blank",
+              "options": [
+                "var",
+                "func",
+                "if"
+              ]
+            }
+          ]
+        },
+        "answers": {
+          "blank": "var"
+        }
+      },
+      "condition": {
+        "message": "Springen darf die Figur nur, wenn die Taste gedrückt wurde UND noch Sprünge übrig sind. Wenn du das richtig ergänzt, schreibe ich den ganzen Code mit Erklärungen in dein Skript.",
+        "exercise": {
+          "difficulty": 2,
+          "prompt": "Welches Wort verbindet die beiden Bedingungen?",
+          "kind": "fill_blanks",
+          "code": "if Input.is_action_just_pressed(\"ui_accept\") {{blank}} jumps_left > 0:",
+          "blanks": [
+            {
+              "id": "blank",
+              "options": [
+                "and",
+                "or",
+                "not"
+              ]
+            }
+          ]
+        },
+        "answers": {
+          "blank": "and"
+        },
+        "code": "extends CharacterBody2D\n\nconst JUMP_VELOCITY = -400.0\n# Wie oft die Figur noch springen darf, bevor sie wieder landet.\nvar jumps_left = 2\n\nfunc _physics_process(delta: float) -> void:\n\tif is_on_floor():\n\t\tjumps_left = 2  # auf dem Boden: wieder zwei Sprünge\n\telse:\n\t\tvelocity += get_gravity() * delta\n\tif Input.is_action_just_pressed(\"ui_accept\") and jumps_left > 0:\n\t\tvelocity.y = JUMP_VELOCITY\n\t\tjumps_left -= 1\n\tmove_and_slide()\n"
+      }
+    }
+  },
+  {
+    "mission": {
+      "id": "coins",
+      "title": "Zähle Münzen!",
+      "goal": "Dein Spiel zählt, wie viele Münzen die Figur eingesammelt hat.",
+      "skill": "variables",
+      "steps": [
+        {
+          "id": "understand",
+          "title": "Verstehen, was ein Zähler ist",
+          "kind": "understand"
+        },
+        {
+          "id": "add",
+          "title": "Eins dazuzählen lernen",
+          "kind": "learn"
+        },
+        {
+          "id": "collect",
+          "title": "Die Sammel-Funktion vervollständigen",
+          "kind": "exercise"
+        },
+        {
+          "id": "try",
+          "title": "In Godot ausprobieren",
+          "kind": "try"
+        }
+      ]
+    },
+    "keywords": [
+      "münz",
+      "coin",
+      "sammel",
+      "punkt"
+    ],
+    "language": "gdscript",
+    "steps": {
+      "understand": {
+        "message": "Ein Zähler ist eine Variable, die mit 0 anfängt. Jedes Mal, wenn etwas passiert, wird sie um eins größer.",
+        "exercise": {
+          "difficulty": 1,
+          "prompt": "Womit fängt ein Münzzähler an?",
+          "kind": "multiple_choice",
+          "choices": [
+            {
+              "id": "right",
+              "text": "Mit 0."
+            },
+            {
+              "id": "wrong",
+              "text": "Mit der Anzahl aller Münzen im Level."
+            }
+          ],
+          "multiple": false
+        },
+        "answers": {
+          "choice": "right"
+        }
+      },
+      "add": {
+        "message": "Mit += zählst du etwas dazu. coins += 1 heißt: nimm coins und lege eins drauf.",
+        "exercise": {
+          "difficulty": 2,
+          "prompt": "Zähle eine Münze dazu.",
+          "kind": "fill_blanks",
+          "code": "coins {{blank}} 1",
+          "blanks": [
+            {
+              "id": "blank",
+              "options": [
+                "+=",
+                "=",
+                "-="
+              ]
+            }
+          ]
+        },
+        "answers": {
+          "blank": "+="
+        }
+      },
+      "collect": {
+        "message": "Jetzt kommt alles zusammen. Wenn du richtig antwortest, schreibe ich die Sammel-Funktion mit Erklärungen in dein Skript.",
+        "exercise": {
+          "difficulty": 2,
+          "prompt": "Mit welchem Wort beginnt die Funktion collect_coin?",
+          "kind": "fill_blanks",
+          "code": "{{blank}} collect_coin() -> void:\n\tcoins += 1",
+          "blanks": [
+            {
+              "id": "blank",
+              "options": [
+                "func",
+                "var",
+                "if"
+              ]
+            }
+          ]
+        },
+        "answers": {
+          "blank": "func"
+        },
+        "code": "extends Node2D\n\n# Hier zählen wir die eingesammelten Münzen.\nvar coins = 0\n\nfunc collect_coin() -> void:\n\tcoins += 1  # eine Münze mehr\n\tprint(\"Münzen: \", coins)\n"
+      }
+    }
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "about": "Contract between the learning server and the app's offline helper: for the same StudentMessage both answer with the same kind of response. Texts may differ; type, mode, exercise kind and whether a mission comes along must not. Checked by server/tests/test_contract.py and client/tests/net/test_contract.py.",
+  "scenarios": [
+    {
+      "name": "chat",
+      "message": {"intent": "chat", "language": "gdscript", "file": "player.gd", "message": "Wie bewege ich die Figur?"},
+      "expect": {"type": "LearningResponse", "mode": "socratic", "exercise": null, "mission": false}
+    },
+    {
+      "name": "explain",
+      "message": {"intent": "explain", "language": "gdscript", "file": "player.gd", "code_excerpt": "velocity.x = speed", "message": "Was macht velocity.x = speed?"},
+      "expect": {"type": "LearningResponse", "mode": "explanation", "exercise": "multiple_choice", "mission": false}
+    },
+    {
+      "name": "mission_wish",
+      "message": {"intent": "mission", "language": "gdscript", "file": "player.gd", "message": "Meine Figur soll doppelt springen"},
+      "expect": {"type": "LearningResponse", "mode": "mission", "exercise": null, "mission": true}
+    },
+    {
+      "name": "learn_level_1",
+      "message": {"intent": "learn", "language": "gdscript", "file": "player.gd", "learning_level": 1, "message": "Die Figur soll nach rechts laufen"},
+      "expect": {"type": "LearningResponse", "mode": "exercise", "exercise": "multiple_choice", "mission": false},
+      "after_right_answer": {"type": "ReviewResult", "correct": true, "generated_files": 1}
+    },
+    {
+      "name": "learn_level_3_python",
+      "message": {"intent": "learn", "language": "python", "file": "main.py", "learning_level": 3, "message": "Mein Programm soll mich begrüßen"},
+      "expect": {"type": "LearningResponse", "mode": "exercise", "exercise": "fill_blanks", "mission": false},
+      "after_right_answer": {"type": "ReviewResult", "correct": true, "generated_files": 1}
+    }
+  ]
+}

@@ -33,6 +33,7 @@ Erzeugt von `tools/file_lists.py`; bitte nicht von Hand ändern.
 | [conftest.py](../client/tests/net/conftest.py) | Fixtures of the network tests. |
 | [test_admin_sync.py](../client/tests/net/test_admin_sync.py) | Syncing profiles and level unlocks. |
 | [test_admin_sync_missions.py](../client/tests/net/test_admin_sync_missions.py) | Assigned missions from the administration. |
+| [test_contract.py](../client/tests/net/test_contract.py) | The offline helper answers the scenarios of protocol/contract/responses.json like the server. |
 | [test_device_pairing.py](../client/tests/net/test_device_pairing.py) | This PC asks for access, shows the code and gets its token once a teacher approves. |
 | [test_fake_levels.py](../client/tests/net/test_fake_levels.py) | The offline helper uses the same kind of exercise per level as the learning server. |
 | [test_http_token.py](../client/tests/net/test_http_token.py) | The device token only goes to the learning server when it is the administration itself. |
@@ -96,6 +97,7 @@ Erzeugt von `tools/file_lists.py`; bitte nicht von Hand ändern.
 | [test_admin.py](../server/tests/test_admin.py) | Smoke tests for the teacher administration. |
 | [test_api.py](../server/tests/test_api.py) | API contract tests: bodies are validated with the shared protocol models. |
 | [test_architecture.py](../server/tests/test_architecture.py) | Layer rules: the harness is pure rules over protocol data, without Django or the database. |
+| [test_contract.py](../server/tests/test_contract.py) | The learning server answers the scenarios of protocol/contract/responses.json as agreed. |
 | [test_device_requests.py](../server/tests/test_device_requests.py) | A PC asks for access; a teacher approves it under „Wartende Geräte“ without any token typing. |
 | [test_exercise_builders.py](../server/tests/test_exercise_builders.py) | Every exercise kind of the protocol has exactly one builder on the server. |
 | [test_missions_and_history.py](../server/tests/test_missions_and_history.py) | Missions maintained by teachers, the progress history and the CSV/print exports. |

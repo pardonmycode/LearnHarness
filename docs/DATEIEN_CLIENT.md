@@ -78,11 +78,12 @@ Erzeugt von `tools/file_lists.py`; bitte nicht von Hand ändern.
 | Datei | Inhalt |
 |---|---|
 | [__init__.py](../client/src/learnharness_client/net/fake_content/__init__.py) | Demo content for the fake server: code explanations, skill-focused rounds, missions. |
-| [explanations.py](../client/src/learnharness_client/net/fake_content/explanations.py) | Demo explanations of code. |
-| [focus.py](../client/src/learnharness_client/net/fake_content/focus.py) | Demo rounds for one skill. |
-| [mission_parts.py](../client/src/learnharness_client/net/fake_content/mission_parts.py) | Building blocks and code of the demo missions. |
-| [missions.py](../client/src/learnharness_client/net/fake_content/missions.py) | The demo missions. |
-| [plans.py](../client/src/learnharness_client/net/fake_content/plans.py) | Questions of the offline helper about a child's project. |
+| [data_files.py](../client/src/learnharness_client/net/fake_content/data_files.py) | Reads the demo content of the fake server from the JSON files in data/. |
+| [explanations.py](../client/src/learnharness_client/net/fake_content/explanations.py) | Demo explanations of code; the texts are in data/explanations.json. |
+| [focus.py](../client/src/learnharness_client/net/fake_content/focus.py) | Demo rounds for one skill; the rounds are in data/focus.json. |
+| [mission_parts.py](../client/src/learnharness_client/net/fake_content/mission_parts.py) | Building blocks of the demo missions. |
+| [missions.py](../client/src/learnharness_client/net/fake_content/missions.py) | The demo missions; their steps, exercises and code are in data/missions.json. |
+| [plans.py](../client/src/learnharness_client/net/fake_content/plans.py) | Questions of the offline helper about a child's project, from data/plan_questions.json. |
 
 ## `client/src/learnharness_client/net/fake_tutor_client/`
 

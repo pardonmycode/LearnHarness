@@ -1,7 +1,8 @@
 """Demo content for the fake server: code explanations, skill-focused rounds, missions.
 
 The real learning server generates this with the language model; the fake only needs
-enough content to try out every client feature without a server.
+enough content to try out every client feature without a server. The content itself is
+sample data in data/*.json; these modules only read it.
 """
 
 from __future__ import annotations
@@ -15,20 +16,11 @@ from .explanations import (
     find_explanation,
 )
 from .focus import FOCUS_ROUNDS, FocusRound
-from .mission_parts import (
-    COIN_CODE,
-    DOUBLE_JUMP_CODE,
-    PYTHON_GREETING_CODE,
-    MissionContent,
-    MissionStepContent,
-    generic_mission_step,
-)
-from .missions import MISSIONS, find_mission
+from .mission_parts import MissionContent, MissionStepContent, generic_mission_step
+from .missions import MISSIONS, PYTHON_GREETING_CODE, find_mission
 from .plans import PLAN_QUESTIONS
 
 __all__ = [
-    "COIN_CODE",
-    "DOUBLE_JUMP_CODE",
     "EXPLANATIONS",
     "Explanation",
     "FOCUS_ROUNDS",
