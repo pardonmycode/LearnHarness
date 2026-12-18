@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from learnharness_protocol import ErrorMessage, LearningResponse, Task
+from learnharness_protocol import ErrorMessage, LearningResponse, StudentMessage, Task
 
 TASKS: dict[str, Task] = {
     "move_player_right": Task(
@@ -46,6 +46,15 @@ HISTORY_TURNS = 8
 
 
 Response = LearningResponse | ErrorMessage
+
+
+def protocol_at_least(message: StudentMessage, version: tuple[int, ...]) -> bool:
+    """Whether the app speaks this protocol version; older apps reject newer fields."""
+    try:
+        own = tuple(int(part) for part in message.protocol_version.split("."))
+    except ValueError:
+        return False
+    return own >= version
 
 
 def _error(code: str, message: str, retry_after: int | None = None) -> ErrorMessage:

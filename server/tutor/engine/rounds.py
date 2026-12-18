@@ -10,7 +10,7 @@ from learnharness_protocol import LearningResponse, StudentMessage
 from .. import harness
 from ..models import ExerciseRecord
 from ..providers import Message
-from .tasks import HISTORY_TURNS, TASKS, Response, _error
+from .tasks import HISTORY_TURNS, TASKS, Response, _error, protocol_at_least
 
 
 class TutorRounds:
@@ -217,7 +217,11 @@ class TutorRounds:
                 mode="project_plan",
                 message=text.strip(),
                 description_suggestion=harness.clean_description(
-                    data.get("description"), description
+                    data.get("description"),
+                    description,
+                    harness.MAX_DESCRIPTION_LENGTH
+                    if protocol_at_least(message, (1, 14))
+                    else harness.OLD_DESCRIPTION_LENGTH,
                 ),
                 project_ready=clear or answered >= harness.PLAN_ENOUGH_ANSWERS,
             )

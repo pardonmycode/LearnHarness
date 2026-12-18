@@ -17,7 +17,7 @@ from children.models import LearningMission
 
 from .. import harness
 from ..models import ExerciseRecord
-from .tasks import Response, _error
+from .tasks import Response, _error, protocol_at_least
 
 _OTHER_FILE = {
     True: "Das gehört in {file}. Öffne dieses Skript und frag dort noch einmal.",
@@ -32,19 +32,11 @@ _OTHER_FILE = {
 _FILE_IN_ERRORS = (1, 14)
 
 
-def _knows_error_files(message: StudentMessage) -> bool:
-    try:
-        version = tuple(int(part) for part in message.protocol_version.split("."))
-    except ValueError:
-        return False
-    return version >= _FILE_IN_ERRORS
-
-
 def _redirect(message: StudentMessage, code: str, text: str, file: str | None) -> ErrorMessage:
     """The wish belongs in another script: the app opens it, or creates it first.
 
     Older apps reject unknown fields, so they get only the text and the old code."""
-    if not _knows_error_files(message):
+    if not protocol_at_least(message, _FILE_IN_ERRORS):
         return ErrorMessage(code="open_other_file", message_for_child=text)
     return ErrorMessage(code=code, message_for_child=text, file=file)
 

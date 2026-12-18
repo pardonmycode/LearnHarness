@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from .checks import (
     MAX_DESCRIPTION_LENGTH,
+    OLD_DESCRIPTION_LENGTH,
     PLAN_ENOUGH_ANSWERS,
     PLAN_MIN_ANSWERS,
     BuiltExercise,
@@ -105,6 +106,7 @@ __all__ = [
     "LANGUAGES",
     "LEVELS",
     "MAX_DESCRIPTION_LENGTH",
+    "OLD_DESCRIPTION_LENGTH",
     "PLAN_ENOUGH_ANSWERS",
     "PLAN_MIN_ANSWERS",
     "EXPLAIN_FORMAT_HELP",

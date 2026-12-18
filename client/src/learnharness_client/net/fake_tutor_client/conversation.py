@@ -34,7 +34,7 @@ class FakeConversation(FakeClientBase):
         questions = fake_content.PLAN_QUESTIONS
         description = (message.project_description or "").strip()
         answering = bool(message.project_question)
-        proposal = f"{description} {message.message.strip()}"[:2000] if answering else None
+        proposal = f"{description} {message.message.strip()}"[:4000] if answering else None
         fresh = [q for q in questions[answered:] if q not in message.project_skipped_questions]
         response = LearningResponse(
             mode="project_plan",

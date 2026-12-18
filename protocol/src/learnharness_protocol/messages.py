@@ -22,6 +22,8 @@ MissionTitle = Annotated[str, Field(min_length=1, max_length=120)]
 ProjectQuestion = Annotated[str, Field(min_length=1, max_length=1000)]
 InputAction = Annotated[str, Field(min_length=1, max_length=64)]
 ProjectFile = Annotated[str, Field(min_length=1, max_length=300)]
+# Characters of the project description; up to protocol 1.13 it was 2000.
+MAX_PROJECT_DESCRIPTION = 4000
 
 
 class ProjectTurn(ProtocolModel):
@@ -53,7 +55,9 @@ class StudentMessage(ProtocolModel):
     mission_from_project: bool = False
     # The hint button in a project: which of the four hint levels is wanted.
     project_hint_level: int | None = Field(default=None, ge=1, le=4)
-    project_description: str | None = Field(default=None, max_length=2000)
+    project_description: str | None = Field(
+        default=None, max_length=MAX_PROJECT_DESCRIPTION
+    )
     project_question: str | None = Field(default=None, max_length=1000)
     project_turns: list[ProjectTurn] = Field(default_factory=list, max_length=12)
     # Questions the child did not want to answer; the helper must not ask them again.
@@ -94,7 +98,9 @@ class LearningResponse(ProtocolModel):
     exercise: Exercise | None = None
     mission: Mission | None = None
     # Only a proposal: the description changes when the child accepts it.
-    description_suggestion: str | None = Field(default=None, max_length=2000)
+    description_suggestion: str | None = Field(
+        default=None, max_length=MAX_PROJECT_DESCRIPTION
+    )
     project_ready: bool = False
     # Lines of the reviewed script that need a look (only for mode "review").
     marked_lines: list[int] = Field(default_factory=list, max_length=50)

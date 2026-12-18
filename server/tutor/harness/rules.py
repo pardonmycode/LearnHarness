@@ -156,7 +156,7 @@ Ziel? Wie gewinnt oder verliert man, oder was kommt am Ende heraus? Wie wird es 
 bedient? Was macht es besonders? Ist die Idee sehr groß, frag nach der kleinsten ersten Version.
 Eigene Ideen nur, wenn das Kind nicht weiterweiß oder darum bittet, dann 2 bis 3 kleine
 Möglichkeiten zur Auswahl.
-In "description": Fasse <projekt> und die Antworten in 2 bis 6 einfachen Sätzen in der Ich-Form
+In "description": Fasse <projekt> und die Antworten in 2 bis 10 einfachen Sätzen in der Ich-Form
 zusammen. Nenne das Projekt so, wie das Kind es nennt, zum Beispiel Spiel, Quiz oder Rechner.
 Erfinde nichts dazu. Ist nichts Neues dazugekommen, lass den Text
 leer.

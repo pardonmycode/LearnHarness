@@ -26,19 +26,21 @@ from .rules import SKILLS
 from .stream_guard import filter_text, looks_like_code
 from .topics import MISSION_TOPICS, STAGE_KINDS, normalize_typed
 
-MAX_DESCRIPTION_LENGTH = 2000
+MAX_DESCRIPTION_LENGTH = 4000
+# Apps before protocol 1.14 reject a longer suggestion.
+OLD_DESCRIPTION_LENGTH = 2000
 MAX_TYPED_BLANKS = 2
 MAX_TYPED_ANSWER = 40
 PLAN_MIN_ANSWERS = 3  # the AI may call the idea clear from here on
 PLAN_ENOUGH_ANSWERS = 5  # from here on the child is always told it can start
 
 
-def clean_description(text: Any, current: str) -> str | None:
+def clean_description(text: Any, current: str, limit: int = MAX_DESCRIPTION_LENGTH) -> str | None:
     """A proposal for the description, or None if it is empty, unchanged or contains code."""
     if not isinstance(text, str):
         return None
     clean = text.strip()
-    if not clean or len(clean) > MAX_DESCRIPTION_LENGTH or "`" in clean:
+    if not clean or len(clean) > limit or "`" in clean:
         return None
     if any(looks_like_code(line.strip()) for line in clean.splitlines()):
         return None

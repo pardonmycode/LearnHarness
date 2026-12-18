@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-MAX_DESCRIPTION = 2000
+MAX_DESCRIPTION = 4000
 MAX_QUESTION = 1000
 MAX_ANSWER = 1000
 MAX_TURNS = 12
