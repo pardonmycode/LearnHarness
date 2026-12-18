@@ -78,7 +78,7 @@ jobs:
           - os: ubuntu-22.04
             archive: LearnHarness-linux-x64.tar.gz
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
         with:
@@ -104,6 +104,31 @@ jobs:
       - name: Build with PyInstaller
         working-directory: client
         run: pyinstaller learnharness.spec --noconfirm
+
+      # A portable Python (python-build-standalone) with pygame and ursina goes into
+      # runtime/ next to the app. The terminal runs the children's programs with it, so
+      # school PCs need no Python, no pip and no admin rights. Pinned; raise both together.
+      - name: Python runtime for the children's programs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PBS_RELEASE: "20261215"
+          PBS_PYTHON: "3.13.18"
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            triple=x86_64-pc-windows-msvc; python=client/dist/LearnHarness/runtime/python.exe
+          else
+            triple=x86_64-unknown-linux-gnu; python=client/dist/LearnHarness/runtime/bin/python3
+          fi
+          gh release download "$PBS_RELEASE" --repo astral-sh/python-build-standalone \
+            --pattern "cpython-$PBS_PYTHON+$PBS_RELEASE-$triple-install_only.tar.gz" \
+            --dir runtime-download
+          tar -xzf runtime-download/*.tar.gz -C client/dist/LearnHarness
+          mv client/dist/LearnHarness/python client/dist/LearnHarness/runtime
+          "$python" -m pip install --no-cache-dir --no-warn-script-location \
+            -r client/runtime-requirements.txt
+          # Only imports that open no window: ursina itself wants a screen on import.
+          SDL_VIDEODRIVER=dummy "$python" -c "import pygame, panda3d.core; import importlib.util as u; assert u.find_spec('ursina'); print('pygame', pygame.version.ver)"
 
       # --help loads every module the app needs at startup and exits before a window opens,
       # so a build with missing parts fails here instead of on a child's PC.

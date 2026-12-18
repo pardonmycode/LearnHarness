@@ -1,0 +1,5 @@
+# Packages in the Python that the packaged app ships for the children's programs
+# (folder runtime/ next to LearnHarness). The build workflow installs them; see
+# .github/workflows/build.yml.
+pygame>=2.6
+ursina

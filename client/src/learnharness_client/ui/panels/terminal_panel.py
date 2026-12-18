@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import codecs
 import re
+import sys
 from collections.abc import Callable
 
 from PyQt6.QtCore import QProcess, QProcessEnvironment, QTimer, pyqtSignal
@@ -133,6 +134,12 @@ class TerminalPanel(QWidget):
         self._stopped = False
         self._decoder.reset()
         environment = QProcessEnvironment.systemEnvironment()
+        # The packaged app on Linux points LD_LIBRARY_PATH at its own libraries; a started
+        # program (Python with pygame/ursina, Godot) must get the original value back.
+        if environment.contains("LD_LIBRARY_PATH_ORIG"):
+            environment.insert("LD_LIBRARY_PATH", environment.value("LD_LIBRARY_PATH_ORIG"))
+        elif getattr(sys, "frozen", False):
+            environment.remove("LD_LIBRARY_PATH")
         if target.is_python:
             environment.remove("PYTHONHOME")
             # Imports like "from game.player import Player" work from every script.
