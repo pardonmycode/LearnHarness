@@ -25,7 +25,8 @@ Alle Pfade liegen unter `client/src/learnharness_client/`.
 | [`learning.py`](../client/src/learnharness_client/ui/main_window/learning.py) | LearnAgent, Tutor, Übungsauswertung |
 | [`explain_missions.py`](../client/src/learnharness_client/ui/main_window/explain_missions.py) | Code verstehen und Missionen |
 | [`responses.py`](../client/src/learnharness_client/ui/main_window/responses.py) | Serverantworten und Verbindungsstatus |
-| [`checks.py`](../client/src/learnharness_client/ui/main_window/checks.py) | Syntaxprüfung und Godot-Log |
+| [`checks.py`](../client/src/learnharness_client/ui/main_window/checks.py) | `CheckController`: Syntaxprüfung und Godot-Log |
+| [`scenes.py`](../client/src/learnharness_client/ui/main_window/scenes.py) | `SceneController`: Godot-Szene anzeigen, mitsenden, nach richtiger Antwort ändern |
 | [`window_dialogs.py`](../client/src/learnharness_client/ui/main_window/window_dialogs.py) | Einstellungen, Lehrkraft, ältere Versionen |
 | [`running.py`](../client/src/learnharness_client/ui/main_window/running.py) | Speichern vor dem Start, Godot-Pfad fürs Terminal |
 

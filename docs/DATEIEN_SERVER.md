@@ -89,11 +89,13 @@ Erzeugt von `tools/file_lists.py`; bitte nicht von Hand ändern.
 |---|---|
 | [__init__.py](../server/tutor/engine/__init__.py) | What the learning server does for each request; every AI call goes through the harness. |
 | [ai_calls.py](../server/tutor/engine/ai_calls.py) | Calling the AI through the harness, with logging. |
+| [context.py](../server/tutor/engine/context.py) | What every engine service needs for one request: the session, the AI settings, the model. |
 | [digests.py](../server/tutor/engine/digests.py) | The project description the AI gets: a long one as its compact version, made once. |
 | [file_redirects.py](../server/tutor/engine/file_redirects.py) | A wish that belongs in another script: tell the app which one to open or create. |
 | [missions.py](../server/tutor/engine/missions.py) | Planning and running missions. |
 | [reviews.py](../server/tutor/engine/reviews.py) | Hints and checking of submissions. |
 | [rounds.py](../server/tutor/engine/rounds.py) | Chat, exercise rounds, explanations and project plans. |
+| [skills.py](../server/tutor/engine/skills.py) | The child's progress per skill and the stages of the mission topics. |
 | [tasks.py](../server/tutor/engine/tasks.py) | Shared texts, the response type and the error helper of the engine. |
 
 ## `server/tutor/harness/`

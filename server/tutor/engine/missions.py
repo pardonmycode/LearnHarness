@@ -16,16 +16,23 @@ from learnharness_protocol import (
 from children.models import LearningMission
 
 from .. import harness
-from ..models import ExerciseRecord
+from .ai_calls import AiClient
 from .file_redirects import other_file_redirect
+from .rounds import RoundService
+from .skills import SkillProgress
 from .tasks import Response, error_message
 
 
-class TutorMissions:
-    """Missions."""
+class MissionService:
+    """Planning missions from a wish and running their steps."""
 
-    def _plan_mission(self, message: StudentMessage) -> Response:
-        levels = self._topic_levels()
+    def __init__(self, ai: AiClient, skills: SkillProgress, rounds: RoundService) -> None:
+        self.ai = ai
+        self.skills = skills
+        self.rounds = rounds
+
+    def plan(self, message: StudentMessage) -> Response:
+        levels = self.skills.topic_levels()
         # Without a wish of its own the child follows the learning order.
         topics = (
             harness.reachable_topics(levels)
@@ -55,19 +62,21 @@ class TutorMissions:
                 goal=str(data.get("goal", "")),
                 skill=data["skill"],
                 steps=[
-                    MissionStep(id=f"s{index}", title=str(step["title"])[:200], kind=step["kind"])
+                    MissionStep.model_validate(
+                        {"id": f"s{index}", "title": str(step["title"])[:200], "kind": step["kind"]}
+                    )
                     for index, step in enumerate(steps_data, start=1)
                 ],
             )
             text, _ = harness.filter_text(
-                str(data.get("message", "")), self.settings.max_code_lines_in_chat
+                str(data.get("message", "")), self.ai.settings.max_code_lines_in_chat
             )
             return mission, text.strip()
 
         prompt = harness.user_prompt(message, extra=extra)
-        (planned, text), _ = self._call_json(
+        (planned, text), _ = self.ai.call_json(
             "mission",
-            self._system("mission", message),
+            self.ai.system("mission", message),
             [{"role": "user", "content": prompt}],
             harness.mission_schema(topics, other_file=True),
             build,
@@ -75,26 +84,26 @@ class TutorMissions:
         if isinstance(planned, ErrorMessage):
             return planned
         mission = planned
-        self.session.wish_missions = {
-            **self.session.wish_missions,
+        self.ai.session.wish_missions = {
+            **self.ai.session.wish_missions,
             mission.id: mission.model_dump(mode="json"),
         }
-        self.session.save(update_fields=["wish_missions"])
+        self.ai.session.save(update_fields=["wish_missions"])
         return LearningResponse(
             mode="mission", message=text or f"Deine Mission: {mission.title}", mission=mission
         )
 
-    def _find_mission(self, mission_id: str) -> Mission | None:
+    def find(self, mission_id: str) -> Mission | None:
         stored = LearningMission.objects.prefetch_related("steps").filter(
             mission_id=mission_id, active=True
         )
         if stored:
             return stored[0].to_protocol(with_notes=True)
-        data = self.session.wish_missions.get(mission_id)
+        data = self.ai.session.wish_missions.get(mission_id)
         return Mission.model_validate(data) if data else None
 
-    def _mission_step(self, message: StudentMessage) -> Response:
-        mission = self._find_mission(message.mission_id or "")
+    def step(self, message: StudentMessage) -> Response:
+        mission = self.find(message.mission_id or "")
         step = (
             next((s for s in mission.steps if s.id == message.mission_step_id), None)
             if mission
@@ -115,9 +124,9 @@ class TutorMissions:
         if step.note:
             extra += f"\nHinweis der Lehrkraft für diesen Schritt: {step.note}"
         topic = mission.skill if mission.skill in harness.MISSION_TOPICS else None
-        stage = self._start_topic(topic)
-        extra += "\n\n" + harness.known_topics_note(self._topic_levels(), topic)
-        built = self._exercise_round(
+        stage = self.skills.start_topic(topic)
+        extra += "\n\n" + harness.known_topics_note(self.skills.topic_levels(), topic)
+        built = self.rounds.exercise_round(
             "mission_step",
             message,
             extra=extra,
@@ -132,41 +141,3 @@ class TutorMissions:
             exercise=built.exercise,
             scene_preview=harness.scene_preview(message.scene, built.scene_changes),
         )
-
-    def _topic_levels(self) -> dict[str, int]:
-        child = self.session.child
-        if child is None:
-            return {}
-        rows = child.skills.filter(skill_id__in=harness.MISSION_TOPICS)
-        return {row.skill_id: row.level for row in rows}
-
-    def _start_topic(self, topic: str | None) -> int:
-        """The child's stage; the first step of a topic marks it as started."""
-        level = self._topic_levels().get(topic or "", 0)
-        child = self.session.child
-        if child is not None and topic is not None and level < 1:
-            child.set_skill(topic, harness.SKILLS[topic], 1)
-        return harness.stage_for(level)
-
-    def _advance_topic(self, topic: str) -> None:
-        """The next stage starts after enough exercises of this stage solved at the first try."""
-        child = self.session.child
-        if child is None or topic not in harness.MISSION_TOPICS:
-            self._raise_skill(topic)
-            return
-        row = child.skills.filter(skill_id=topic).first()
-        if row is None or row.level < 1:
-            child.set_skill(topic, harness.SKILLS[topic], 1)
-            return
-        if row.level >= 3:
-            return
-        solved = ExerciseRecord.objects.filter(
-            session__child=child,
-            intent="mission_step",
-            skill_id=topic,
-            solved_at__gte=row.updated_at,
-            wrong_attempts=0,  # guessing until it fits does not count
-        )
-        count = sum(record.exercise.get("difficulty") == row.level for record in solved)
-        if count >= harness.STAGE_UP_AFTER:
-            child.set_skill(topic, harness.SKILLS[topic], row.level + 1)

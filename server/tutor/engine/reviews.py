@@ -21,50 +21,54 @@ from learnharness_protocol import (
     Submission,
 )
 
-from children.models import Child
-
 from .. import harness
 from ..models import ExerciseRecord
 from ..providers import ProviderError
+from .ai_calls import AiClient
+from .skills import SkillProgress
 from .tasks import TOO_FAST, UNAVAILABLE, Response, error_message
 
 
-class TutorReviews:
-    """Hints and reviews."""
+class ReviewService:
+    """Hints, checking answers (by the server alone) and feedback on code."""
+
+    def __init__(self, ai: AiClient, skills: SkillProgress) -> None:
+        self.ai = ai
+        self.skills = skills
 
     def hint(self, task_id: str) -> Response:
         task = TASKS.get(task_id)
         if task is None:
             return error_message("unknown_task", "Diese Aufgabe kenne ich nicht.")
-        if self._rate_limited():
+        if self.ai.rate_limited():
             return error_message("rate_limited", TOO_FAST, retry_after=30)
-        level = min(4, int(self.session.hint_levels.get(task_id, 0)) + 1)
+        level = min(4, int(self.ai.session.hint_levels.get(task_id, 0)) + 1)
         language = TASK_LANGUAGES.get(task_id, "gdscript")
         message = StudentMessage(
             intent="chat",
             language=language,
-            session_id=self.session.id,
-            project_id=self.session.project_id,
+            session_id=self.ai.session.id,
+            project_id=self.ai.session.project_id,
             message=f"Ich brauche einen Tipp für die Aufgabe (Stufe {level}).",
         )
         prompt = harness.user_prompt(message, task=f"{task.title}: {task.instructions}")
         try:
-            text, _ = self._call_stream(
+            text, _ = self.ai.call_stream(
                 "hint",
-                self._system("hint", hint_level=level, language=language),
+                self.ai.system("hint", hint_level=level, language=language),
                 [{"role": "user", "content": prompt}],
                 None,
             )
         except ProviderError:
             return error_message("model_unavailable", UNAVAILABLE, retry_after=10)
-        self.session.hint_levels = {**self.session.hint_levels, task_id: level}
-        self.session.save(update_fields=["hint_levels"])
+        self.ai.session.hint_levels = {**self.ai.session.hint_levels, task_id: level}
+        self.ai.session.save(update_fields=["hint_levels"])
         return LearningResponse(mode="hint", message=text, hint_level=level)
 
     def review_submission(self, submission: Submission) -> ReviewResult | ErrorMessage:
         """Checked by the server alone: the AI never sees nor decides the answer."""
         record = ExerciseRecord.objects.filter(
-            id=submission.exercise_id, session=self.session
+            id=submission.exercise_id, session=self.ai.session
         ).first()
         if record is None:
             return error_message("unknown_exercise", "Diese Aufgabe kenne ich nicht (mehr).")
@@ -110,9 +114,9 @@ class TutorReviews:
             record.solved_at = timezone.now()
             record.save(update_fields=["solved_at"])
             if record.intent == "mission_step":
-                self._advance_topic(record.skill_id)
+                self.skills.advance_topic(record.skill_id)
             else:
-                self._raise_skill(record.skill_id)
+                self.skills.raise_skill(record.skill_id)
         return ReviewResult(
             correct=True,
             per_item=per_item,
@@ -121,7 +125,7 @@ class TutorReviews:
             scene_edits=scene_edits,
         )
 
-    def _review_project(self, message: StudentMessage) -> Response:
+    def review_project(self, message: StudentMessage) -> Response:
         """Feedback on the open script; it never changes the child's progress."""
         code = message.code_excerpt or ""
         if not code.strip():
@@ -143,7 +147,7 @@ class TutorReviews:
 
         def build(data: dict[str, Any]) -> LearningResponse:
             feedback, _ = harness.filter_text(
-                str(data.get("feedback", "")), self.settings.max_code_lines_in_chat
+                str(data.get("feedback", "")), self.ai.settings.max_code_lines_in_chat
             )
             if not feedback.strip():
                 raise harness.HarnessRejected("Rückmeldung fehlt")
@@ -157,15 +161,15 @@ class TutorReviews:
                 mode="review", message=feedback.strip(), marked_lines=sorted(lines)[:20]
             )
 
-        extra = harness.chat_topics_note(self._topic_levels(), subject="deine Rückmeldung")
+        extra = harness.chat_topics_note(self.skills.topic_levels(), subject="deine Rückmeldung")
         if findings:
             extra = harness.findings_text(findings) + "\n\n" + extra
         prompt = harness.user_prompt(
             message, task=f"{task.title}: {task.instructions}" if task else None, extra=extra
         )
-        response, _ = self._call_json(
+        response, _ = self.ai.call_json(
             "review",
-            self._system("review", message),
+            self.ai.system("review", message),
             [{"role": "user", "content": prompt}],
             harness.PROJECT_REVIEW_SCHEMA,
             build,
@@ -176,14 +180,14 @@ class TutorReviews:
         task = TASKS.get(submission.task_id)
         if task is None:
             return error_message("unknown_task", "Diese Aufgabe kenne ich nicht.")
-        if self._rate_limited():
+        if self.ai.rate_limited():
             return error_message("rate_limited", TOO_FAST, retry_after=30)
         language = TASK_LANGUAGES.get(task.id, "gdscript")
         message = StudentMessage(
             intent="chat",
             language=language,
-            session_id=self.session.id,
-            project_id=self.session.project_id,
+            session_id=self.ai.session.id,
+            project_id=self.ai.session.project_id,
             file=submission.file,
             code_excerpt=submission.content[:16_000],
             excerpt_start_line=1,
@@ -193,7 +197,7 @@ class TutorReviews:
 
         def build(data: dict[str, Any]) -> ReviewResult:
             feedback, _ = harness.filter_text(
-                str(data.get("feedback", "")), self.settings.max_code_lines_in_chat
+                str(data.get("feedback", "")), self.ai.settings.max_code_lines_in_chat
             )
             lines = [int(n) for n in data.get("marked_lines", []) if isinstance(n, int) and n > 0]
             return ReviewResult(
@@ -203,9 +207,9 @@ class TutorReviews:
             )
 
         try:
-            review, _ = self._call_json(
+            review, _ = self.ai.call_json(
                 "review",
-                self._system("review", language=language),
+                self.ai.system("review", language=language),
                 [{"role": "user", "content": prompt}],
                 harness.REVIEW_SCHEMA,
                 build,
@@ -213,16 +217,5 @@ class TutorReviews:
         except ProviderError:
             return error_message("model_unavailable", UNAVAILABLE, retry_after=10)
         if review.correct:
-            self._raise_skill(TASK_SKILLS.get(task.id, "movement"))
+            self.skills.raise_skill(TASK_SKILLS.get(task.id, "movement"))
         return review
-
-    def _raise_skill(self, skill_id: str) -> None:
-        child: Child | None = self.session.child
-        if child is None or skill_id not in harness.SKILLS:
-            return
-        current = child.skills.filter(skill_id=skill_id).first()
-        before = current.level if current else 0
-        # Mission topics move up through their stages only, see _advance_topic.
-        ceiling = 1 if skill_id in harness.MISSION_TOPICS else 3
-        level = max(before, min(ceiling, before + 1))
-        child.set_skill(skill_id, harness.SKILLS[skill_id], level)

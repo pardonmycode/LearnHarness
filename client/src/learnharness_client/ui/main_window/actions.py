@@ -72,9 +72,9 @@ class WindowActions:
         syntax_action = QAction(T.SYNTAX_CHECK, self)
         self.syntax_action = syntax_action
         syntax_action.setShortcut(QKeySequence("F6"))
-        syntax_action.triggered.connect(self.run_syntax_check)
+        syntax_action.triggered.connect(self.checks.run_syntax_check)
         log_action = QAction(T.READ_GODOT_LOG, self)
-        log_action.triggered.connect(self.read_godot_log)
+        log_action.triggered.connect(self.checks.read_godot_log)
         self.log_action = log_action
         check_menu.addActions([syntax_action, log_action])
 
@@ -90,8 +90,8 @@ class WindowActions:
         self.script_tree.file_open_requested.connect(self.editor_tabs.open_file)
         self.editor_tabs.status_message.connect(self.statusBar().showMessage)
         self.editor_tabs.current_file_changed.connect(self.file_status.setText)
-        self.editor_tabs.current_file_changed.connect(lambda _text: self._refresh_scene_view())
-        self.scene_view.scene_file_changed.connect(self._refresh_scene_view)
+        self.editor_tabs.current_file_changed.connect(lambda _text: self.scenes.refresh_view())
+        self.scene_view.scene_file_changed.connect(self.scenes.refresh_view)
         self.editor_tabs.cursor_changed.connect(
             lambda line, column: self.cursor_status.setText(
                 T.CURSOR.format(line=line, column=column)

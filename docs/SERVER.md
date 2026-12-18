@@ -13,11 +13,14 @@ Der Server ist ein Django-Projekt mit zwei Apps:
 
 | Datei | Aufgabe |
 |---|---|
-| [`__init__.py`](../server/tutor/engine/__init__.py) | Klasse `Tutor`, verteilt Nachrichten nach `intent` |
-| [`ai_calls.py`](../server/tutor/engine/ai_calls.py) | KI-Aufrufe, Wiederholung, Protokoll, Anfragebremse |
-| [`rounds.py`](../server/tutor/engine/rounds.py) | Chat, Übungsrunden, Erklärungen, Projektplan |
-| [`missions.py`](../server/tutor/engine/missions.py) | Missionen planen und durchführen |
-| [`reviews.py`](../server/tutor/engine/reviews.py) | Hinweise und Prüfung von Abgaben |
+| [`__init__.py`](../server/tutor/engine/__init__.py) | `Tutor`: baut die Dienste und verteilt Nachrichten nach `intent` |
+| [`context.py`](../server/tutor/engine/context.py) | `TutorContext`: Sitzung, KI-Einstellungen, Modell |
+| [`ai_calls.py`](../server/tutor/engine/ai_calls.py) | `AiClient`: KI-Aufrufe, Wiederholung, Protokoll, Anfragebremse |
+| [`digests.py`](../server/tutor/engine/digests.py) | Kurzfassung langer Projektbeschreibungen |
+| [`skills.py`](../server/tutor/engine/skills.py) | `SkillProgress`: Stand je Fähigkeit und Stufen der Missionsthemen |
+| [`rounds.py`](../server/tutor/engine/rounds.py) | `RoundService`: Chat, Übungsrunden, Erklärungen, Projektplan |
+| [`missions.py`](../server/tutor/engine/missions.py) | `MissionService`: Missionen planen und durchführen |
+| [`reviews.py`](../server/tutor/engine/reviews.py) | `ReviewService`: Hinweise und Prüfung von Abgaben |
 | [`tasks.py`](../server/tutor/engine/tasks.py) | Aufgaben und gemeinsame Fehlertexte |
 
 ## Sicherheitsschicht: `tutor/harness/`

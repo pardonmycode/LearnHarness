@@ -223,8 +223,8 @@ Erzeugt von `tools/file_lists.py`; bitte nicht von Hand ändern.
 | [project_flow.py](../client/src/learnharness_client/ui/main_window/project_flow.py) | Connects the project description with the other tabs. |
 | [projects.py](../client/src/learnharness_client/ui/main_window/projects.py) | Opening and creating projects and scripts, and the project plan. |
 | [responses.py](../client/src/learnharness_client/ui/main_window/responses.py) | Answers, connection state and progress from the learning server. |
-| [running.py](../client/src/learnharness_client/ui/main_window/running.py) | What the terminal needs from the main window. |
-| [scenes.py](../client/src/learnharness_client/ui/main_window/scenes.py) | The Godot scene of the open script: shown, sent along and changed after a correct answer. |
+| [running.py](../client/src/learnharness_client/ui/main_window/running.py) | What the terminal needs from the main window: open files on disk and the Godot program. |
+| [scenes.py](../client/src/learnharness_client/ui/main_window/scenes.py) | The Godot scene of the open script, as a controller the main window owns. |
 | [window_dialogs.py](../client/src/learnharness_client/ui/main_window/window_dialogs.py) | Dialogs opened from the main window. |
 
 ## `client/src/learnharness_client/ui/panels/`

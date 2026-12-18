@@ -10,6 +10,8 @@ from learnharness_protocol import TASKS, LearningResponse, StudentMessage
 from .. import harness
 from ..models import ExerciseRecord
 from ..providers import Message
+from .ai_calls import AiClient
+from .skills import SkillProgress
 from .tasks import HISTORY_TURNS, Response, error_message, protocol_at_least
 
 
@@ -21,46 +23,50 @@ def _description_limit(message: StudentMessage) -> int:
     return harness.OLD_DESCRIPTION_LENGTH
 
 
-class TutorRounds:
-    """Conversations and exercises."""
+class RoundService:
+    """Conversations, exercise rounds, explanations and project plans."""
 
-    def _chat(self, message: StudentMessage, on_chunk: Callable[[str], None] | None) -> Response:
+    def __init__(self, ai: AiClient, skills: SkillProgress) -> None:
+        self.ai = ai
+        self.skills = skills
+
+    def chat(self, message: StudentMessage, on_chunk: Callable[[str], None] | None) -> Response:
         # A child with a project works on that, not on the built-in example task.
         task = None if message.project_description else TASKS.get(message.current_task or "")
         prompt = harness.user_prompt(
             message,
             task=f"{task.title}: {task.instructions}" if task else None,
-            extra=harness.chat_topics_note(self._topic_levels()),
+            extra=harness.chat_topics_note(self.skills.topic_levels()),
         )
         history: list[Message] = [
             {"role": item["role"], "content": item["content"]}
-            for item in self.session.history[-HISTORY_TURNS:]
+            for item in self.ai.session.history[-HISTORY_TURNS:]
             if item.get("role") in ("user", "assistant")
         ]
         hint = message.project_hint_level
         intent = "hint" if hint else "chat"
         system = (
-            self._system("hint", message, hint_level=hint)
+            self.ai.system("hint", message, hint_level=hint)
             if hint
-            else self._system("chat", message)
+            else self.ai.system("chat", message)
         )
-        text, _ = self._call_stream(
+        text, _ = self.ai.call_stream(
             intent,
             system,
             [*history, {"role": "user", "content": prompt}],
             on_chunk,
         )
-        self.session.history = [
-            *self.session.history[-HISTORY_TURNS:],
+        self.ai.session.history = [
+            *self.ai.session.history[-HISTORY_TURNS:],
             {"role": "user", "content": harness.history_entry(message)},
             {"role": "assistant", "content": text},
         ]
-        self.session.save(update_fields=["history"])
+        self.ai.session.save(update_fields=["history"])
         return LearningResponse(
             mode="hint" if hint else "socratic", message=text, hint_level=hint or 0
         )
 
-    def _exercise_round(
+    def exercise_round(
         self,
         intent: str,
         message: StudentMessage,
@@ -80,7 +86,7 @@ class TutorRounds:
             help_text = harness.EXPLAIN_FORMAT_HELP
         checked = intent in ("learn", "mission_step")
         system = (
-            self._system(intent, message) + "\n\n" + (help_text or harness.EXERCISE_FORMAT_HELP)
+            self.ai.system(intent, message) + "\n\n" + (help_text or harness.EXERCISE_FORMAT_HELP)
         )
         godot_code = allow_code and message.language == "gdscript"
         if godot_code:
@@ -102,7 +108,7 @@ class TutorRounds:
         def build(data: dict[str, Any]) -> harness.BuiltExercise:
             built = harness.build_exercise(
                 data,
-                max_lines=self.settings.max_code_lines_in_chat,
+                max_lines=self.ai.settings.max_code_lines_in_chat,
                 prefix=prefix,
                 stage=stage,
                 topic=topic,
@@ -124,7 +130,7 @@ class TutorRounds:
                 if harness.has_stray_fence(built.new_file_content, before):
                     raise harness.HarnessRejected("Code enthält Markdown-Codeblöcke")
                 reason = harness.check_generated_code(
-                    before, built.new_file_content, self.settings.max_changed_lines
+                    before, built.new_file_content, self.ai.settings.max_changed_lines
                 )
                 if reason:
                     raise harness.HarnessRejected(f"Code nach der Übung abgelehnt: {reason}")
@@ -163,12 +169,12 @@ class TutorRounds:
                 built.new_file_content = ""
             return built
 
-        built, _ = self._call_json(
+        built, _ = self.ai.call_json(
             intent, system, [{"role": "user", "content": prompt}], schema, build
         )
         ExerciseRecord.objects.create(
             id=built.exercise.id,
-            session=self.session,
+            session=self.ai.session,
             intent=intent,
             skill_id=built.skill_id,
             exercise=built.exercise.model_dump(mode="json"),
@@ -181,13 +187,13 @@ class TutorRounds:
         )
         return built
 
-    def _learn(self, message: StudentMessage) -> Response:
+    def learn(self, message: StudentMessage) -> Response:
         if not message.file:
             return error_message("no_file", "Öffne zuerst das Skript, in das der Code soll.")
-        built = self._exercise_round(
+        built = self.exercise_round(
             "learn",
             message,
-            extra=harness.learn_topics_note(self._topic_levels(), bool(message.skill_focus)),
+            extra=harness.learn_topics_note(self.skills.topic_levels(), bool(message.skill_focus)),
             allow_code=True,
             prefix="learn",
             level=message.learning_level,
@@ -199,13 +205,13 @@ class TutorRounds:
             scene_preview=harness.scene_preview(message.scene, built.scene_changes),
         )
 
-    def _explain(self, message: StudentMessage) -> Response:
+    def explain(self, message: StudentMessage) -> Response:
         if not message.code_excerpt:
             return error_message("no_code", "Markiere zuerst den Code, den ich erklären soll.")
-        built = self._exercise_round("explain", message, allow_code=False, prefix="explain")
+        built = self.exercise_round("explain", message, allow_code=False, prefix="explain")
         return LearningResponse(mode="explanation", message=built.message, exercise=built.exercise)
 
-    def _plan_project(self, message: StudentMessage) -> Response:
+    def plan_project(self, message: StudentMessage) -> Response:
         description = (message.project_description or "").strip()
         if not description:
             return error_message("no_project_idea", "Beschreibe zuerst kurz dein Projekt.")
@@ -216,7 +222,7 @@ class TutorRounds:
 
         def build(data: dict[str, Any]) -> LearningResponse:
             text, _ = harness.filter_text(
-                str(data.get("message", "")), self.settings.max_code_lines_in_chat
+                str(data.get("message", "")), self.ai.settings.max_code_lines_in_chat
             )
             if not text.strip():
                 raise harness.HarnessRejected("Projektgespräch ohne Frage")
@@ -232,9 +238,9 @@ class TutorRounds:
                 project_ready=clear or answered >= harness.PLAN_ENOUGH_ANSWERS,
             )
 
-        response, _ = self._call_json(
+        response, _ = self.ai.call_json(
             "project_plan",
-            self._system("project_plan", message),
+            self.ai.system("project_plan", message),
             [{"role": "user", "content": harness.user_prompt(message, extra=extra)}],
             harness.PROJECT_PLAN_SCHEMA,
             build,

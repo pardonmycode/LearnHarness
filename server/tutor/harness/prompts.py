@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Protocol
 
 from learnharness_protocol import MAX_LEVEL, Mission, MissionStep, StudentMessage
@@ -101,7 +102,7 @@ def system_prompt(
     return "\n\n".join(parts)
 
 
-def findings_text(findings: list[tuple[str, int | None]]) -> str:
+def findings_text(findings: Sequence[tuple[str, int | None]]) -> str:
     """Mistakes the app found for sure, as a block for the review."""
     lines = [
         f"- Zeile {line}: {text}" if line is not None else f"- Szene: {text}"

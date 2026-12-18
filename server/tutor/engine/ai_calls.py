@@ -6,7 +6,7 @@ import logging
 import time
 from collections.abc import Callable
 from datetime import timedelta
-from typing import Any
+from typing import Any, TypeVar
 
 from django.core.cache import cache
 from django.utils import timezone
@@ -15,16 +15,18 @@ from learnharness_protocol import LearningResponse, Mission, ReviewResult, Stude
 from .. import harness
 from ..models import AiCall, ProjectDigest
 from ..providers import Message, Provider, ProviderError, parse_json
-from .digests import ProjectDigests
+from .context import TutorContext
+from .digests import description_for_ai
 
 LOG = logging.getLogger(__name__)
+Built = TypeVar("Built")
 
 
 def _delivered(result: Any) -> str:
     if isinstance(result, harness.BuiltExercise):
         return result.message + "\n\n" + result.exercise.model_dump_json(indent=1)
     if isinstance(result, tuple) and result and isinstance(result[0], Mission):
-        return result[1] + "\n\n" + result[0].model_dump_json(indent=1)
+        return f"{result[1]}\n\n{result[0].model_dump_json(indent=1)}"
     if isinstance(result, ReviewResult):
         return result.feedback
     if isinstance(result, LearningResponse):
@@ -32,10 +34,15 @@ def _delivered(result: Any) -> str:
     return ""
 
 
-class AiCalls(ProjectDigests):
-    """Every AI call goes through here."""
+class AiClient:
+    """Every AI call goes through here: rate limit, harness checks, one retry, logging."""
 
-    def _rate_limited(self) -> bool:
+    def __init__(self, context: TutorContext) -> None:
+        self.context = context
+        self.session = context.session
+        self.settings = context.settings
+
+    def rate_limited(self) -> bool:
         since = timezone.now() - timedelta(minutes=1)
         recent = AiCall.objects.filter(
             session__profile_id=self.session.profile_id, created_at__gte=since
@@ -64,7 +71,7 @@ class AiCalls(ProjectDigests):
             # Made again when needed; the child's idea is not kept longer than the log.
             ProjectDigest.objects.filter(created_at__lt=limit).delete()
 
-    def _call_stream(
+    def call_stream(
         self,
         intent: str,
         system: str,
@@ -76,7 +83,7 @@ class AiCalls(ProjectDigests):
         started = time.monotonic()
         provider: Provider | None = None
         try:
-            provider = self.provider
+            provider = self.context.provider
             for piece in provider.stream(system, messages):
                 raw.append(piece)
                 shown = guard.feed(piece)
@@ -131,14 +138,14 @@ class AiCalls(ProjectDigests):
             duration_ms=int((time.monotonic() - started) * 1000),
         )
 
-    def _call_json(
+    def call_json(
         self,
         intent: str,
         system: str,
         messages: list[Message],
         schema: dict[str, Any],
-        build: Callable[[dict[str, Any]], Any],
-    ) -> tuple[Any, list[str]]:
+        build: Callable[[dict[str, Any]], Built],
+    ) -> tuple[Built, list[str]]:
         """Ask for structured output and build it; one retry with the reason if it breaks a
         rule. Each attempt is logged."""
         attempt_messages = list(messages)
@@ -148,7 +155,7 @@ class AiCalls(ProjectDigests):
             provider: Provider | None = None
             text = ""
             try:
-                provider = self.provider
+                provider = self.context.provider
                 text = provider.complete_json(system, attempt_messages, schema)
                 result = build(parse_json(text))
             except (ProviderError, harness.HarnessRejected, ValueError) as exc:
@@ -197,7 +204,7 @@ class AiCalls(ProjectDigests):
             return result, notes + extra
         raise ProviderError("; ".join(notes))
 
-    def _system(self, intent: str, message: StudentMessage | None = None, **extra: Any) -> str:
+    def system(self, intent: str, message: StudentMessage | None = None, **extra: Any) -> str:
         return harness.system_prompt(
             intent,
             self.settings,
@@ -207,7 +214,7 @@ class AiCalls(ProjectDigests):
                 {
                     "language": message.language,
                     "game": harness.is_game_project(message.language, message.project_description),
-                    **self._description_for_ai(intent, message),
+                    **description_for_ai(self, intent, message),
                 }
                 if message
                 else {}

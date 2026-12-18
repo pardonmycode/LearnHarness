@@ -114,10 +114,10 @@ def test_normalizing_does_not_join_words_or_change_text() -> None:
 def test_other_exercises_do_not_unlock_higher_stages(session: TutorSession) -> None:
     tutor = engine.Tutor(session)
     for _ in range(3):
-        tutor._raise_skill("loops")
+        tutor.skills.raise_skill("loops")
     assert topic_level_of(session) == 1
     for _ in range(3):
-        tutor._raise_skill("movement")
+        tutor.skills.raise_skill("movement")
     assert topic_level_of(session, "movement") == 3
 
 

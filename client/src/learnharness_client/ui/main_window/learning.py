@@ -47,7 +47,7 @@ class LearningActions:
             skill_focus=self.learn_agent_panel.current_focus,
             message=prompt,
         )
-        self._keep_scene_base()
+        self.scenes.keep_base()
         self.tutor_client.send_message(message)
 
     def send_tutor_message(self, text: str, *, hint_level: int | None = None) -> None:
@@ -159,7 +159,7 @@ class LearningActions:
         self.learn_agent_panel.show_review(review)
         if review.generated_files and not self.learn_round_active:
             LOG.warning("Ignored generated files outside an active LearnAgent round")
-        scene_plan = self._plan_scene_edit(review) if review.correct else None
+        scene_plan = self.scenes.plan_edit(review) if review.correct else None
         if review.correct and self.learn_round_active and scene_plan is not False:
             plan = scene_plan if isinstance(scene_plan, ScenePlan) else None
             self._finish_learn_round(review, plan)
@@ -169,7 +169,7 @@ class LearningActions:
         """Write the released code (and scene), then unlock the next level if all of it fit."""
         written_files, explanations = self._write_learn_files(review)
         code_written = len(written_files)
-        if written_files and scene_plan is not None and self._write_scene(scene_plan):
+        if written_files and scene_plan is not None and self.scenes.write(scene_plan):
             written_files.append(scene_plan.relative)
             explanations.append(T.SCENE_WRITTEN.format(file=scene_plan.relative))
         if review.generated_files:

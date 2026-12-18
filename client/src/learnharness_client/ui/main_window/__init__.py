@@ -19,7 +19,6 @@ from learnharness_client.admin_sync import AdminSync
 from learnharness_client.config import AppSettings
 from learnharness_client.domain.profile import StudentProfile
 from learnharness_client.domain.project import Project
-from learnharness_client.godot.syntax_check import SyntaxChecker
 from learnharness_client.net.connection_monitor import ConnectionMonitor
 from learnharness_client.net.tutor_client import TutorClient
 
@@ -38,7 +37,7 @@ from ..scene_tree_view import SceneTreeView
 from ..script_tree import ScriptTree
 from ..theme import set_state
 from .actions import WindowActions
-from .checks import CheckActions
+from .checks import CheckController
 from .constants import (
     GODOT_TASK_ID,
     MAX_FILE_CONTEXT,
@@ -50,8 +49,8 @@ from .learning import LearningActions
 from .project_flow import ProjectFlow
 from .projects import ProjectActions
 from .responses import ServerResponses
-from .running import RunActions
-from .scenes import SceneActions
+from .running import godot_program, save_open_files
+from .scenes import SceneController
 from .window_dialogs import WindowDialogs
 
 __all__ = [
@@ -74,10 +73,7 @@ class MainWindow(
     LearningActions,
     ServerResponses,
     WindowDialogs,
-    CheckActions,
-    RunActions,
     ProjectFlow,
-    SceneActions,
     QMainWindow,
 ):
     def __init__(
@@ -118,9 +114,6 @@ class MainWindow(
         self._project_hint_level = 0
         self._pending_hint: int | None = None
         self._review_file: str | None = None
-        # The scene sent with the last request and the one an exercise may change.
-        self._last_scene = None
-        self._scene_base = None
         self.setWindowTitle(T.APP_TITLE)
         self.resize(*design.MAIN_WINDOW_SIZE)
 
@@ -149,7 +142,9 @@ class MainWindow(
         learning_tabs.addTab(self.progress_panel, T.TAB_PROGRESS)
         self.learning_tabs = learning_tabs
 
-        self.terminal = TerminalPanel(self._save_open_files, self._godot_program)
+        self.terminal = TerminalPanel(
+            lambda: save_open_files(self.editor_tabs), lambda: godot_program(self.settings)
+        )
         code_splitter = QSplitter(Qt.Orientation.Horizontal)
         side_splitter = QSplitter(Qt.Orientation.Vertical)
         side_splitter.addWidget(self.script_tree)
@@ -212,16 +207,30 @@ class MainWindow(
         self.statusBar().addPermanentWidget(self.connection_status)
 
         self.diagnostics = DiagnosticsPanel(server_url)
-        self._syntax_check_file = ""
-        self.syntax_checker = SyntaxChecker(self)
-        self.syntax_checker.finished.connect(self._syntax_check_finished)
-        self.syntax_checker.failed.connect(self._syntax_check_failed)
+        # Collaborators that get only what they need, instead of more mixins.
+        self.scenes = SceneController(
+            self, self.scene_view, self.editor_tabs, lambda: self.project, self._show_status
+        )
+        self.checks = CheckController(
+            self,
+            settings,
+            self.editor_tabs,
+            self.problems_panel,
+            self.problems_dock,
+            lambda: self.project,
+            self._show_status,
+        )
         self._show_cached_progress()
         self._create_actions()
         self._connect_signals()
         self._restore_window_state()
         self.connection_monitor = ConnectionMonitor(tutor_client, self)
         self.connection_monitor.start()
+
+    def _show_status(self, text: str, timeout: int = 0) -> None:
+        status = self.statusBar()
+        if status is not None:
+            status.showMessage(text, timeout)
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 - Qt API
         self.editor_tabs.write_recovery_drafts()

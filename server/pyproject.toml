@@ -51,7 +51,7 @@ strict = true
 mypy_path = ["../protocol/src"]
 plugins = ["mypy_django_plugin.main"]
 # The safety layer first: the harness (pure rules) and the AI providers.
-files = ["tutor/harness", "tutor/providers"]
+files = ["tutor/harness", "tutor/providers", "tutor/engine"]
 
 [tool.django-stubs]
 django_settings_module = "learnharness_server.test_settings"

@@ -48,19 +48,24 @@ Kind → Client ──HTTP / WebSocket──→ Server → Harness → KI-Anbiet
 
 ## Aufbau großer Klassen
 
-Große Klassen sind auf Dateien verteilt. Das `__init__.py` eines Pakets enthält die Hauptklasse
-und bietet weiter denselben Import an:
+Große Klassen werden aus kleinen Teilen **zusammengesetzt**, nicht vererbt. Ein Teil bekommt im
+Konstruktor nur, was er braucht, und lässt sich allein testen:
+
+```python
+self.scenes = SceneController(self, self.scene_view, self.editor_tabs, lambda: self.project, ...)
+self.checks = CheckController(self, settings, self.editor_tabs, self.problems_panel, ...)
+```
+
+Auf dem Server verteilt `Tutor` ([`engine/__init__.py`](../server/tutor/engine/__init__.py))
+nur noch. Die Arbeit machen `AiClient` (KI-Aufrufe, Bremse, Protokoll), `SkillProgress`,
+`RoundService`, `MissionService` und `ReviewService`; alle teilen sich einen `TutorContext` mit
+Sitzung, Einstellungen und Modell.
+
+Das `MainWindow` des Clients besteht noch zum Teil aus Mixins (`WindowActions`,
+`LearningActions`, …). Neue Teile entstehen als Controller wie oben; ein Mixin wird zum
+Controller, sobald es für eine Änderung ohnehin angefasst wird. Qt-Ereignisse wie `closeEvent`
+bleiben in der Hauptklasse. Das `__init__.py` eines Pakets bietet weiter denselben Import an:
 
 ```python
 from learnharness_client.ui.main_window import MainWindow
 ```
-
-Die Teildateien enthalten Mixins, also Klassen mit einem abgegrenzten Teil der Methoden:
-
-```python
-class MainWindow(WindowActions, ProjectActions, LearningActions, QMainWindow):
-    ...
-```
-
-In Paketen, die `mypy --strict` prüft (`config`, `net`), erben die Teile von einer gemeinsamen
-Basisklasse. Qt-Ereignisse wie `closeEvent` und `keyPressEvent` bleiben in der Hauptklasse.
