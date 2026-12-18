@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
+from exercise_helpers import one_blank
 from learnharness_protocol import (
-    Blank,
-    FillBlanksExercise,
     HealthStatus,
     ReviewItem,
     ReviewResult,
@@ -51,14 +50,7 @@ def test_blanks_are_shown_as_numbered_gaps() -> None:
 
 
 def test_review_marks_items_and_locks_after_success(qtbot: QtBot) -> None:
-    exercise = FillBlanksExercise(
-        id="fill",
-        skill="Koordinaten",
-        difficulty=1,
-        prompt="Ergänze.",
-        code="position.{{blank_1}} += 10",
-        blanks=[Blank(id="blank_1", options=["x", "y"])],
-    )
+    exercise = one_blank()
     widget = FillBlanksWidget(exercise)
     qtbot.addWidget(widget)
     widget._submit()

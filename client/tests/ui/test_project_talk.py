@@ -7,17 +7,17 @@ from pathlib import Path
 import pytest
 from learnharness_protocol import LearningResponse
 from project_tab_helpers import _answer, _ask, _record, make_window
-from pytest import MonkeyPatch
 from pytestqt.qtbot import QtBot
 
+from learnharness_client.config import AppSettings
 from learnharness_client.domain.project_plan import ProjectPlan
 from learnharness_client.texts import T
 from learnharness_client.ui.main_window import MainWindow
 
 
 @pytest.fixture
-def window(qtbot: QtBot, tmp_path: Path, monkeypatch: MonkeyPatch) -> MainWindow:
-    return make_window(qtbot, tmp_path, monkeypatch)
+def window(qtbot: QtBot, tmp_path: Path, app_data: Path, settings: AppSettings) -> MainWindow:
+    return make_window(qtbot, tmp_path, settings)
 
 
 def test_helper_asks_one_question_after_the_other(qtbot: QtBot, window: MainWindow) -> None:

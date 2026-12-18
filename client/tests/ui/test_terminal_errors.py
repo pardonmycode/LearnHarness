@@ -8,17 +8,17 @@ from pathlib import Path
 import pytest
 from project_tab_helpers import _record, make_window
 from PyQt6.QtCore import Qt
-from pytest import MonkeyPatch
 from pytestqt.qtbot import QtBot
 
+from learnharness_client.config import AppSettings
 from learnharness_client.domain.project import create_python_project
 from learnharness_client.ui.main_window import MainWindow
 from learnharness_client.ui.panels.problems_panel import Problem
 
 
 @pytest.fixture
-def window(qtbot: QtBot, tmp_path: Path, monkeypatch: MonkeyPatch):
-    main = make_window(qtbot, tmp_path, monkeypatch)
+def window(qtbot: QtBot, tmp_path: Path, app_data: Path, settings: AppSettings):
+    main = make_window(qtbot, tmp_path, settings)
     yield main
     main.terminal.shutdown()
 

@@ -14,16 +14,13 @@ from learnharness_protocol import (
     SetProperty,
     StudentMessage,
 )
-from PyQt6.QtCore import QSettings
 from pytest import MonkeyPatch
 from pytestqt.qtbot import QtBot
+from window_helpers import new_window
 
 from learnharness_client.config import AppSettings
-from learnharness_client.domain.profile import StudentProfile
 from learnharness_client.domain.project import GodotProject
-from learnharness_client.net.fake_tutor_client import FakeTutorClient
 from learnharness_client.texts import T
-from learnharness_client.ui.editor import editor_tabs as editor_tabs_module
 from learnharness_client.ui.main_window import MainWindow
 from learnharness_client.ui.main_window import scenes as scenes_module
 
@@ -38,20 +35,13 @@ TIMER = SceneEdit(
 
 
 @pytest.fixture
-def window(qtbot: QtBot, tmp_path: Path, monkeypatch: MonkeyPatch) -> MainWindow:
-    monkeypatch.setattr(editor_tabs_module, "app_data_dir", lambda: tmp_path / "data")
+def window(qtbot: QtBot, tmp_path: Path, app_data: Path, settings: AppSettings) -> MainWindow:
     project = tmp_path / "game"
     shutil.copytree(FIXTURE, project)
     with (project / "project.godot").open("a", encoding="utf-8") as file:
         file.write('\n[input]\n\nspringen={\n"deadzone": 0.5,\n"events": []\n}\n')
-    settings = AppSettings()
-    settings._settings = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
     settings.show_agent_changes = False
-    profile = StudentProfile.create("Fuchs", 1)
-    settings.save_student_profile(profile)
-    client = FakeTutorClient(delay_ms=1)
-    main = MainWindow(settings, client, profile, server_url="fake")
-    qtbot.addWidget(main)
+    main = new_window(qtbot, settings)
     main.show()
     main.open_project(GodotProject.open(project))
     main.editor_tabs.open_file(project / "player.gd")

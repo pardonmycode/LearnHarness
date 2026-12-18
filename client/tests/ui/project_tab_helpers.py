@@ -5,26 +5,17 @@ from __future__ import annotations
 from pathlib import Path
 
 from learnharness_protocol import StudentMessage
-from PyQt6.QtCore import QSettings
-from pytest import MonkeyPatch
 from pytestqt.qtbot import QtBot
+from window_helpers import new_window
 
 from learnharness_client.config import AppSettings
-from learnharness_client.domain.profile import StudentProfile
 from learnharness_client.domain.project import create_python_project
-from learnharness_client.net.fake_tutor_client import FakeTutorClient
-from learnharness_client.ui.editor import editor_tabs as editor_tabs_module
 from learnharness_client.ui.main_window import MainWindow
 
 
-def make_window(qtbot: QtBot, tmp_path: Path, monkeypatch: MonkeyPatch) -> MainWindow:
-    monkeypatch.setattr(editor_tabs_module, "app_data_dir", lambda: tmp_path / "data")
-    settings = AppSettings()
-    settings._settings = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
-    profile = StudentProfile.create("Fuchs", 1)
-    settings.save_student_profile(profile)
-    main = MainWindow(settings, FakeTutorClient(delay_ms=1), profile, server_url="fake")
-    qtbot.addWidget(main)
+def make_window(qtbot: QtBot, tmp_path: Path, settings: AppSettings) -> MainWindow:
+    """Needs the app_data fixture, so backups stay in the temporary folder."""
+    main = new_window(qtbot, settings)
     main.show()
     main.open_project(create_python_project(tmp_path, "Quiz"))
     qtbot.waitUntil(lambda: main.session_id is not None)

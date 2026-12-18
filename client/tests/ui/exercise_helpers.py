@@ -10,7 +10,7 @@ from pytestqt.qtbot import QtBot
 from learnharness_client.ui.exercises.base import ExerciseWidget
 
 
-def _next_focusable(widget: QWidget) -> QWidget:
+def next_focusable(widget: QWidget) -> QWidget:
     """The widget Tab moves to (labels inside the code are skipped)."""
     current = widget.nextInFocusChain()
     while current.focusPolicy() == Qt.FocusPolicy.NoFocus:
@@ -18,7 +18,7 @@ def _next_focusable(widget: QWidget) -> QWidget:
     return current
 
 
-def _emitted(qtbot: QtBot, widget: ExerciseWidget) -> Submission:
+def emitted(qtbot: QtBot, widget: ExerciseWidget) -> Submission:
     with qtbot.waitSignal(widget.submitted, timeout=1000) as signal:
         widget.submit_button.click()
     submission = signal.args[0]
@@ -26,7 +26,19 @@ def _emitted(qtbot: QtBot, widget: ExerciseWidget) -> Submission:
     return submission
 
 
-def _fill() -> FillBlanksExercise:
+def one_blank() -> FillBlanksExercise:
+    """position.[x|y] += 10, the smallest dropdown exercise."""
+    return FillBlanksExercise(
+        id="fill",
+        skill="Koordinaten",
+        difficulty=1,
+        prompt="Ergänze.",
+        code="position.{{blank_1}} += 10",
+        blanks=[Blank(id="blank_1", options=["x", "y"])],
+    )
+
+
+def two_blanks() -> FillBlanksExercise:
     return FillBlanksExercise(
         id="fill",
         skill="Bewegung",

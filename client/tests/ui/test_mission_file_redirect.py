@@ -6,29 +6,19 @@ from pathlib import Path
 
 import pytest
 from learnharness_protocol import StudentMessage
-from PyQt6.QtCore import QSettings
-from pytest import MonkeyPatch
 from pytestqt.qtbot import QtBot
+from window_helpers import new_window
 
 from learnharness_client.config import AppSettings
-from learnharness_client.domain.profile import StudentProfile
 from learnharness_client.domain.project import create_python_project
-from learnharness_client.net.fake_tutor_client import FakeTutorClient
 from learnharness_client.net.tutor_client import ClientError
 from learnharness_client.texts import T
-from learnharness_client.ui.editor import editor_tabs as editor_tabs_module
 from learnharness_client.ui.main_window import MainWindow
 
 
 @pytest.fixture
-def window(qtbot: QtBot, tmp_path: Path, monkeypatch: MonkeyPatch) -> MainWindow:
-    monkeypatch.setattr(editor_tabs_module, "app_data_dir", lambda: tmp_path / "data")
-    settings = AppSettings()
-    settings._settings = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
-    profile = StudentProfile.create("Fuchs", 1)
-    settings.save_student_profile(profile)
-    main = MainWindow(settings, FakeTutorClient(delay_ms=1), profile, server_url="fake")
-    qtbot.addWidget(main)
+def window(qtbot: QtBot, tmp_path: Path, app_data: Path, settings: AppSettings) -> MainWindow:
+    main = new_window(qtbot, settings)
     main.open_project(create_python_project(tmp_path, "Spiel"))
     main.session_id = "s"
     return main

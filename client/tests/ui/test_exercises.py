@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-from exercise_helpers import _emitted, _fill, _next_focusable
+from exercise_helpers import emitted, next_focusable, one_blank, two_blanks
 from learnharness_protocol import (
-    Blank,
     Choice,
-    FillBlanksExercise,
     FindBugExercise,
     MultipleChoiceExercise,
     OrderingExercise,
@@ -26,14 +24,7 @@ from learnharness_client.ui.exercises.text_blanks import TextBlanksWidget
 
 
 def test_fill_blank_submission(qtbot: QtBot) -> None:
-    exercise = FillBlanksExercise(
-        id="fill",
-        skill="Koordinaten",
-        difficulty=1,
-        prompt="Ergänze.",
-        code="position.{{blank_1}} += 10",
-        blanks=[Blank(id="blank_1", options=["x", "y"])],
-    )
+    exercise = one_blank()
     widget = FillBlanksWidget(exercise)
     qtbot.addWidget(widget)
     widget.inputs["blank_1"].setCurrentIndex(1)
@@ -75,7 +66,7 @@ def test_free_text_blanks_submission(qtbot: QtBot) -> None:
 
 def test_factory_creates_a_widget_for_every_type(qtbot: QtBot) -> None:
     exercises = [
-        _fill(),
+        two_blanks(),
         MultipleChoiceExercise(
             id="mc",
             skill="s",
@@ -102,7 +93,7 @@ def test_factory_creates_a_widget_for_every_type(qtbot: QtBot) -> None:
 
 
 def test_fill_blanks_are_embedded_inline_in_reading_order(qtbot: QtBot) -> None:
-    widget = FillBlanksWidget(_fill())
+    widget = FillBlanksWidget(two_blanks())
     qtbot.addWidget(widget)
     # Numbering follows the code, not the order of the blank list.
     assert list(widget.inputs) == ["axis", "speed"]
@@ -112,19 +103,19 @@ def test_fill_blanks_are_embedded_inline_in_reading_order(qtbot: QtBot) -> None:
     assert code_frame is not None
     assert code_frame.isAncestorOf(widget.inputs["axis"])
     assert code_frame.isAncestorOf(widget.inputs["speed"])
-    assert _next_focusable(widget.inputs["axis"]) is widget.inputs["speed"]
-    assert _next_focusable(widget.inputs["speed"]) is widget.submit_button
+    assert next_focusable(widget.inputs["axis"]) is widget.inputs["speed"]
+    assert next_focusable(widget.inputs["speed"]) is widget.submit_button
     widget.inputs["axis"].setCurrentIndex(widget.inputs["axis"].findData("x"))
     widget.inputs["speed"].setCurrentIndex(widget.inputs["speed"].findData("speed"))
-    submission = _emitted(qtbot, widget)
+    submission = emitted(qtbot, widget)
     assert submission.exercise_id == "fill"
     assert submission.answers == {"axis": "x", "speed": "speed"}
 
 
 def test_fill_blanks_unanswered_gap_is_sent_empty(qtbot: QtBot) -> None:
-    widget = FillBlanksWidget(_fill())
+    widget = FillBlanksWidget(two_blanks())
     qtbot.addWidget(widget)
-    assert _emitted(qtbot, widget).answers == {"axis": "", "speed": ""}
+    assert emitted(qtbot, widget).answers == {"axis": "", "speed": ""}
 
 
 def test_blank_missing_from_code_is_still_reachable(qtbot: QtBot) -> None:

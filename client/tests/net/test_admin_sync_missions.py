@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from admin_sync_helpers import TOKEN, FakeAdmin, _assigned_mission, _server_child
+from admin_sync_helpers import TOKEN, FakeAdmin, assigned_mission, server_child
 from pytestqt.qtbot import QtBot
 
 from learnharness_client.admin_sync import AdminSync, SyncResult
@@ -19,9 +19,9 @@ def test_missions_are_cached_and_reports_survive_offline(
     qtbot: QtBot, admin: tuple[FakeAdmin, str], settings: AppSettings
 ) -> None:
     state, url = admin
-    child = _server_child("Otter", 1)
+    child = server_child("Otter", 1)
     state.children[child["profile_id"]] = child
-    state.missions = [_assigned_mission("schatz")]
+    state.missions = [assigned_mission("schatz")]
     profile_id = child["profile_id"]
 
     online = AdminSync(settings, AdminClient(url, TOKEN))
@@ -49,6 +49,7 @@ def test_assigned_mission_runs_in_the_main_window_and_is_reported(
     admin: tuple[FakeAdmin, str],
     settings: AppSettings,
     tmp_path: Path,
+    app_data: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     import shutil
@@ -57,7 +58,6 @@ def test_assigned_mission_runs_in_the_main_window_and_is_reported(
 
     from learnharness_client.domain.project import GodotProject
     from learnharness_client.net.fake_tutor_client import FakeTutorClient
-    from learnharness_client.ui.editor import editor_tabs as editor_tabs_module
     from learnharness_client.ui.main_window import MainWindow
 
     state, url = admin
@@ -65,11 +65,10 @@ def test_assigned_mission_runs_in_the_main_window_and_is_reported(
     settings.save_student_profile(profile)
     settings.show_agent_changes = False
     state.children[profile.profile_id] = {
-        **_server_child("Otter", 1),
+        **server_child("Otter", 1),
         "profile_id": profile.profile_id,
     }
-    state.missions = [_assigned_mission("schatz")]
-    monkeypatch.setattr(editor_tabs_module, "app_data_dir", lambda: tmp_path / "data")
+    state.missions = [assigned_mission("schatz")]
     project = tmp_path / "game"
     shutil.copytree(Path(__file__).parents[1] / "fixtures" / "sample_godot_project", project)
 

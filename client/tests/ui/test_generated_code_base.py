@@ -10,14 +10,21 @@ from project_tab_helpers import make_window
 from pytest import MonkeyPatch
 from pytestqt.qtbot import QtBot
 
+from learnharness_client.config import AppSettings
 from learnharness_client.texts import T
 from learnharness_client.ui.editor.editor_tabs import files as files_module
 from learnharness_client.ui.main_window import MainWindow
 
 
 @pytest.fixture
-def window(qtbot: QtBot, tmp_path: Path, monkeypatch: MonkeyPatch) -> MainWindow:
-    main = make_window(qtbot, tmp_path, monkeypatch)
+def window(
+    qtbot: QtBot,
+    tmp_path: Path,
+    monkeypatch: MonkeyPatch,
+    app_data: Path,
+    settings: AppSettings,
+) -> MainWindow:
+    main = make_window(qtbot, tmp_path, settings)
     main.settings.show_agent_changes = False
     main.learn_agent_panel.show_changes = False
     main.warnings = []

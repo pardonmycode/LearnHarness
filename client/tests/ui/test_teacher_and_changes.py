@@ -5,7 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from PyQt6.QtCore import QSettings
 from PyQt6.QtWidgets import QMessageBox
 from pytest import MonkeyPatch
 from pytestqt.qtbot import QtBot
@@ -22,13 +21,6 @@ from learnharness_client.ui.dialogs.teacher_dialog import (
 from learnharness_client.ui.editor import editor_tabs as editor_tabs_module
 from learnharness_client.ui.editor.editor_tabs import EditorTabs
 from learnharness_client.ui.panels.learn_agent_panel import LearnAgentPanel
-
-
-@pytest.fixture
-def settings(tmp_path: Path) -> AppSettings:
-    app_settings = AppSettings()
-    app_settings._settings = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
-    return app_settings
 
 
 def test_teacher_password_is_hashed_and_checked(settings: AppSettings) -> None:
@@ -170,10 +162,7 @@ def _project(tmp_path: Path) -> Path:
     return root
 
 
-def test_agent_write_reports_old_and_new_text(
-    qtbot: QtBot, tmp_path: Path, monkeypatch: MonkeyPatch
-) -> None:
-    monkeypatch.setattr(editor_tabs_module, "app_data_dir", lambda: tmp_path / "data")
+def test_agent_write_reports_old_and_new_text(qtbot: QtBot, tmp_path: Path, app_data: Path) -> None:
     root = _project(tmp_path)
     settings = StubSettings()
     settings.autosave = False

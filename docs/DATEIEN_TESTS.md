@@ -9,7 +9,8 @@ Erzeugt von `tools/file_lists.py`; bitte nicht von Hand ändern.
 
 | Datei | Inhalt |
 |---|---|
-| [conftest.py](../client/tests/conftest.py) | Shared test setup: headless Qt with real system fonts. |
+| [conftest.py](../client/tests/conftest.py) | Shared test setup: headless Qt with real system fonts, temporary settings and app data. |
+| [http_stub.py](../client/tests/http_stub.py) | A small local JSON server for tests that talk to the administration over HTTP. |
 
 ## `client/tests/domain/`
 
@@ -74,6 +75,7 @@ Erzeugt von `tools/file_lists.py`; bitte nicht von Hand ändern.
 | [test_terminal_errors.py](../client/tests/ui/test_terminal_errors.py) | The tutor knows the latest error from the terminal and forgets it once it is fixed. |
 | [test_terminal_panel.py](../client/tests/ui/test_terminal_panel.py) | Children type commands into the terminal; there are no buttons. |
 | [test_tutor_hints.py](../client/tests/ui/test_tutor_hints.py) | The hint button works on the child's project. |
+| [window_helpers.py](../client/tests/ui/window_helpers.py) | Builds a main window with the offline helper for the UI tests. |
 | [test_code_editor.py](../client/tests/ui/test_code_editor.py) |  |
 | [test_generated_code_gate.py](../client/tests/ui/test_generated_code_gate.py) |  |
 | [test_learn_agent_panel.py](../client/tests/ui/test_learn_agent_panel.py) |  |

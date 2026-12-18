@@ -10,14 +10,15 @@ from project_tab_helpers import _record, make_window
 from pytest import MonkeyPatch
 from pytestqt.qtbot import QtBot
 
+from learnharness_client.config import AppSettings
 from learnharness_client.domain.project import create_python_project
 from learnharness_client.net.tutor_client import ClientError
 from learnharness_client.ui.main_window import MainWindow
 
 
 @pytest.fixture
-def window(qtbot: QtBot, tmp_path: Path, monkeypatch: MonkeyPatch) -> MainWindow:
-    return make_window(qtbot, tmp_path, monkeypatch)
+def window(qtbot: QtBot, tmp_path: Path, app_data: Path, settings: AppSettings) -> MainWindow:
+    return make_window(qtbot, tmp_path, settings)
 
 
 def _hint(qtbot: QtBot, window: MainWindow) -> None:

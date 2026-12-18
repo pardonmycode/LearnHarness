@@ -6,7 +6,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
-from admin_sync_helpers import TOKEN, FakeAdmin, _assigned_mission
+from admin_sync_helpers import TOKEN, FakeAdmin, assigned_mission
 from pytestqt.qtbot import QtBot
 
 from learnharness_client.admin_sync import AdminSync, SyncResult
@@ -16,7 +16,6 @@ from learnharness_client.domain.project import create_python_project
 from learnharness_client.net.http_tutor_client import HttpTutorClient, same_server
 from learnharness_client.ui.dialogs.admin_dialog import AdminDialog
 from learnharness_client.ui.dialogs.teacher_dialog import TeacherDialog
-from learnharness_client.ui.editor import editor_tabs as editor_tabs_module
 from learnharness_client.ui.main_window import MainWindow, window_dialogs
 
 OpenWindow = Callable[[str], MainWindow]
@@ -24,9 +23,12 @@ OpenWindow = Callable[[str], MainWindow]
 
 @pytest.fixture
 def open_window(
-    qtbot: QtBot, settings: AppSettings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    qtbot: QtBot,
+    settings: AppSettings,
+    tmp_path: Path,
+    app_data: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> Iterator[OpenWindow]:
-    monkeypatch.setattr(editor_tabs_module, "app_data_dir", lambda: tmp_path / "data")
     monkeypatch.setattr(window_dialogs, "unlock_teacher_area", lambda *_args: True)
     profile = StudentProfile.create("Otter", 1)
     settings.save_student_profile(profile)
@@ -70,7 +72,7 @@ def test_saving_starts_the_missing_session_while_the_dialog_is_open(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     state, url = admin
-    state.missions = [_assigned_mission("schatz")]
+    state.missions = [assigned_mission("schatz")]
     window = open_window(url)
     with qtbot.waitSignal(window.tutor_client.error, timeout=3_000):
         pass  # no access yet: the server refuses the session
@@ -103,7 +105,7 @@ def test_disconnecting_drops_token_session_and_missions(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     state, url = admin
-    state.missions = [_assigned_mission("schatz")]
+    state.missions = [assigned_mission("schatz")]
     settings.admin_url, settings.admin_token = url, TOKEN
     assert AdminSync(settings, AdminSync.from_settings(settings).client).sync_at_start()
     window = open_window(url)

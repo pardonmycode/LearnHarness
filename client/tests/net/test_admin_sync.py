@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from admin_sync_helpers import TOKEN, FakeAdmin, _server_child
+from admin_sync_helpers import TOKEN, FakeAdmin, server_child
 from pytestqt.qtbot import QtBot
 
 from learnharness_client.admin_sync import AdminSync, SyncResult
@@ -18,7 +18,7 @@ def test_sync_registers_pulls_and_removes(
     local = StudentProfile.create("Fuchs", 0)
     settings.save_student_profile(local)
     settings.unlock_learning_level(local.profile_id, 3)
-    teacher_child = _server_child("Eule", 5)
+    teacher_child = server_child("Eule", 5)
     state.children[teacher_child["profile_id"]] = teacher_child
     gone = StudentProfile.create("Biber", 0)
     settings.save_student_profile(gone, remember=False)
@@ -44,7 +44,7 @@ def test_pending_unlock_survives_offline_and_is_sent_later(
     qtbot: QtBot, admin: tuple[FakeAdmin, str], settings: AppSettings
 ) -> None:
     state, url = admin
-    child = _server_child("Igel", 1)
+    child = server_child("Igel", 1)
     state.children[child["profile_id"]] = child
 
     offline = AdminSync(settings, AdminClient("http://127.0.0.1:9", TOKEN, timeout_ms=1_000))
@@ -63,7 +63,7 @@ def test_async_unlock_reports_server_level(
     qtbot: QtBot, admin: tuple[FakeAdmin, str], settings: AppSettings
 ) -> None:
     state, url = admin
-    child = _server_child("Luchs", 6)
+    child = server_child("Luchs", 6)
     state.children[child["profile_id"]] = child
     sync = AdminSync(settings, AdminClient(url, TOKEN))
     levels: list[int] = []

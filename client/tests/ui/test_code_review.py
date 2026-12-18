@@ -6,16 +6,16 @@ from pathlib import Path
 
 import pytest
 from project_tab_helpers import _record, make_window
-from pytest import MonkeyPatch
 from pytestqt.qtbot import QtBot
 
+from learnharness_client.config import AppSettings
 from learnharness_client.texts import T
 from learnharness_client.ui.main_window import MainWindow
 
 
 @pytest.fixture
-def window(qtbot: QtBot, tmp_path: Path, monkeypatch: MonkeyPatch) -> MainWindow:
-    return make_window(qtbot, tmp_path, monkeypatch)
+def window(qtbot: QtBot, tmp_path: Path, app_data: Path, settings: AppSettings) -> MainWindow:
+    return make_window(qtbot, tmp_path, settings)
 
 
 def test_review_sends_the_whole_script_and_marks_lines(qtbot: QtBot, window: MainWindow) -> None:

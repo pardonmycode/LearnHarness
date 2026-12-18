@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-import json
-import threading
 from collections.abc import Iterator
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
 import pytest
+from http_stub import JsonHandler, serve
 from pytestqt.qtbot import QtBot
 
 from learnharness_client.app import build_parser
@@ -38,19 +36,8 @@ class FakeDevices:
         return "pending" if self.polls < 2 else self.answer
 
 
-def _handler(devices: FakeDevices) -> type[BaseHTTPRequestHandler]:
-    class Handler(BaseHTTPRequestHandler):
-        def log_message(self, *_args: object) -> None:
-            pass
-
-        def _reply(self, status: int, body: dict[str, Any]) -> None:
-            data = json.dumps(body).encode()
-            self.send_response(status)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(data)))
-            self.end_headers()
-            self.wfile.write(data)
-
+def _handler(devices: FakeDevices) -> type[JsonHandler]:
+    class Handler(JsonHandler):
         def _status(self, state: str) -> dict[str, Any]:
             return {
                 "type": "device_request_status",
@@ -60,19 +47,19 @@ def _handler(devices: FakeDevices) -> type[BaseHTTPRequestHandler]:
             }
 
         def do_POST(self) -> None:  # noqa: N802 - http.server API
-            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            body = self.read_json()
             devices.token, devices.name = body["token"], body["name"]
             if devices.create_status != 200:
-                self._reply(devices.create_status, {"type": "error", "code": "x"})
+                self.reply(devices.create_status, {"type": "error", "code": "x"})
                 return
-            self._reply(200, self._status("pending"))
+            self.reply(200, self._status("pending"))
 
         def do_GET(self) -> None:  # noqa: N802 - http.server API
             state = devices.state(self.headers.get("Authorization", ""))
             if state is None:
-                self._reply(404, {"type": "error", "code": "unknown_request"})
+                self.reply(404, {"type": "error", "code": "unknown_request"})
                 return
-            self._reply(200, self._status(state))
+            self.reply(200, self._status(state))
 
     return Handler
 
@@ -80,11 +67,8 @@ def _handler(devices: FakeDevices) -> type[BaseHTTPRequestHandler]:
 @pytest.fixture
 def devices() -> Iterator[tuple[FakeDevices, str]]:
     state = FakeDevices()
-    server = ThreadingHTTPServer(("127.0.0.1", 0), _handler(state))
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    yield state, f"http://127.0.0.1:{server.server_address[1]}"
-    server.shutdown()
-    server.server_close()
+    with serve(_handler(state)) as url:
+        yield state, url
 
 
 def test_pairing_shows_the_code_and_returns_the_token(
