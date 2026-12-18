@@ -7,6 +7,7 @@ import logging
 import sys
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
+from types import TracebackType
 
 from PyQt6.QtCore import QCoreApplication, QTimer
 from PyQt6.QtWidgets import QApplication, QDialog, QMessageBox
@@ -68,6 +69,67 @@ def _offer_known_projects(window: MainWindow, known: list[Path]) -> None:
         window.open_project(project)
 
 
+def build_tutor_client(
+    args: argparse.Namespace, settings: AppSettings
+) -> tuple[FakeTutorClient | HttpTutorClient, str]:
+    """The tutor the window talks to, and the server URL it uses."""
+    server_url = args.server or settings.server_url
+    if args.fake_server or (args.server is None and settings.use_fake_server):
+        return FakeTutorClient(), server_url
+    # The built-in learning server of the administration needs the device token as well.
+    token = settings.admin_token if same_server(server_url, settings.admin_url) else ""
+    return HttpTutorClient(server_url, token=token), server_url
+
+
+def install_crash_hook(window: MainWindow) -> None:
+    """Unhandled errors save recovery drafts and tell the child before the app ends."""
+    previous_hook = sys.excepthook
+
+    def exception_hook(
+        exc_type: type[BaseException],
+        exc_value: BaseException,
+        traceback: TracebackType | None,
+    ) -> None:
+        LOG.critical(
+            "Unhandled exception: %s", exc_type.__name__, exc_info=(exc_type, exc_value, traceback)
+        )
+        try:
+            window.editor_tabs.write_recovery_drafts()
+            QMessageBox.critical(window, T.CRASH_TITLE, T.CRASH)
+        finally:
+            previous_hook(exc_type, exc_value, traceback)
+
+    sys.excepthook = exception_hook
+
+
+def open_start_project(window: MainWindow, project: Path | None) -> None:
+    """The project from the command line, else the last one, so children land in their game."""
+    if project:
+        try:
+            window.open_project(Project.open(project))
+        except (OSError, ValueError) as exc:
+            QMessageBox.warning(window, T.PROJECT_NOT_OPENED, str(exc))
+        return
+    for recent in window.settings.recent_projects:
+        try:
+            window.open_project(Project.open(recent))
+            return
+        except (OSError, ValueError):
+            continue
+
+
+def after_show(window: MainWindow, sync_result: SyncResult) -> None:
+    status = window.statusBar()
+    if status is not None and sync_result in (SyncResult.OFFLINE, SyncResult.UNAUTHORIZED):
+        status.showMessage(T.ADMIN_START_OFFLINE, 15_000)
+    if window.project is None:
+        known = known_godot_projects()
+        if known:
+            # First start: suggest the projects Godot already knows instead of a folder dialog.
+            QTimer.singleShot(0, lambda: _offer_known_projects(window, known))
+    QTimer.singleShot(300, window.show_tutorial_once)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     QCoreApplication.setOrganizationName("LearnHarness")
@@ -87,61 +149,20 @@ def main(argv: list[str] | None = None) -> int:
     login = LoginDialog(settings)
     if login.exec() != QDialog.DialogCode.Accepted or login.selected_profile is None:
         return 0
-    student_profile = login.selected_profile
     if admin_sync is not None:
-        admin_sync.register(student_profile)  # harmless if the server already knows it
+        admin_sync.register(login.selected_profile)  # harmless if the server already knows it
 
-    server_url = args.server or settings.server_url
-    use_fake = args.fake_server or (args.server is None and settings.use_fake_server)
-    # The built-in learning server of the administration needs the device token as well.
-    token = settings.admin_token if same_server(server_url, settings.admin_url) else ""
-    tutor_client = FakeTutorClient() if use_fake else HttpTutorClient(server_url, token=token)
+    tutor_client, server_url = build_tutor_client(args, settings)
     window = MainWindow(
         settings,
         tutor_client,
-        student_profile,
+        login.selected_profile,
         server_url=server_url,
         cli_server_url=args.server or "",
         admin_sync=admin_sync,
     )
-
-    previous_hook = sys.excepthook
-
-    def exception_hook(exc_type, exc_value, traceback) -> None:
-        LOG.critical(
-            "Unhandled exception: %s", exc_type.__name__, exc_info=(exc_type, exc_value, traceback)
-        )
-        try:
-            window.editor_tabs.write_recovery_drafts()
-            QMessageBox.critical(
-                window,
-                T.CRASH_TITLE,
-                T.CRASH,
-            )
-        finally:
-            previous_hook(exc_type, exc_value, traceback)
-
-    sys.excepthook = exception_hook
-    if args.project:
-        try:
-            window.open_project(Project.open(args.project))
-        except (OSError, ValueError) as exc:
-            QMessageBox.warning(window, T.PROJECT_NOT_OPENED, str(exc))
-    else:
-        # Children should land directly in their game; the last project opens automatically.
-        for recent in settings.recent_projects:
-            try:
-                window.open_project(Project.open(recent))
-                break
-            except (OSError, ValueError):
-                continue
+    install_crash_hook(window)
+    open_start_project(window, args.project)
     window.show()
-    if sync_result in (SyncResult.OFFLINE, SyncResult.UNAUTHORIZED):
-        window.statusBar().showMessage(T.ADMIN_START_OFFLINE, 15_000)
-    if window.project is None:
-        known = known_godot_projects()
-        if known:
-            # First start: suggest the projects Godot already knows instead of a folder dialog.
-            QTimer.singleShot(0, lambda: _offer_known_projects(window, known))
-    QTimer.singleShot(300, window.show_tutorial_once)
+    after_show(window, sync_result)
     return app.exec()

@@ -141,57 +141,68 @@ class LearningActions:
         self.learning_tabs.setCurrentWidget(self.learn_agent_panel)
 
     def _review_received(self, review: ReviewResult) -> None:
-        if self._exercise_owner == "explain":
-            if review.generated_files:
-                LOG.warning("Ignored generated files for a code explanation")
-            self.explain_panel.show_review(review)
-            return
-        if self._exercise_owner == "mission":
-            self.mission_panel.show_review(review)
-            if review.correct and review.generated_files:
-                self._apply_mission_files(review)
-            return
+        """The panel that asked for the exercise shows its result."""
+        handlers = {"explain": self._explain_review, "mission": self._mission_review}
+        handlers.get(self._exercise_owner, self._learn_review)(review)
+
+    def _explain_review(self, review: ReviewResult) -> None:
+        if review.generated_files:
+            LOG.warning("Ignored generated files for a code explanation")
+        self.explain_panel.show_review(review)
+
+    def _mission_review(self, review: ReviewResult) -> None:
+        self.mission_panel.show_review(review)
+        if review.correct and review.generated_files:
+            self._apply_mission_files(review)
+
+    def _learn_review(self, review: ReviewResult) -> None:
         self.learn_agent_panel.show_review(review)
-        written_files: list[str] = []
-        explanations: list[str] = []
         if review.generated_files and not self.learn_round_active:
             LOG.warning("Ignored generated files outside an active LearnAgent round")
         scene_plan = self._plan_scene_edit(review) if review.correct else None
         if review.correct and self.learn_round_active and scene_plan is not False:
-            for generated in review.generated_files:
-                if not self._is_learn_target(generated.path):
-                    # The agent may only write the file the child chose for this round.
-                    LOG.warning("Rejected generated file outside the active LearnAgent target")
-                    continue
-                if self.editor_tabs.apply_generated_file(
-                    generated.path, generated.content, self._learn_base_text
-                ):
-                    written_files.append(generated.path)
-                    explanations.append(generated.explanation)
-            code_written = len(written_files)
-            wrote_scene = (
-                bool(written_files)
-                and isinstance(scene_plan, ScenePlan)
-                and self._write_scene(scene_plan)
-            )
-            if wrote_scene and isinstance(scene_plan, ScenePlan):
-                written_files.append(scene_plan.relative)
-                explanations.append(T.SCENE_WRITTEN.format(file=scene_plan.relative))
-            if review.generated_files:
-                self.learn_agent_panel.show_code_result(written_files, explanations)
-            if code_written and code_written == len(review.generated_files):
-                unlocked = self.settings.unlock_learning_level(
-                    self.student_profile.profile_id,
-                    clamp_level(self.active_learning_level + 1),
-                )
-                self.learn_agent_panel.set_max_unlocked(unlocked)
-                if self.admin_sync is not None:
-                    self.admin_sync.unlock(
-                        self.student_profile.profile_id,
-                        unlocked,
-                        self.learn_agent_panel.set_max_unlocked,
-                    )
-            self.learn_round_active = False
+            plan = scene_plan if isinstance(scene_plan, ScenePlan) else None
+            self._finish_learn_round(review, plan)
+        self._mark_review_lines(review)
+
+    def _finish_learn_round(self, review: ReviewResult, scene_plan: ScenePlan | None) -> None:
+        """Write the released code (and scene), then unlock the next level if all of it fit."""
+        written_files, explanations = self._write_learn_files(review)
+        code_written = len(written_files)
+        if written_files and scene_plan is not None and self._write_scene(scene_plan):
+            written_files.append(scene_plan.relative)
+            explanations.append(T.SCENE_WRITTEN.format(file=scene_plan.relative))
+        if review.generated_files:
+            self.learn_agent_panel.show_code_result(written_files, explanations)
+        if code_written and code_written == len(review.generated_files):
+            self._unlock_next_level()
+        self.learn_round_active = False
+
+    def _write_learn_files(self, review: ReviewResult) -> tuple[list[str], list[str]]:
+        written_files: list[str] = []
+        explanations: list[str] = []
+        for generated in review.generated_files:
+            if not self._is_learn_target(generated.path):
+                # The agent may only write the file the child chose for this round.
+                LOG.warning("Rejected generated file outside the active LearnAgent target")
+                continue
+            if self.editor_tabs.apply_generated_file(
+                generated.path, generated.content, self._learn_base_text
+            ):
+                written_files.append(generated.path)
+                explanations.append(generated.explanation)
+        return written_files, explanations
+
+    def _unlock_next_level(self) -> None:
+        profile_id = self.student_profile.profile_id
+        unlocked = self.settings.unlock_learning_level(
+            profile_id, clamp_level(self.active_learning_level + 1)
+        )
+        self.learn_agent_panel.set_max_unlocked(unlocked)
+        if self.admin_sync is not None:
+            self.admin_sync.unlock(profile_id, unlocked, self.learn_agent_panel.set_max_unlocked)
+
+    def _mark_review_lines(self, review: ReviewResult) -> None:
         editor = self.editor_tabs.current_editor()
         if editor:
             editor.set_error_lines(review.marked_lines)
