@@ -155,7 +155,7 @@ class HttpTutorClient(HttpRestClient):
         elif isinstance(message, Task):
             self.task_received.emit(message)
         else:
-            self.error.emit(ClientError(message.message_for_child, message.code))
+            self.error.emit(ClientError(message.message_for_child, message.code, file=message.file))
 
     def _on_socket_error(self, _error: object) -> None:
         # Report an outage once; silent reconnect attempts must not flood the chat.

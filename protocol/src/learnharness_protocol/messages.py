@@ -108,6 +108,11 @@ class ErrorMessage(ProtocolModel):
     code: str
     message_for_child: str
     retry_after: int | None = Field(default=None, ge=0)
+    # open_other_file / create_file: the script the wish belongs in, relative to the project.
+    # Left out when empty, so older apps (which reject unknown fields) still read the error.
+    file: ProjectFile | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class SessionCreate(ProtocolModel):

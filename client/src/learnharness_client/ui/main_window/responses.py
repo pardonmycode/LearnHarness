@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 
 from learnharness_protocol import HealthStatus, LearningResponse, ProgressUpdate
 
@@ -75,6 +76,11 @@ class ServerResponses:
     def _client_error(self, error: ClientError) -> None:
         owner, self._response_owner = self._response_owner, None
         self._pending_hint = None  # the same hint can be asked for again
+        if owner == "mission" and error.file:
+            text = self._follow_mission_file(error)
+            if text is None:  # the wish went out again from the right script
+                return
+            error = replace(error, message_for_child=text)
         if owner == "explain":
             self.explain_panel.show_error(error.message_for_child)
         elif owner == "mission":

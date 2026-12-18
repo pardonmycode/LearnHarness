@@ -44,11 +44,11 @@ class TabFiles:
         self.watcher.addPath(str(allowed))
         return editor
 
-    def create_file(self, relative_path: Path) -> CodeEditor | None:
+    def create_file(self, relative_path: Path, text: str | None = None) -> CodeEditor | None:
         if not self.store:
             return None
         try:
-            document = self.store.create(relative_path)
+            document = self.store.create(relative_path, text)
         except (OSError, ValueError) as exc:
             QMessageBox.warning(self, T.FILE_NOT_CREATED, str(exc))
             return None

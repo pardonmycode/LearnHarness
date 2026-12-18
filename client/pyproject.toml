@@ -9,7 +9,7 @@ description = "Child-friendly Godot programming learning client"
 requires-python = ">=3.12"
 dependencies = [
     "PyQt6>=6.7,<7",
-    "pydantic>=2.8,<3",
+    "pydantic>=2.12,<3",
     "learnharness-protocol>=0.2.0",
 ]
 

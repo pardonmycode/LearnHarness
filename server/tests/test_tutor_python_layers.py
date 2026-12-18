@@ -117,16 +117,18 @@ def test_mission_for_another_module_names_it(
     response = _ask(session)
     assert isinstance(response, ErrorMessage) and response.code == "open_other_file"
     assert "game/logic/world.py" in response.message_for_child
+    assert response.file == "game/logic/world.py"
     assert "<dateien>\nmain.py\ngame/app.py" in scripted["provider"].calls[0][1][0]["content"]
 
 
 @pytest.mark.django_db
-def test_mission_for_a_new_module_asks_the_child_to_create_it(
+def test_mission_for_a_new_module_lets_the_app_create_it(
     session: TutorSession, scripted: dict[str, ScriptedProvider]
 ) -> None:
     scripted["provider"] = ScriptedProvider(json_answers=[_plan(open_file="game/logic/coin.py")])
     response = _ask(session)
-    assert isinstance(response, ErrorMessage) and response.code == "open_other_file"
+    assert isinstance(response, ErrorMessage) and response.code == "create_file"
+    assert response.file == "game/logic/coin.py"
     assert "neue Datei game/logic/coin.py" in response.message_for_child
 
 
@@ -137,3 +139,19 @@ def test_mission_in_the_open_file_plans_normally(
     scripted["provider"] = ScriptedProvider(json_answers=[_plan()])
     response = _ask(session)
     assert isinstance(response, LearningResponse) and response.mission is not None
+
+
+def test_error_without_file_leaves_the_field_out_for_older_apps() -> None:
+    assert "file" not in ErrorMessage(code="x", message_for_child="y").model_dump_json()
+    with_file = ErrorMessage(code="x", message_for_child="y", file="a.py")
+    assert '"file":"a.py"' in with_file.model_dump_json()
+
+
+@pytest.mark.django_db
+def test_older_apps_get_only_the_text(
+    session: TutorSession, scripted: dict[str, ScriptedProvider]
+) -> None:
+    scripted["provider"] = ScriptedProvider(json_answers=[_plan(open_file="game/logic/coin.py")])
+    response = _ask(session, protocol_version="1.13")
+    assert isinstance(response, ErrorMessage) and response.code == "open_other_file"
+    assert response.file is None and "Neues Skript" in response.message_for_child

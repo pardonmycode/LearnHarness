@@ -15,6 +15,8 @@ class ClientError:
     message_for_child: str
     technical_code: str = "client_error"
     retryable: bool = True
+    # open_other_file / create_file: the script the server wants the wish to be built in.
+    file: str | None = None
 
 
 class TutorClient(QObject):

@@ -110,6 +110,8 @@ class MainWindow(
         self._response_owner: str | None = None
         self._exercise_owner = "agent"
         self._mission_target_file: str | None = None
+        # The wish of the last mission request, sent again once in the script the server names.
+        self._mission_retry: tuple[str, bool] | None = None
         # The script each pending code change was made from.
         self._learn_base_text: str | None = None
         self._mission_base_text: str | None = None

@@ -87,6 +87,7 @@ def test_wish_for_another_script_names_it_instead_of_a_plan(
     response = _ask(session)
     assert isinstance(response, ErrorMessage) and response.code == "open_other_file"
     assert "main/main.gd" in response.message_for_child
+    assert response.file == "main/main.gd"
     assert session.wish_missions == {}
 
 
@@ -117,6 +118,7 @@ def test_scene_without_a_script_asks_the_child_to_attach_one(
     assert isinstance(response, ErrorMessage) and response.code == "open_other_file"
     assert "levels/level_01.tscn" in response.message_for_child
     assert "Skript anhängen" in response.message_for_child
+    assert response.file is None
 
 
 def test_planner_gets_one_rule_for_other_files_and_room_for_two_sentences() -> None:
