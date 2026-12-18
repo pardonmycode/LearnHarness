@@ -94,6 +94,21 @@ Admin-Rechte. Fehlt `runtime/`, nimmt die App das Python des Systems.
 - **Testbuild ohne Release:** **Actions → Build app → Run workflow**; die Dateien liegen unten
   auf der Seite des Laufs.
 
+## Abhängigkeiten festschreiben
+
+Die `pyproject.toml`-Dateien nennen Bereiche (`django>=5.2,<6`). Docker-Image und Release-Build
+installieren aber genau die Versionen mit Prüfsummen aus den Lock-Dateien
+`server/requirements.lock`, `client/requirements-build.lock` und
+`client/runtime-requirements.lock`. Nach einer geänderten Abhängigkeit oder für Updates neu
+erzeugen (braucht `uv`) und mit committen:
+
+```bash
+.venv/bin/python tools/lock_dependencies.py
+```
+
+Die CI prüft die Lock-Dateien mit `pip-audit` auf bekannte Sicherheitslücken. GitHub Actions
+sind per Commit-SHA festgelegt; beim Aktualisieren den Kommentar mit der Version mitziehen.
+
 ## Tests finden
 
 | Bereich | Ordner |

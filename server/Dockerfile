@@ -5,7 +5,9 @@ WORKDIR /app
 
 COPY protocol /app/protocol
 COPY server /app/server
-RUN pip install --no-cache-dir /app/protocol /app/server
+# Exact versions with hashes (tools/lock_dependencies.py), then the two local packages.
+RUN pip install --no-cache-dir --require-hashes -r /app/server/requirements.lock \
+    && pip install --no-cache-dir --no-deps /app/protocol /app/server
 
 WORKDIR /app/server
 RUN DJANGO_SECRET_KEY=build-only python manage.py collectstatic --noinput
