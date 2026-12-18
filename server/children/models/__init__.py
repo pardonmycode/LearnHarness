@@ -6,10 +6,10 @@ with the teacher (e.g. on paper), not in this database.
 
 from __future__ import annotations
 
+from learnharness_protocol import MAX_LEVEL, MIN_LEVEL
+
 from .child import Child, ProgressEvent, SkillProgress
 from .common import (
-    MAX_LEVEL,
-    MIN_LEVEL,
     ExperienceLevel,
     LearningGroup,
     SkillLevel,

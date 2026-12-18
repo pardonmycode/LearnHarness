@@ -16,9 +16,6 @@ from .reviews import TutorReviews
 from .rounds import TutorRounds
 from .tasks import (
     HISTORY_TURNS,
-    TASK_LANGUAGES,
-    TASK_SKILLS,
-    TASKS,
     TOO_FAST,
     UNAVAILABLE,
     Response,
@@ -29,9 +26,6 @@ __all__ = [
     "HISTORY_TURNS",
     "LOG",
     "Response",
-    "TASKS",
-    "TASK_LANGUAGES",
-    "TASK_SKILLS",
     "TOO_FAST",
     "Tutor",
     "UNAVAILABLE",

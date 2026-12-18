@@ -8,6 +8,7 @@ from typing import Any
 from uuid import uuid4
 
 from learnharness_protocol import (
+    SKILLS,
     Blank,
     Choice,
     FillBlanksExercise,
@@ -22,7 +23,6 @@ from .code_fence import unwrap_code_fence
 from .errors import HarnessRejected
 from .exercise_kinds import build_find_bug, build_ordering
 from .learn_levels import LEVEL_KINDS, SINGLE_BLANK_LEVELS
-from .rules import SKILLS
 from .stream_guard import filter_text, looks_like_code
 from .topics import MISSION_TOPICS, STAGE_KINDS, normalize_typed
 

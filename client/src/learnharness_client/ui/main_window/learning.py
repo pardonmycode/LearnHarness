@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 
-from learnharness_protocol import ReviewResult, StudentMessage, Submission
+from learnharness_protocol import ReviewResult, StudentMessage, Submission, clamp_level
 
 from ...texts import T
 from ..panels.problems_panel import Problem
@@ -182,7 +182,7 @@ class LearningActions:
             if code_written and code_written == len(review.generated_files):
                 unlocked = self.settings.unlock_learning_level(
                     self.student_profile.profile_id,
-                    min(10, self.active_learning_level + 1),
+                    clamp_level(self.active_learning_level + 1),
                 )
                 self.learn_agent_panel.set_max_unlocked(unlocked)
                 if self.admin_sync is not None:

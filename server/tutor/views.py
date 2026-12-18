@@ -11,7 +11,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
-from learnharness_protocol import SceneContext, SceneNode, StudentMessage
+from learnharness_protocol import MAX_LEVEL, MIN_LEVEL, SceneContext, SceneNode, StudentMessage
 
 from . import harness
 from .models import AiSettings
@@ -116,7 +116,7 @@ def prompt_overview(request: HttpRequest) -> HttpResponse:
         "example_user": harness.user_prompt(example),
         "level": level,
         "experience": experience,
-        "levels": range(1, 11),
+        "levels": range(MIN_LEVEL, MAX_LEVEL + 1),
         "experiences": sorted(harness.EXPERIENCE.items()),
         "replacement": harness.REPLACEMENT.strip(),
     }

@@ -4,16 +4,12 @@ from __future__ import annotations
 
 from pathlib import PurePosixPath
 
+from learnharness_protocol import GODOT_TASK_ID, PYTHON_TASK_ID
+
 from learnharness_client.domain.limits import MAX_FILE_CONTEXT
 from learnharness_client.domain.path_guard import fold_case
 
 __all__ = ["GODOT_TASK_ID", "MAX_FILE_CONTEXT", "PYTHON_TASK_ID", "is_target_file"]
-
-
-GODOT_TASK_ID = "move_player_right"
-
-
-PYTHON_TASK_ID = "python_first_program"
 
 
 def is_target_file(path: str, target: str | None) -> bool:

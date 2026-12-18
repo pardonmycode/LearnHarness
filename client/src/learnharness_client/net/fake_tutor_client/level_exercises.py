@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from learnharness_protocol import (
+    SKILLS,
     Blank,
     Choice,
     FillBlanksExercise,
@@ -20,7 +21,7 @@ class FakeExercises:
     def _fill_blank() -> FillBlanksExercise:
         return FillBlanksExercise(
             id="exercise_001",
-            skill="Koordinaten",
+            skill=SKILLS["movement"],
             difficulty=1,
             prompt="Welche Eigenschaft bewegt den Spieler nach rechts?",
             code="position.{{blank_1}} += 10",
@@ -31,7 +32,7 @@ class FakeExercises:
     def choice_exercise() -> MultipleChoiceExercise:
         return MultipleChoiceExercise(
             id="exercise_002",
-            skill="Koordinaten",
+            skill=SKILLS["movement"],
             difficulty=1,
             prompt="Welche Achse ist waagerecht?",
             choices=[

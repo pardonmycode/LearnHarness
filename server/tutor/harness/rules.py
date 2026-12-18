@@ -2,22 +2,6 @@
 
 from __future__ import annotations
 
-# Stable skill ids, shared with the progress in the administration.
-SKILLS: dict[str, str] = {
-    "variables": "Variablen",
-    "conditions": "Bedingungen",
-    "loops": "Schleifen",
-    "functions": "Funktionen",
-    "movement": "Bewegung und Koordinaten",
-    "input": "Eingaben (Tastatur)",
-    "signals": "Signale",
-    "nodes": "Knoten und Szenen",
-    "arrays": "Listen und Arrays",
-    "operators": "Operatoren",
-    "classes": "Klassen und Objekte",
-}
-
-
 EXPERIENCE = {
     0: "hat noch nie programmiert",
     1: "kennt die ersten Grundlagen",

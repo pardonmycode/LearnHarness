@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from learnharness_protocol import Mission, MissionStep, StudentMessage
+from learnharness_protocol import MAX_LEVEL, SKILLS, Mission, MissionStep, StudentMessage
 
 from ..models import AiSettings
 from .game_blueprint import game_blueprint
@@ -13,7 +13,6 @@ from .rules import (
     INTENTS,
     LANGUAGES,
     LEVELS,
-    SKILLS,
 )
 from .scene_prompt import (
     ACTIONS_HEADER,
@@ -52,7 +51,9 @@ def system_prompt(
     ]
     parts.append(f"Das Kind {EXPERIENCE.get(experience_level, EXPERIENCE[0])}.")
     if learning_level:
-        parts.append(f"Lernstufe {learning_level} von 10: {LEVELS.get(learning_level, '')}")
+        parts.append(
+            f"Lernstufe {learning_level} von {MAX_LEVEL}: {LEVELS.get(learning_level, '')}"
+        )
     template = INTENTS.get(intent, INTENTS["chat"])
     parts.append(
         template.format(

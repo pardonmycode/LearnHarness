@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from learnharness_protocol import Skill
+from learnharness_protocol import Skill, clamp_level
 from PyQt6.QtGui import QStandardItemModel
 
 from ....domain.learning_focus import practice_candidates, suggest_focus
@@ -42,7 +42,7 @@ class AgentLevels:
         return int(self.level_choice.currentData())
 
     def set_max_unlocked(self, level: int) -> None:
-        self.max_unlocked_level = max(1, min(10, level))
+        self.max_unlocked_level = clamp_level(level)
         model = self.level_choice.model()
         if isinstance(model, QStandardItemModel):
             for index in range(self.level_choice.count()):

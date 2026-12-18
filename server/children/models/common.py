@@ -9,11 +9,6 @@ from django.core.validators import RegexValidator
 from django.db import models
 from learnharness_protocol.missions import MISSION_ID_PATTERN
 
-MIN_LEVEL = 1
-
-
-MAX_LEVEL = 10
-
 
 def new_profile_id() -> str:
     return uuid4().hex

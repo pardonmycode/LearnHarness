@@ -16,6 +16,8 @@ from django.http import HttpRequest, JsonResponse
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from learnharness_protocol import (
+    GODOT_TASK_ID,
+    TASKS,
     CodeSubmission,
     ErrorMessage,
     HealthStatus,
@@ -30,7 +32,7 @@ from pydantic import BaseModel, ValidationError
 from children.api import _authenticate
 from children.models import ApiClient, Child
 
-from .engine import TASKS, Tutor
+from .engine import Tutor
 from .models import TutorSession
 from .providers import model_available
 
@@ -101,7 +103,7 @@ def sessions(request: HttpRequest, client: ApiClient | None) -> JsonResponse:
         SessionInfo(
             session_id=session.id,
             student_pseudonym=session.pseudonym,
-            current_task_id="move_player_right",
+            current_task_id=GODOT_TASK_ID,
         ),
         201,
     )

@@ -2,20 +2,9 @@
 
 from __future__ import annotations
 
-from .topics import CHOICE_CODE_RULE, MAX_EXERCISE_CODE_LINES, MISSION_TOPICS
+from learnharness_protocol import LEVEL_KINDS
 
-LEVEL_KINDS = {
-    1: "multiple_choice",
-    2: "multiple_choice",
-    3: "fill_blanks",
-    4: "fill_blanks",
-    5: "ordering",
-    6: "text_blanks",
-    7: "text_blanks",
-    8: "find_bug",
-    9: "find_bug",
-    10: "find_bug",
-}
+from .topics import CHOICE_CODE_RULE, MAX_EXERCISE_CODE_LINES, MISSION_TOPICS
 
 SINGLE_BLANK_LEVELS = frozenset({3, 6})
 

@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 from learnharness_protocol import (
+    GODOT_TASK_ID,
+    PYTHON_TASK_ID,
+    SKILLS,
+    TASKS,
     LearningResponse,
     ProgressUpdate,
     Skill,
     SkillLevel,
     StudentMessage,
-    Task,
 )
 
 from .. import fake_content
@@ -56,7 +59,7 @@ class FakeConversation(FakeClientBase):
         self._later(lambda: self.stream_finished.emit(response))
 
     def request_next_hint(self, task_id: str) -> None:
-        python = task_id == "python_first_program"
+        python = task_id == PYTHON_TASK_ID
         self.hint_level = min(4, self.hint_level + 1)
         hints = {
             1: "Denk an ein Koordinatensystem.",
@@ -83,30 +86,19 @@ class FakeConversation(FakeClientBase):
             self._later(lambda: self.exercise_received.emit(self._fill_blank()), 2)
 
     def fetch_task(self, task_id: str) -> None:
-        del task_id
-        task = Task(
-            id="move_player_right",
-            title="Bewege deinen Spieler nach rechts",
-            skill="Koordinaten",
-            instructions=(
-                "Ändere die Position deines Spielers so, dass er sich nach rechts bewegt. "
-                "Schreibe den Code selbst in player.gd."
-            ),
-            files=["player.gd"],
-        )
+        task = TASKS.get(task_id, TASKS[GODOT_TASK_ID])
         self._later(lambda: self.task_received.emit(task))
 
     def fetch_progress(self) -> None:
         progress = ProgressUpdate(
             skills=[
-                Skill(id="variables", label="Variablen", level=SkillLevel.CONFIDENT),
-                Skill(id="conditions", label="Bedingungen", level=SkillLevel.WITH_HELP),
-                Skill(
-                    id="coordinates",
-                    label="Koordinaten",
-                    level=SkillLevel.ALMOST_INDEPENDENT,
-                ),
-                Skill(id="functions", label="Funktionen", level=SkillLevel.NOT_STARTED),
+                Skill(id=skill, label=SKILLS[skill], level=level)
+                for skill, level in (
+                    ("variables", SkillLevel.CONFIDENT),
+                    ("conditions", SkillLevel.WITH_HELP),
+                    ("movement", SkillLevel.ALMOST_INDEPENDENT),
+                    ("functions", SkillLevel.NOT_STARTED),
+                )
             ]
         )
         self._later(lambda: self.progress_received.emit(progress))

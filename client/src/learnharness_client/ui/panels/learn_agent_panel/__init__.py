@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from learnharness_protocol import MAX_LEVEL, MIN_LEVEL, clamp_level
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QComboBox,
@@ -33,7 +34,7 @@ class LearnAgentPanel(AgentLevels, AgentRounds, QWidget):
 
     def __init__(self, max_unlocked_level: int, parent=None, *, show_changes: bool = True) -> None:
         super().__init__(parent)
-        self.max_unlocked_level = max(1, min(10, max_unlocked_level))
+        self.max_unlocked_level = clamp_level(max_unlocked_level)
         self.exercise_widget: QWidget | None = None
         self._online = True
         self._busy = False
@@ -54,7 +55,7 @@ class LearnAgentPanel(AgentLevels, AgentRounds, QWidget):
         self.level_choice = QComboBox()
         self.level_choice.setAccessibleName(T.AGENT_LEVEL_A11Y)
         self.level_choice.setMinimumWidth(design.LEVEL_CHOICE_MIN_WIDTH)
-        for level in range(1, 11):
+        for level in range(MIN_LEVEL, MAX_LEVEL + 1):
             self.level_choice.addItem(T.AGENT_LEVEL.format(level=level), level)
         self.unlocked_label = QLabel()
         self.unlocked_label.setProperty("role", "small")

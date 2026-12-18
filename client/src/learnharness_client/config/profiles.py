@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 
+from learnharness_protocol import clamp_level
+
 from learnharness_client.domain.profile import StudentProfile
 
 from .base import SettingsBase
@@ -14,7 +16,7 @@ class ProfileSettings(SettingsBase):
 
     def set_learning_level(self, profile_id: str, level: int) -> int:
         """Teacher override: may also lower the unlocked level."""
-        value = max(1, min(10, level))
+        value = clamp_level(level)
         self._settings.setValue(f"learning/{profile_id}/max_level", value)
         return value
 
@@ -84,12 +86,12 @@ class ProfileSettings(SettingsBase):
 
     def max_unlocked_learning_level(self, profile_id: str) -> int:
         value = int(self._settings.value(f"learning/{profile_id}/max_level", 1))
-        return max(1, min(10, value))
+        return clamp_level(value)
 
     def unlock_learning_level(self, profile_id: str, level: int) -> int:
         unlocked = max(
             self.max_unlocked_learning_level(profile_id),
-            max(1, min(10, level)),
+            clamp_level(level),
         )
         self._settings.setValue(f"learning/{profile_id}/max_level", unlocked)
         return unlocked

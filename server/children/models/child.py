@@ -7,9 +7,17 @@ from typing import Any
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
-from learnharness_protocol import ChildProfile, MissionList, ProgressUpdate, Skill
+from learnharness_protocol import (
+    MAX_LEVEL,
+    MIN_LEVEL,
+    ChildProfile,
+    MissionList,
+    ProgressUpdate,
+    Skill,
+    clamp_level,
+)
 
-from .common import MAX_LEVEL, MIN_LEVEL, ExperienceLevel, LearningGroup, SkillLevel, new_profile_id
+from .common import ExperienceLevel, LearningGroup, SkillLevel, new_profile_id
 from .missions import LearningMission
 
 
@@ -95,7 +103,7 @@ class Child(models.Model):
 
     def unlock(self, level: int) -> None:
         """Raise the level (never lowers it; lowering is done by teachers in the admin)."""
-        target = max(MIN_LEVEL, min(MAX_LEVEL, level))
+        target = clamp_level(level)
         if target > self.max_level:
             self.max_level = target
             self.save(update_fields=["max_level", "updated_at"])

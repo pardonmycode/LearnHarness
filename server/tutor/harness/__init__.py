@@ -13,6 +13,8 @@ data) and checks what comes back before a child sees it:
 
 from __future__ import annotations
 
+from learnharness_protocol import SKILLS
+
 from .checks import (
     DESCRIPTION_LIMITS,
     MAX_DESCRIPTION_LENGTH,
@@ -66,7 +68,7 @@ from .python_layers import (
     check_python_open_file,
     logic_findings,
 )
-from .rules import BASE_RULES, EXPERIENCE, INTENTS, LANGUAGES, LEVELS, SKILLS
+from .rules import BASE_RULES, EXPERIENCE, INTENTS, LANGUAGES, LEVELS
 from .scene_check import SCENE_EXPLANATION, checked_scene_changes, scene_preview
 from .scene_code import scene_findings
 from .scene_prompt import (

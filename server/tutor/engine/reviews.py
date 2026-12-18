@@ -7,6 +7,9 @@ from typing import Any
 from django.db.models import F
 from django.utils import timezone
 from learnharness_protocol import (
+    TASK_LANGUAGES,
+    TASK_SKILLS,
+    TASKS,
     CodeSubmission,
     ErrorMessage,
     GeneratedFile,
@@ -23,7 +26,7 @@ from children.models import Child
 from .. import harness
 from ..models import ExerciseRecord
 from ..providers import ProviderError
-from .tasks import TASK_LANGUAGES, TASK_SKILLS, TASKS, TOO_FAST, UNAVAILABLE, Response, _error
+from .tasks import TOO_FAST, UNAVAILABLE, Response, _error
 
 
 class TutorReviews:

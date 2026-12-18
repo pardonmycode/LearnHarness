@@ -5,12 +5,12 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from learnharness_protocol import LearningResponse, StudentMessage
+from learnharness_protocol import TASKS, LearningResponse, StudentMessage
 
 from .. import harness
 from ..models import ExerciseRecord
 from ..providers import Message
-from .tasks import HISTORY_TURNS, TASKS, Response, _error, protocol_at_least
+from .tasks import HISTORY_TURNS, Response, _error, protocol_at_least
 
 
 def _description_limit(message: StudentMessage) -> int:

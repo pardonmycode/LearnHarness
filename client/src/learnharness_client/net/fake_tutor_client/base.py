@@ -6,6 +6,7 @@ from collections.abc import Callable
 from functools import partial
 
 from learnharness_protocol import (
+    GODOT_TASK_ID,
     GeneratedFile,
     HealthStatus,
     LearningResponse,
@@ -64,7 +65,7 @@ class FakeClientBase(FakeExercises, TutorClient):
                 SessionInfo(
                     session_id=self.session_id,
                     student_pseudonym=student_pseudonym,
-                    current_task_id="move_player_right",
+                    current_task_id=GODOT_TASK_ID,
                 )
             )
         )

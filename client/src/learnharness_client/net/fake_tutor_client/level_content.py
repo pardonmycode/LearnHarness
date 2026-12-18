@@ -5,6 +5,8 @@ from __future__ import annotations
 from typing import Any
 
 from learnharness_protocol import (
+    LEVEL_KINDS,
+    SKILLS,
     Blank,
     Choice,
     FillBlanksExercise,
@@ -17,7 +19,8 @@ from learnharness_protocol import (
 )
 from learnharness_protocol.exercises import Exercise
 
-FILL_LEVELS = (3, 4)  # the fixed practice rounds are dropdown exercises
+# The fixed practice rounds are dropdown exercises.
+FILL_LEVELS = tuple(level for level, kind in LEVEL_KINDS.items() if kind == "fill_blanks")
 _MOVE = ["extends Node2D", "var speed = 200.0", "func _process(delta):"]
 _GREET = 'name = input("Wie heißt du? ")'
 
@@ -226,7 +229,7 @@ _PYTHON: dict[int, tuple[type, dict[str, Any], dict[str, Any]]] = {
 }
 _ROUNDS = {"godot": _GODOT, "python": _PYTHON}
 _PREFIXES = {"godot": "learn_level", "python": "learn_python"}
-_SKILLS = {"godot": "Bewegung und Koordinaten", "python": "Variablen"}
+_SKILLS = {"godot": SKILLS["movement"], "python": SKILLS["variables"]}
 
 
 def level_exercise(language: str, level: int) -> Exercise:
