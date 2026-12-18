@@ -13,7 +13,7 @@ from pytestqt.qtbot import QtBot
 
 from learnharness_client.net.fake_tutor_client import FakeTutorClient
 from learnharness_client.ui.editor.code_editor import CodeEditor
-from learnharness_client.ui.exercises.fill_blanks import FillBlanksWidget, _mark_blanks
+from learnharness_client.ui.exercises.fill_blanks import FillBlanksWidget, mark_blanks
 
 
 def test_failed_health_check_is_a_status_not_an_error(qtbot: QtBot) -> None:
@@ -47,7 +47,7 @@ def test_matching_bracket() -> None:
 
 
 def test_blanks_are_shown_as_numbered_gaps() -> None:
-    assert _mark_blanks("position.{{a}} += {{b}}") == "position.[ 1 ] += [ 2 ]"
+    assert mark_blanks("position.{{a}} += {{b}}") == "position.[ 1 ] += [ 2 ]"
 
 
 def test_review_marks_items_and_locks_after_success(qtbot: QtBot) -> None:
