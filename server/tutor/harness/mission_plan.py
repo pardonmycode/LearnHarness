@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from .checks import HarnessRejected
+from .errors import HarnessRejected
 
 MIN_STEPS = 3
 MAX_STEPS = 5

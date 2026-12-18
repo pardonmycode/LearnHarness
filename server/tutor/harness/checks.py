@@ -8,6 +8,7 @@ from typing import Any
 from uuid import uuid4
 
 from learnharness_protocol import (
+    LEVEL_KINDS,
     SKILLS,
     Blank,
     Choice,
@@ -22,7 +23,7 @@ from learnharness_protocol.exercises import Exercise
 from .code_fence import unwrap_code_fence
 from .errors import HarnessRejected
 from .exercise_kinds import build_find_bug, build_ordering
-from .learn_levels import LEVEL_KINDS, SINGLE_BLANK_LEVELS
+from .learn_levels import SINGLE_BLANK_LEVELS
 from .stream_guard import filter_text, looks_like_code
 from .topics import MISSION_TOPICS, STAGE_KINDS, normalize_typed
 
@@ -107,7 +108,8 @@ def build_exercise(
     exercise: Exercise
     exercise_id = f"{prefix}_{uuid4().hex[:12]}"
     allowed = MISSION_TOPICS if stage else SKILLS
-    skill_id = topic or (data.get("skill") if data.get("skill") in allowed else "variables")
+    chosen = str(data.get("skill") or "")
+    skill_id = topic or (chosen if chosen in allowed else "variables")
     required = STAGE_KINDS[stage] if stage else kind or LEVEL_KINDS.get(level or 0)
     if required and data.get("kind") != required:
         raise HarnessRejected(f"Hier ist nur die Aufgabenart {required} erlaubt")
@@ -206,7 +208,7 @@ def _answer_matches(expected: Any, given: Any) -> bool:
     text = str(given if given is not None else "").strip()
     if isinstance(expected, list):  # typed by the child: several spellings are right
         return bool(text) and normalize_typed(text) in {normalize_typed(v) for v in expected}
-    return text == expected
+    return bool(text == expected)
 
 
 def check_answers(expected: dict[str, Any], given: dict[str, Any]) -> dict[str, bool]:

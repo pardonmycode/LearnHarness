@@ -4,9 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from learnharness_protocol import SKILLS
+from learnharness_protocol import LEVEL_KINDS, SKILLS
 
-from .learn_levels import LEVEL_KINDS
 from .topics import MISSION_TOPICS, STAGE_KINDS
 
 _STR = {"type": "string"}

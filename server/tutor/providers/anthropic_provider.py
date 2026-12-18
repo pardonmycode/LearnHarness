@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from contextlib import AbstractContextManager
 from typing import Any
 
 from ..models import AiSettings
@@ -59,10 +60,11 @@ class AnthropicProvider(Provider):
     def stream(self, system: str, messages: list[Message]) -> Iterator[str]:
         params = self._params(system, messages)
         try:
-            if "betas" in params:
-                manager = self.client.beta.messages.stream(**params)
-            else:
-                manager = self.client.messages.stream(**params)
+            manager: AbstractContextManager[Any] = (
+                self.client.beta.messages.stream(**params)
+                if "betas" in params
+                else self.client.messages.stream(**params)
+            )
             with manager as stream:
                 yield from stream.text_stream
                 self._check(stream.get_final_message())

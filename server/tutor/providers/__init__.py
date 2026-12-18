@@ -104,7 +104,7 @@ def model_available(force: bool = False) -> tuple[bool, int | None]:
     key = f"tutor:ping:{settings.provider}:{settings.active_model}:{settings.updated_at}"
     cached = None if force else cache.get(key)
     if cached is not None:
-        return tuple(cached)  # type: ignore[return-value]
+        return tuple(cached)
     started = time.monotonic()
     try:
         ok = get_provider(settings).ping()

@@ -186,12 +186,12 @@ def scene_tree_text(scene: SceneContext) -> str:
     if scene.connections:
         root = scene.root_name or "(Wurzel)"
 
-        def node(path: str) -> str:
+        def shown(path: str) -> str:
             return root if path == "." else path
 
         lines.append("Signale:")
         lines += [
-            f"- {node(item.from_node)}.{item.signal} → {node(item.to_node)}.{item.method}()"
+            f"- {shown(item.from_node)}.{item.signal} → {shown(item.to_node)}.{item.method}()"
             for item in scene.connections
         ]
     return "\n".join(lines)

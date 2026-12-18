@@ -13,7 +13,7 @@ data) and checks what comes back before a child sees it:
 
 from __future__ import annotations
 
-from learnharness_protocol import SKILLS
+from learnharness_protocol import LEVEL_KINDS, SKILLS
 
 from .checks import (
     DESCRIPTION_LIMITS,
@@ -22,7 +22,6 @@ from .checks import (
     PLAN_ENOUGH_ANSWERS,
     PLAN_MIN_ANSWERS,
     BuiltExercise,
-    HarnessRejected,
     build_exercise,
     changed_lines,
     check_answers,
@@ -30,10 +29,11 @@ from .checks import (
     clean_description,
 )
 from .code_fence import has_stray_fence, unwrap_code_fence
+from .errors import HarnessRejected
 from .exercise_kinds import check_kind_in_file
 from .explain import EXPLAIN_FORMAT_HELP, check_explanation
 from .game_blueprint import game_blueprint, is_game_project
-from .learn_levels import LEVEL_KINDS, chat_topics_note, learn_topics_note, level_instructions
+from .learn_levels import chat_topics_note, learn_topics_note, level_instructions
 from .mission_code import (
     apply_typed_answers,
     check_blanks_are_clear,

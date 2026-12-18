@@ -3,10 +3,20 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from typing import Any
+from typing import TYPE_CHECKING, Any, cast
 
 from ..models import AiSettings
 from .base import Message, Provider, ProviderError, Usage
+
+if TYPE_CHECKING:
+    from openai.types.chat import ChatCompletionMessageParam
+
+
+def _chat_messages(system: str, messages: list[Message]) -> list[ChatCompletionMessageParam]:
+    """The system prompt first, then the conversation, in the SDK's message type."""
+    return cast(
+        "list[ChatCompletionMessageParam]", [{"role": "system", "content": system}, *messages]
+    )
 
 
 class OpenAICompatibleProvider(Provider):
@@ -29,7 +39,7 @@ class OpenAICompatibleProvider(Provider):
             base_url=base_url, api_key=api_key or "EMPTY", timeout=timeout, max_retries=1
         )
 
-    def _limit(self) -> dict[str, int]:
+    def _limit(self) -> dict[str, Any]:
         # Current OpenAI models take max_completion_tokens; vLLM still documents max_tokens.
         if self.provider == AiSettings.Provider.OPENAI:
             return {"max_completion_tokens": self.max_tokens}
@@ -39,10 +49,10 @@ class OpenAICompatibleProvider(Provider):
         try:
             chunks = self.client.chat.completions.create(
                 model=self.model,
-                messages=[{"role": "system", "content": system}, *messages],  # type: ignore[list-item]
+                messages=_chat_messages(system, messages),
                 stream=True,
                 stream_options={"include_usage": True},
-                **self._limit(),  # type: ignore[arg-type]
+                **self._limit(),
             )
             for chunk in chunks:
                 if chunk.usage is not None:
@@ -56,12 +66,12 @@ class OpenAICompatibleProvider(Provider):
         try:
             response = self.client.chat.completions.create(
                 model=self.model,
-                messages=[{"role": "system", "content": system}, *messages],  # type: ignore[list-item]
+                messages=_chat_messages(system, messages),
                 response_format={
                     "type": "json_schema",
                     "json_schema": {"name": "antwort", "schema": schema, "strict": True},
                 },
-                **self._limit(),  # type: ignore[arg-type]
+                **self._limit(),
             )
         except self._openai.APIError as exc:
             raise ProviderError(f"{type(exc).__name__}: {exc}") from exc
@@ -72,7 +82,7 @@ class OpenAICompatibleProvider(Provider):
             raise ProviderError("Leere Antwort")
         if choice.finish_reason == "length":
             raise ProviderError("Antwort abgeschnitten (Höchstlänge erreicht)")
-        return choice.message.content
+        return str(choice.message.content)
 
     def first_model(self) -> str | None:
         """The first model the server offers; a local vLLM usually serves exactly one."""

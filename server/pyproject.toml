@@ -24,6 +24,8 @@ dev = [
     "pytest>=8,<9",
     "pytest-django>=4.9,<5",
     "ruff>=0.8,<1",
+    "mypy>=1.13,<2",
+    "django-stubs>=5.1,<6",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -42,3 +44,14 @@ DJANGO_SETTINGS_MODULE = "learnharness_server.test_settings"
 pythonpath = [".", "../protocol/src"]
 testpaths = ["tests"]
 addopts = "-ra"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = ["../protocol/src"]
+plugins = ["mypy_django_plugin.main"]
+# The safety layer first: the harness (pure rules) and the AI providers.
+files = ["tutor/harness", "tutor/providers"]
+
+[tool.django-stubs]
+django_settings_module = "learnharness_server.test_settings"

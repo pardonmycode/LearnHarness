@@ -8,7 +8,7 @@ import sys
 from pathlib import PurePosixPath
 from typing import Any
 
-from .checks import HarnessRejected
+from .errors import HarnessRejected
 
 # Libraries that draw, play sound or read keys. Code in a logic/ folder never imports them.
 FRONTEND_MODULES = frozenset(

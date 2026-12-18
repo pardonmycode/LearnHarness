@@ -59,7 +59,7 @@ class _Known:
             if files is None or len(files) >= MAX_LISTED_FILES
             else {path.lstrip("/").casefold() for path in files}
         )
-        known = cls(BUILT_IN_ACTIONS | set(actions), listed, scene)
+        known = cls(set(BUILT_IN_ACTIONS) | set(actions), listed, scene)
         if scene is not None:
             known.paths = {node.path for node in scene.nodes}
             known.instances = {node.path for node in scene.nodes if node.instance}

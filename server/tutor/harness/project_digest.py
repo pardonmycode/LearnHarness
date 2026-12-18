@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 from typing import Any
 
-from .checks import HarnessRejected
+from .errors import HarnessRejected
 from .stream_guard import looks_like_code
 
 # Shorter descriptions go to the AI as they are.
