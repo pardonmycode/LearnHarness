@@ -262,11 +262,11 @@ Am einfachsten baut GitHub beide Versionen (`LearnHarness-windows-x64.zip` und
 `LearnHarness-linux-x64.tar.gz`). Die Linux-Version läuft ab Ubuntu 22.04, Linux Mint 21 und
 Debian 12.
 
-Beide Versionen bringen im Ordner `runtime/` ein eigenes Python mit `pygame` und `ursina`
-mit (python-build-standalone, Pakete aus `client/runtime-requirements.txt`). Das Terminal der
-App startet Python-Programme damit, die Schulrechner brauchen also weder Python noch `pip`
-noch Admin-Rechte. Fehlt `runtime/` (z. B. beim Bauen von Hand), nimmt die App das Python des
-Systems.
+Beide Versionen bringen im Ordner `runtime/` ein eigenes Python mit `pygame`, `ursina`,
+`pgzero`, `pymunk` und `pytmx` mit (python-build-standalone, Pakete aus
+`client/runtime-requirements.txt`). Das Terminal der App startet Python-Programme damit, die
+Schulrechner brauchen also weder Python noch `pip` noch Admin-Rechte. Fehlt `runtime/` (z. B.
+beim Bauen von Hand), nimmt die App das Python des Systems.
 
 - **Release:** Version in `client/pyproject.toml` erhöhen (z. B. `0.3.0`) und auf `main`
   pushen. Sobald die CI grün ist, baut der Workflow *Build app* beide Versionen und erstellt

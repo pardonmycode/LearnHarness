@@ -3,3 +3,6 @@
 # .github/workflows/build.yml.
 pygame>=2.6
 ursina
+pgzero
+pymunk
+pytmx

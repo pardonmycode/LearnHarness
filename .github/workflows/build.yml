@@ -127,8 +127,8 @@ jobs:
           mv client/dist/LearnHarness/python client/dist/LearnHarness/runtime
           "$python" -m pip install --no-cache-dir --no-warn-script-location \
             -r client/runtime-requirements.txt
-          # Only imports that open no window: ursina itself wants a screen on import.
-          SDL_VIDEODRIVER=dummy "$python" -c "import pygame, panda3d.core; import importlib.util as u; assert u.find_spec('ursina'); print('pygame', pygame.version.ver)"
+          # Only imports that open no window: ursina and pgzero want a screen on import.
+          SDL_VIDEODRIVER=dummy "$python" -c "import pygame, panda3d.core, pymunk, pytmx, numpy; import importlib.util as u; assert u.find_spec('ursina') and u.find_spec('pgzero'); print('pygame', pygame.version.ver, 'pymunk', pymunk.version)"
 
       # --help loads every module the app needs at startup and exits before a window opens,
       # so a build with missing parts fails here instead of on a child's PC.
