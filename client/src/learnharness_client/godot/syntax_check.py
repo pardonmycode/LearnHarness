@@ -30,6 +30,8 @@ class SyntaxChecker(QObject):
 
     @staticmethod
     def arguments(project_root: Path, script: Path) -> list[str]:
+        """Godot's Main::start() loads the script, checks is_script_valid() and returns before
+        the SceneTree and the autoloads are created; nothing is instantiated, no _init runs."""
         resource = "res://" + script.relative_to(project_root).as_posix()
         return [
             "--headless",

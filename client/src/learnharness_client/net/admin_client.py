@@ -18,6 +18,7 @@ from PyQt6.QtCore import QByteArray, QEventLoop, QObject, QUrl
 from PyQt6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
 
 from ..qtcompat import signal
+from .http_tutor_client.helpers import authorize
 
 LOG = logging.getLogger(__name__)
 MAX_RESPONSE_BYTES = 1024 * 1024
@@ -55,8 +56,7 @@ class AdminClient(QObject):
         return f"/children/{quote(profile_id, safe='')}/{suffix}"
 
     def _send(self, method: str, path: str, body: BaseModel | None) -> QNetworkReply:
-        request = QNetworkRequest(QUrl(f"{self.base_url}/api/v1{path}"))
-        request.setRawHeader(b"Authorization", f"Bearer {self.token}".encode())
+        request = authorize(QNetworkRequest(QUrl(f"{self.base_url}/api/v1{path}")), self.token)
         request.setHeader(QNetworkRequest.KnownHeaders.ContentTypeHeader, "application/json")
         request.setTransferTimeout(self.timeout_ms)
         if method == "GET":

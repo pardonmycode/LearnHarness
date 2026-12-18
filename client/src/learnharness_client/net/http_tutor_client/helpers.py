@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from PyQt6.QtCore import QUrl
+from PyQt6.QtNetwork import QNetworkRequest
 
 
 def normalize_server_url(text: str) -> str:
@@ -21,3 +22,15 @@ def same_server(first: str, second: str) -> bool:
         and a.host().casefold() == b.host().casefold()
         and a.port(-1) == b.port(-1)
     )
+
+
+def authorize(request: QNetworkRequest, token: str) -> QNetworkRequest:
+    """Adds the device token. Redirects are followed only to the same scheme, host and port,
+    so the token never travels to another server."""
+    if token:
+        request.setRawHeader(b"Authorization", f"Bearer {token}".encode())
+    request.setAttribute(
+        QNetworkRequest.Attribute.RedirectPolicyAttribute,
+        QNetworkRequest.RedirectPolicy.SameOriginRedirectPolicy,
+    )
+    return request

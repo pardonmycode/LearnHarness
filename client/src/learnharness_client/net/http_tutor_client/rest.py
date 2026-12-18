@@ -22,6 +22,7 @@ from PyQt6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkReques
 
 from ...texts import T
 from ..tutor_client import ClientError, TutorClient
+from .helpers import authorize
 
 LOG = logging.getLogger(__name__)
 
@@ -39,9 +40,7 @@ class HttpRestClient(TutorClient):
         return QUrl(f"{self.base_url}/api/v1{path}")
 
     def _authorize(self, request: QNetworkRequest) -> QNetworkRequest:
-        if self.token:
-            request.setRawHeader(b"Authorization", f"Bearer {self.token}".encode())
-        return request
+        return authorize(request, self.token)
 
     def _request(
         self,
