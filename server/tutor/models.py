@@ -160,6 +160,12 @@ class TutorSession(models.Model):
     def __str__(self) -> str:
         return f"{self.pseudonym} ({self.created_at:%d.%m.%Y %H:%M})"
 
+    def belongs_to(self, client: ApiClient | None) -> bool:
+        """Only the PC that opened a session may use it (sessions without a token are open)."""
+        return self.api_client_id is None or (
+            client is not None and client.pk == self.api_client_id
+        )
+
 
 class ExerciseRecord(models.Model):
     """An exercise as sent to the child plus what only the server knows: the answers and the

@@ -55,19 +55,13 @@ class StudentMessage(ProtocolModel):
     mission_from_project: bool = False
     # The hint button in a project: which of the four hint levels is wanted.
     project_hint_level: int | None = Field(default=None, ge=1, le=4)
-    project_description: str | None = Field(
-        default=None, max_length=MAX_PROJECT_DESCRIPTION
-    )
+    project_description: str | None = Field(default=None, max_length=MAX_PROJECT_DESCRIPTION)
     project_question: str | None = Field(default=None, max_length=1000)
     project_turns: list[ProjectTurn] = Field(default_factory=list, max_length=12)
     # Questions the child did not want to answer; the helper must not ask them again.
-    project_skipped_questions: list[ProjectQuestion] = Field(
-        default_factory=list, max_length=8
-    )
+    project_skipped_questions: list[ProjectQuestion] = Field(default_factory=list, max_length=8)
     # Finished missions, so the next one builds on them instead of repeating them.
-    project_done_missions: list[MissionTitle] = Field(
-        default_factory=list, max_length=30
-    )
+    project_done_missions: list[MissionTitle] = Field(default_factory=list, max_length=30)
     # Godot only: the scene of the open script and the actions of the project's input map.
     scene: SceneContext | None = None
     input_actions: list[InputAction] = Field(default_factory=list, max_length=64)
@@ -98,9 +92,7 @@ class LearningResponse(ProtocolModel):
     exercise: Exercise | None = None
     mission: Mission | None = None
     # Only a proposal: the description changes when the child accepts it.
-    description_suggestion: str | None = Field(
-        default=None, max_length=MAX_PROJECT_DESCRIPTION
-    )
+    description_suggestion: str | None = Field(default=None, max_length=MAX_PROJECT_DESCRIPTION)
     project_ready: bool = False
     # Lines of the reviewed script that need a look (only for mode "review").
     marked_lines: list[int] = Field(default_factory=list, max_length=50)
@@ -116,9 +108,7 @@ class ErrorMessage(ProtocolModel):
     retry_after: int | None = Field(default=None, ge=0)
     # open_other_file / create_file: the script the wish belongs in, relative to the project.
     # Left out when empty, so older apps (which reject unknown fields) still read the error.
-    file: ProjectFile | None = Field(
-        default=None, exclude_if=lambda value: value is None
-    )
+    file: ProjectFile | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class SessionCreate(ProtocolModel):

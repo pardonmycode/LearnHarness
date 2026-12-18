@@ -30,9 +30,7 @@ class ChildProfile(ProtocolModel):
     profile_id: str = Field(pattern=r"^[0-9a-f]{32}$")
     pseudonym: str
     experience_level: int = Field(ge=0, le=3)
-    max_level: int = Field(
-        default=MIN_LEARNING_LEVEL, ge=MIN_LEARNING_LEVEL, le=MAX_LEARNING_LEVEL
-    )
+    max_level: int = Field(default=MIN_LEARNING_LEVEL, ge=MIN_LEARNING_LEVEL, le=MAX_LEARNING_LEVEL)
     group: str | None = None
 
     _check_pseudonym = field_validator("pseudonym")(_normalize_pseudonym)

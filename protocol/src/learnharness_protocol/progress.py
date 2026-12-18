@@ -18,8 +18,9 @@ class SkillLevel(IntEnum):
 
 
 class Skill(ProtocolModel):
-    id: str
-    label: str
+    # Limits as in the server's database columns (checked by server/tests/test_column_limits.py).
+    id: str = Field(min_length=1, max_length=64)
+    label: str = Field(max_length=120)
     level: SkillLevel
 
 

@@ -107,8 +107,10 @@ def sessions(request: HttpRequest, client: ApiClient | None) -> JsonResponse:
     )
 
 
-def _session(session_id: str) -> TutorSession:
+def _session(session_id: str, client: ApiClient | None) -> TutorSession:
     session = TutorSession.objects.select_related("child").get(pk=session_id)
+    if not session.belongs_to(client):
+        raise TutorSession.DoesNotExist  # the same answer as for an unknown session
     TutorSession.objects.filter(pk=session.pk).update(last_activity=timezone.now())
     return session
 
@@ -116,7 +118,7 @@ def _session(session_id: str) -> TutorSession:
 @tutor_view({"POST"})
 def hints(request: HttpRequest, client: ApiClient | None, session_id: str) -> JsonResponse:
     request_data = HintRequest.model_validate_json(request.body)
-    result = Tutor(_session(session_id)).hint(request_data.task_id)
+    result = Tutor(_session(session_id, client)).hint(request_data.task_id)
     return json_response(result, _status(result) if isinstance(result, ErrorMessage) else 200)
 
 
@@ -135,7 +137,7 @@ def exercise_submission(
     submission = Submission.model_validate_json(request.body)
     if submission.exercise_id != exercise_id or not submission.session_id:
         return error_response(400, "invalid_request", "Die Anfrage war nicht gültig.")
-    result = Tutor(_session(submission.session_id)).review_submission(submission)
+    result = Tutor(_session(submission.session_id, client)).review_submission(submission)
     status = 404 if isinstance(result, ErrorMessage) else 200
     return json_response(result, status)
 
@@ -145,7 +147,7 @@ def code_submission(request: HttpRequest, client: ApiClient | None, task_id: str
     submission = CodeSubmission.model_validate_json(request.body)
     if submission.task_id != task_id:
         return error_response(400, "invalid_request", "Die Anfrage war nicht gültig.")
-    result = Tutor(_session(submission.session_id)).review_code(submission)
+    result = Tutor(_session(submission.session_id, client)).review_code(submission)
     return json_response(result, _status(result) if isinstance(result, ErrorMessage) else 200)
 
 
@@ -153,6 +155,6 @@ def code_submission(request: HttpRequest, client: ApiClient | None, task_id: str
 def progress(request: HttpRequest, client: ApiClient | None) -> JsonResponse:
     session_id = request.GET.get("session_id", "")
     session = TutorSession.objects.select_related("child").filter(pk=session_id).first()
-    if session is None or session.child is None:
+    if session is None or session.child is None or not session.belongs_to(client):
         return json_response(ProgressUpdate())
     return json_response(session.child.progress())

@@ -101,6 +101,9 @@ class DeviceRequest(models.Model):
     @transaction.atomic
     def approve(self) -> ApiClient | None:
         """Turns the request into a device access; None if it is no longer open."""
+        # Read again under a lock: a double click or two teachers at once approve only once.
+        current = type(self).objects.select_for_update().get(pk=self.pk)
+        self.status, self.api_client_id = current.status, current.api_client_id
         if self.status != self.Status.PENDING or self.expired:
             return None
         name, number = self.name, 2

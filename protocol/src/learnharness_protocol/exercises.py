@@ -110,7 +110,5 @@ class ReviewResult(ProtocolModel):
     @model_validator(mode="after")
     def generated_code_requires_correct_answer(self) -> ReviewResult:
         if (self.generated_files or self.scene_edits) and self.correct is not True:
-            raise ValueError(
-                "Generierter Code ist nur nach einer richtigen Antwort erlaubt."
-            )
+            raise ValueError("Generierter Code ist nur nach einer richtigen Antwort erlaubt.")
         return self

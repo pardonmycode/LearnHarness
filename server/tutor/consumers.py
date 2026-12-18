@@ -22,6 +22,7 @@ from .models import TutorSession
 
 LOG = logging.getLogger(__name__)
 MAX_MESSAGE_BYTES = 256 * 1024
+SERVER_ERROR = "Da ist auf dem Server etwas schiefgegangen. Versuch es gleich noch einmal."
 
 
 def _token(scope: dict) -> str:
@@ -48,7 +49,7 @@ class TutorStreamConsumer(WebsocketConsumer):
             return
         session_id = self.scope["url_route"]["kwargs"]["session_id"]
         self.session = TutorSession.objects.select_related("child").filter(pk=session_id).first()
-        if self.session is None:
+        if self.session is None or not self.session.belongs_to(client):
             self.close(code=4404)
             return
         if client is not None:
@@ -80,7 +81,15 @@ class TutorStreamConsumer(WebsocketConsumer):
         if message.session_id != self.session.id:
             self._send(ErrorMessage(code="wrong_session", message_for_child="Falsche Lernsitzung."))
             return
-        result = Tutor(self.session).handle(
-            message, on_chunk=lambda text: self._send(StreamChunk(text=text))
-        )
+        try:
+            result = Tutor(self.session).handle(
+                message, on_chunk=lambda text: self._send(StreamChunk(text=text))
+            )
+        except Exception:  # noqa: BLE001 - the child gets a message instead of a dropped socket
+            LOG.exception("Tutor failed for session %s", self.session.id)
+            result = ErrorMessage(
+                code="server_error",
+                message_for_child=SERVER_ERROR,
+                retry_after=10,
+            )
         self._send(result)

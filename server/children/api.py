@@ -11,7 +11,7 @@ from collections.abc import Callable
 from functools import wraps
 from typing import Any
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.http import HttpRequest, JsonResponse
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
@@ -81,15 +81,21 @@ def children(request: HttpRequest, client: ApiClient) -> JsonResponse:
         return json_response(ChildProfileList(profiles=[child.to_protocol() for child in queryset]))
 
     profile = ChildProfile.model_validate_json(request.body)
+    existing = Child.objects.filter(pk=profile.profile_id).first()
+    if existing is None:
+        try:
+            return _register(profile, client)
+        except IntegrityError:
+            # The same profile registered at the same moment (the app retries after a timeout).
+            existing = Child.objects.get(pk=profile.profile_id)
+    if not existing.active:
+        return error_response(409, "archived", "Dieses Profil wurde von der Lehrkraft archiviert.")
+    # Idempotent: a client may register the same local profile twice.
+    return json_response(existing.to_protocol())
+
+
+def _register(profile: ChildProfile, client: ApiClient) -> JsonResponse:
     with transaction.atomic():
-        existing = Child.objects.select_for_update().filter(pk=profile.profile_id).first()
-        if existing is not None:
-            if not existing.active:
-                return error_response(
-                    409, "archived", "Dieses Profil wurde von der Lehrkraft archiviert."
-                )
-            # Idempotent: a client may register the same local profile twice.
-            return json_response(existing.to_protocol())
         group = LearningGroup.objects.filter(name=profile.group).first() if profile.group else None
         child = Child(
             profile_id=profile.profile_id,
