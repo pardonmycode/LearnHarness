@@ -216,6 +216,15 @@ def test_overview_csv(teacher_client: Client) -> None:
     assert teacher_client.get("/uebersicht/quatsch/export.csv").status_code == 404
 
 
+def test_exports_keep_formulas_as_text(teacher_client: Client) -> None:
+    """A pseudonym from the app or a group name must never run as a spreadsheet formula."""
+    group = LearningGroup.objects.create(name="+Gruppe")
+    Child.objects.create(pseudonym='=HYPERLINK("http://x.de","Hi")', group=group)
+    text = teacher_client.get(f"/uebersicht/{group.pk}/export.csv").content.decode("utf-8-sig")
+    row = text.strip().splitlines()[1]
+    assert row.startswith("\"'=HYPERLINK(") and ";'+Gruppe;" in row
+
+
 def test_exports_need_staff(client: Client) -> None:
     child = Child.objects.create(pseudonym="Fuchs")
     for url in (

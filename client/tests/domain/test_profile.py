@@ -13,7 +13,7 @@ def test_profile_normalizes_pseudonym_and_roundtrips() -> None:
     assert restored.experience_label == "Ich kenne die Grundlagen"
 
 
-@pytest.mark.parametrize("name", ["", "A", "x" * 31])
+@pytest.mark.parametrize("name", ["", "A", "x" * 31, "=1+1", "@Fuchs", "-Eule"])
 def test_invalid_pseudonym_is_rejected(name: str) -> None:
     with pytest.raises(ValueError):
         StudentProfile.create(name, ExperienceLevel.FIRST_STEPS)

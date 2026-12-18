@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -76,12 +78,34 @@ def select_rows(selection: str) -> Selection:
     return Selection(children.filter(group=group), group, f"Übersicht: {group.name}")
 
 
-def csv_response(filename: str) -> HttpResponse:
+# A spreadsheet runs a cell starting with one of these as a formula, e.g. =HYPERLINK(…).
+_FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
+
+
+def csv_cell(value: object) -> object:
+    """Text that would start a formula gets a leading ' so it stays text."""
+    if isinstance(value, str) and value.startswith(_FORMULA_STARTS):
+        return "'" + value
+    return value
+
+
+class SafeCsvWriter:
+    """csv.writer for exports that teachers open in Excel or LibreOffice."""
+
+    def __init__(self, response: HttpResponse) -> None:
+        # Semicolon: German Excel splits the columns without asking.
+        self._writer = csv.writer(response, delimiter=";")
+
+    def writerow(self, row: Iterable[object]) -> None:
+        self._writer.writerow([csv_cell(value) for value in row])
+
+
+def csv_response(filename: str) -> tuple[HttpResponse, SafeCsvWriter]:
     response = HttpResponse(content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
-    # BOM + semicolon: German Excel opens the file with umlauts and columns intact.
-    response.write("﻿")
-    return response
+    # BOM: German Excel opens the file with umlauts intact.
+    response.write("\ufeff")
+    return response, SafeCsvWriter(response)
 
 
 def local_time(moment: datetime | None) -> str:

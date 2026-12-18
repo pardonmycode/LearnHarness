@@ -20,6 +20,7 @@ def test_child_profile_normalizes_pseudonym_and_defaults_level() -> None:
     [
         {"profile_id": "kein-hex"},
         {"pseudonym": "x"},
+        {"pseudonym": "=HYPERLINK(1)"},  # would run as a formula in a CSV export
         {"experience_level": 4},
         {"max_level": 11},
         {"real_name": "Anna Muster"},  # real names are not part of the protocol

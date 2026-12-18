@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import csv
-
 from django.contrib import admin
 from django.contrib.admin.views.decorators import staff_member_required
 from django.http import HttpRequest, HttpResponse
@@ -48,8 +46,7 @@ def overview_csv(request: HttpRequest, selection: str = ALL) -> HttpResponse:
     chosen = select_rows(selection)
     columns, rows = build_table(list(chosen.children.order_by("pseudonym")))
     name = chosen.group.name if chosen.group else selection
-    response = csv_response(f"uebersicht-{slugify(name) or 'gruppe'}.csv")
-    writer = csv.writer(response, delimiter=";")
+    response, writer = csv_response(f"uebersicht-{slugify(name) or 'gruppe'}.csv")
     writer.writerow(
         ["Spitzname", "Gruppe", "Level", "Zuletzt gesehen", *[c.label for c in columns]]
     )

@@ -10,12 +10,16 @@ from .base import ProtocolModel
 
 MIN_LEARNING_LEVEL = 1
 MAX_LEARNING_LEVEL = 10
+# A spreadsheet reads a cell starting with one of these as a formula (CSV exports).
+FORMULA_STARTS = ("=", "+", "-", "@")
 
 
 def _normalize_pseudonym(value: str) -> str:
     normalized = " ".join(value.split())
     if not 2 <= len(normalized) <= 30:
         raise ValueError("Der Spitzname muss 2 bis 30 Zeichen lang sein")
+    if normalized.startswith(FORMULA_STARTS):
+        raise ValueError("Der Spitzname darf nicht mit = + - oder @ anfangen")
     return normalized
 
 

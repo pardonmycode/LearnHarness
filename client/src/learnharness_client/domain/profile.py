@@ -7,6 +7,8 @@ from enum import IntEnum
 from typing import Any
 from uuid import uuid4
 
+from learnharness_protocol.profiles import FORMULA_STARTS
+
 from ..texts import T
 
 
@@ -31,6 +33,8 @@ def normalize_pseudonym(value: str) -> str:
         raise ValueError(T.PSEUDONYM_LENGTH)
     if any(character in normalized for character in "\r\n\t"):
         raise ValueError(T.PSEUDONYM_CHARACTERS)
+    if normalized.startswith(FORMULA_STARTS):
+        raise ValueError(T.PSEUDONYM_START)
     return normalized
 
 

@@ -35,6 +35,7 @@ class ErrorTexts:
     FILE_EXISTS = "Diese Datei gibt es bereits."
     PSEUDONYM_LENGTH = "Der Spitzname muss zwischen 2 und 30 Zeichen lang sein."
     PSEUDONYM_CHARACTERS = "Der Spitzname enthält ungültige Zeichen."
+    PSEUDONYM_START = "Der Spitzname darf nicht mit = + - oder @ anfangen."
     PROFILE_ID_MISSING = "Die Profil-ID fehlt."
     EXPERIENCE_FIRST_STEPS = "Erste Schritte"
     EXPERIENCE_BASICS = "Ich kenne die Grundlagen"

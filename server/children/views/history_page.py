@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import csv
 from dataclasses import dataclass
 from datetime import date, datetime, time
 
@@ -112,8 +111,7 @@ def child_history(request: HttpRequest, profile_id: str) -> HttpResponse:
 def child_history_csv(request: HttpRequest, profile_id: str) -> HttpResponse:
     child = get_object_or_404(Child, pk=profile_id)
     period = Period.from_request(request)
-    response = csv_response(f"verlauf-{slugify(child.pseudonym) or child.pk}.csv")
-    writer = csv.writer(response, delimiter=";")
+    response, writer = csv_response(f"verlauf-{slugify(child.pseudonym) or child.pk}.csv")
     writer.writerow(["Zeitpunkt", "Art", "Bezeichnung", "Stand"])
     for event in reversed(list(period.filter(child.events.all()))):  # oldest first
         if event.kind == ProgressEvent.Kind.SKILL:
