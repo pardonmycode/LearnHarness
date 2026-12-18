@@ -14,6 +14,7 @@ data) and checks what comes back before a child sees it:
 from __future__ import annotations
 
 from .checks import (
+    DESCRIPTION_LIMITS,
     MAX_DESCRIPTION_LENGTH,
     OLD_DESCRIPTION_LENGTH,
     PLAN_ENOUGH_ANSWERS,
@@ -105,6 +106,7 @@ __all__ = [
     "INTENTS",
     "LANGUAGES",
     "LEVELS",
+    "DESCRIPTION_LIMITS",
     "MAX_DESCRIPTION_LENGTH",
     "OLD_DESCRIPTION_LENGTH",
     "PLAN_ENOUGH_ANSWERS",

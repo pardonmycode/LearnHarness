@@ -22,8 +22,8 @@ MissionTitle = Annotated[str, Field(min_length=1, max_length=120)]
 ProjectQuestion = Annotated[str, Field(min_length=1, max_length=1000)]
 InputAction = Annotated[str, Field(min_length=1, max_length=64)]
 ProjectFile = Annotated[str, Field(min_length=1, max_length=300)]
-# Characters of the project description; up to protocol 1.13 it was 2000.
-MAX_PROJECT_DESCRIPTION = 4000
+# Characters of the project description: 2000 up to protocol 1.13, 4000 in 1.14.
+MAX_PROJECT_DESCRIPTION = 16000
 
 
 class ProjectTurn(ProtocolModel):

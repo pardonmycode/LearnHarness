@@ -54,7 +54,7 @@ def test_question_and_description_proposal(
     assert "Bisher beantwortete Fragen: 2." in messages[0]["content"]
 
 
-@pytest.mark.parametrize("text", ["", "def main():", "Nimm `print`", "x" * 4001])
+@pytest.mark.parametrize("text", ["", "def main():", "Nimm `print`", "x" * 16001])
 def test_bad_description_is_not_proposed(
     session: TutorSession, scripted: dict[str, ScriptedProvider], text: str
 ) -> None:
@@ -173,14 +173,26 @@ def test_mission_step_sees_the_whole_plan_and_no_fake_child_message(
     assert "<kind>" not in prompt and "Nachricht des Kindes" not in prompt
 
 
-def test_long_description_fits_new_apps_but_not_old_ones(
-    session: TutorSession, scripted: dict[str, ScriptedProvider]
+@pytest.mark.parametrize(
+    ("version", "length", "fits"),
+    [
+        ("1.15", 10_000, True),
+        ("1.14", 10_000, False),
+        ("1.14", 3000, True),
+        ("1.13", 3000, False),
+        ("1.13", 1500, True),
+    ],
+)
+def test_long_description_fits_only_apps_that_accept_it(
+    session: TutorSession,
+    scripted: dict[str, ScriptedProvider],
+    version: str,
+    length: int,
+    fits: bool,
 ) -> None:
-    text = "Mein Spiel ist groß. " * 150  # about 3000 characters
-    scripted["provider"] = ScriptedProvider(json_answers=[_answer(text), _answer(text)])
-    response = engine.Tutor(session).handle(_message(session))
+    text = ("Mein Spiel ist groß. " * (length // 20 + 1))[:length].strip()
+    scripted["provider"] = ScriptedProvider(json_answers=[_answer(text)])
+    message = _message(session).model_copy(update={"protocol_version": version})
+    response = engine.Tutor(session).handle(message)
     assert isinstance(response, LearningResponse)
-    assert response.description_suggestion == text.strip()
-    old = _message(session).model_copy(update={"protocol_version": "1.13"})
-    response = engine.Tutor(session).handle(old)
-    assert isinstance(response, LearningResponse) and response.description_suggestion is None
+    assert response.description_suggestion == (text if fits else None)

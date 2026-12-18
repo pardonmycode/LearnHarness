@@ -26,8 +26,9 @@ from .rules import SKILLS
 from .stream_guard import filter_text, looks_like_code
 from .topics import MISSION_TOPICS, STAGE_KINDS, normalize_typed
 
-MAX_DESCRIPTION_LENGTH = 4000
-# Apps before protocol 1.14 reject a longer suggestion.
+MAX_DESCRIPTION_LENGTH = 16000
+# Older apps reject a longer suggestion: (protocol version, limit), newest first.
+DESCRIPTION_LIMITS = (((1, 15), MAX_DESCRIPTION_LENGTH), ((1, 14), 4000))
 OLD_DESCRIPTION_LENGTH = 2000
 MAX_TYPED_BLANKS = 2
 MAX_TYPED_ANSWER = 40

@@ -13,6 +13,14 @@ from ..providers import Message
 from .tasks import HISTORY_TURNS, TASKS, Response, _error, protocol_at_least
 
 
+def _description_limit(message: StudentMessage) -> int:
+    """The longest description suggestion this app accepts."""
+    for version, limit in harness.DESCRIPTION_LIMITS:
+        if protocol_at_least(message, version):
+            return limit
+    return harness.OLD_DESCRIPTION_LENGTH
+
+
 class TutorRounds:
     """Conversations and exercises."""
 
@@ -219,9 +227,7 @@ class TutorRounds:
                 description_suggestion=harness.clean_description(
                     data.get("description"),
                     description,
-                    harness.MAX_DESCRIPTION_LENGTH
-                    if protocol_at_least(message, (1, 14))
-                    else harness.OLD_DESCRIPTION_LENGTH,
+                    _description_limit(message),
                 ),
                 project_ready=clear or answered >= harness.PLAN_ENOUGH_ANSWERS,
             )
