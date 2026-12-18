@@ -33,6 +33,7 @@ Erzeugt von `tools/file_lists.py`; bitte nicht von Hand ändern.
 | Datei | Inhalt |
 |---|---|
 | [__init__.py](../client/src/learnharness_client/domain/__init__.py) | Non-widget project and file safety logic. |
+| [atomic_write.py](../client/src/learnharness_client/domain/atomic_write.py) | Writes a file completely or not at all: a temporary file next to it replaces it at the end. |
 | [backup.py](../client/src/learnharness_client/domain/backup.py) | Rotating pre-save backups outside the Godot project. |
 | [code_questions.py](../client/src/learnharness_client/domain/code_questions.py) | Suggest child-friendly questions about a piece of GDScript or Python. |
 | [file_store.py](../client/src/learnharness_client/domain/file_store.py) | Load and atomically save guarded script documents. |

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -58,3 +59,35 @@ def test_save_creates_backup(tmp_path: Path) -> None:
     backups = store.backup_manager.list_for(Path("player.gd"))
     assert backups
     assert backups[0].read_bytes() == b"old\n"
+
+
+def test_atomic_write_keeps_the_old_file_when_writing_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from learnharness_client.domain import atomic_write
+
+    target = tmp_path / "player.gd"
+    target.write_bytes(b"alt")
+    target.chmod(0o640)
+
+    def broken_replace(_source: str, _target: Path) -> None:
+        raise OSError("disk full")
+
+    monkeypatch.setattr(atomic_write.os, "replace", broken_replace)
+    with pytest.raises(atomic_write.AtomicWriteError) as error:
+        atomic_write.write_atomic(target, b"neu")
+    assert error.value.step == "commit"
+    assert target.read_bytes() == b"alt"
+    assert [path.name for path in tmp_path.iterdir()] == ["player.gd"]
+
+
+def test_atomic_write_replaces_content_and_keeps_permissions(tmp_path: Path) -> None:
+    from learnharness_client.domain.atomic_write import write_atomic
+
+    target = tmp_path / "main.py"
+    target.write_bytes(b"alt")
+    target.chmod(0o750)
+    write_atomic(target, b"neu")
+    assert target.read_bytes() == b"neu"
+    if os.name != "nt":
+        assert target.stat().st_mode & 0o777 == 0o750

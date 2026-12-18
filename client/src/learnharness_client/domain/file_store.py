@@ -4,14 +4,20 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PyQt6.QtCore import QIODeviceBase, QSaveFile
-
 from ..texts import T
+from .atomic_write import AtomicWriteError, write_atomic
 from .backup import BackupManager
 from .path_guard import PathGuard
 from .script_document import ScriptDocument, sha256_bytes
 
 NEW_SCRIPT_TEMPLATES = {"gdscript": "extends Node\n", "python": 'print("Hallo!")\n'}
+
+
+_WRITE_ERRORS = {
+    "open": T.FILE_OPEN_FAILED,
+    "write": T.FILE_WRITE_INCOMPLETE,
+    "commit": T.FILE_COMMIT_FAILED,
+}
 
 
 class FileStoreError(OSError):
@@ -75,14 +81,10 @@ class FileStore:
             self.backup_manager.create(relative, disk_bytes)
 
         data = document.to_bytes()
-        save_file = QSaveFile(str(allowed))
-        if not save_file.open(QIODeviceBase.OpenModeFlag.WriteOnly):
-            raise FileStoreError(T.FILE_OPEN_FAILED)
-        if save_file.write(data) != len(data):
-            save_file.cancelWriting()
-            raise FileStoreError(T.FILE_WRITE_INCOMPLETE)
-        if not save_file.commit():
-            raise FileStoreError(T.FILE_COMMIT_FAILED)
+        try:
+            write_atomic(allowed, data)
+        except AtomicWriteError as exc:
+            raise FileStoreError(_WRITE_ERRORS[exc.step]) from exc
         document.path = allowed
         document.mark_saved(data, allowed.stat().st_mtime_ns)
 

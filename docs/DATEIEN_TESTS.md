@@ -16,6 +16,7 @@ Erzeugt von `tools/file_lists.py`; bitte nicht von Hand ändern.
 
 | Datei | Inhalt |
 |---|---|
+| [test_domain_is_pure.py](../client/tests/domain/test_domain_is_pure.py) | domain/ holds the rules for projects and files; it runs without Qt. |
 | [test_platform_paths.py](../client/tests/domain/test_platform_paths.py) | Godot folders and path comparisons on Windows, Linux and macOS. |
 | [test_python_projects.py](../client/tests/domain/test_python_projects.py) | Python projects: discovery, creation, path protection and the syntax check. |
 | [test_run_error.py](../client/tests/domain/test_run_error.py) | Only the real error of a program reaches the tutor, without private paths. |
