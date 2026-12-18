@@ -37,7 +37,9 @@ class AnthropicProvider(Provider):
         params: dict[str, Any] = {
             "model": self.model,
             "max_tokens": self.max_tokens,
-            "system": system,
+            # Cached: the system prompt ends with the project description, which stays the
+            # same over many requests of one child.
+            "system": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
             "messages": messages,
         }
         if self.effort:

@@ -36,6 +36,9 @@ def test_provider_switch_and_missing_keys(monkeypatch: pytest.MonkeyPatch) -> No
     assert params["model"] == "claude-opus-5-5"
     assert params["output_config"] == {"effort": "low"}
     assert params["fallbacks"] == "default"
+    assert params["system"] == [
+        {"type": "text", "text": "system", "cache_control": {"type": "ephemeral"}}
+    ]
 
     settings.provider = AiSettings.Provider.OPENAI
     settings.openai_model = "ein-modell"

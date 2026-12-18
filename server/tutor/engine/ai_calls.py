@@ -204,6 +204,7 @@ class AiCalls:
                 {
                     "language": message.language,
                     "game": harness.is_game_project(message.language, message.project_description),
+                    "description": message.project_description,
                 }
                 if message
                 else {}

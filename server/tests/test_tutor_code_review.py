@@ -47,7 +47,8 @@ def test_feedback_and_only_real_lines(
     assert response.mode == "review" and response.marked_lines == [2]
     system, messages = scripted["provider"].calls[0]
     prompt = messages[0]["content"]
-    assert "Aktuelle Aufgabe" not in prompt and "<projekt>" in prompt
+    assert "Aktuelle Aufgabe" not in prompt and "<projekt>" not in prompt
+    assert "<projekt>" in system
     assert "<kind>" not in prompt and "Beginne mit etwas, das gut ist" in system
 
 
