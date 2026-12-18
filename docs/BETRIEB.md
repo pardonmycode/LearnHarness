@@ -180,4 +180,5 @@ Vorlage: [`server/.env.example`](../server/.env.example).
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `VLLM_API_KEY` | KI-Schlüssel (nur die benötigten) |
 | `CLAUDE_CLI_PATH` | Pfad zum Programm `claude`, nur falls es nicht im `PATH` liegt |
 | `TUTOR_REQUIRE_TOKEN` | `1` = Lernserver nur mit Gerätetoken (empfohlen) |
+| `TUTOR_AI_CALLS_PER_DEVICE`, `TUTOR_AI_CALLS_TOTAL` | KI-Aufrufe pro Minute je PC (60) und für den ganzen Server (300); je Kind im Admin |
 | `BACKUP_TIME`, `BACKUP_KEEP_DAYS`, `TZ` | Datensicherung |

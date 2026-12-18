@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from django.test import Client
 from learnharness_protocol import SessionInfo
 from tutor_helpers import ScriptedProvider, auth_headers
@@ -11,6 +12,12 @@ from tutor_helpers import ScriptedProvider, auth_headers
 from children.models import ApiClient, Child
 from tutor import engine
 from tutor.models import TutorSession
+
+
+@pytest.fixture(autouse=True)
+def _fresh_rate_limits() -> None:
+    """Limits counted in the cache must not carry over from one test to the next."""
+    cache.clear()
 
 
 @pytest.fixture

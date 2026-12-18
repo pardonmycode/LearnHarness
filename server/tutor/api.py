@@ -33,9 +33,10 @@ from children.auth import authenticate
 from children.models import ApiClient, Child
 from learnharness_server.api_common import error_response, json_response
 
-from .engine import Tutor
+from .engine import TOO_FAST, Tutor
 from .models import TutorSession
 from .providers import model_available
+from .rate_limits import sessions_too_fast
 
 View = Callable[..., JsonResponse]
 
@@ -82,6 +83,8 @@ def health(request: HttpRequest) -> JsonResponse:
 
 @tutor_view({"POST"})
 def sessions(request: HttpRequest, client: ApiClient | None) -> JsonResponse:
+    if sessions_too_fast(client):
+        return error_response(429, "rate_limited", TOO_FAST)
     data = SessionCreate.model_validate_json(request.body)
     child = Child.objects.filter(pk=data.student_profile_id, active=True).first()
     if child is not None:

@@ -79,6 +79,7 @@ Erzeugt von `tools/file_lists.py`; bitte nicht von Hand ändern.
 | [api.py](../server/tutor/api.py) | HTTP part of the learning-server protocol (``/api/v1``); the tutor stream is in consumers.py. |
 | [consumers.py](../server/tutor/consumers.py) | Tutor stream: ``WS /api/v1/sessions/<id>/stream``. |
 | [models.py](../server/tutor/models.py) | The built-in learning server: AI settings, tutor sessions, exercises and the prompt log. |
+| [rate_limits.py](../server/tutor/rate_limits.py) | Counters per minute in the cache, for limits that need no database rows. |
 | [views.py](../server/tutor/views.py) | Staff pages: which prompts go out to the AI, and a connection test. |
 | [__init__.py](../server/tutor/__init__.py) |  |
 | [apps.py](../server/tutor/apps.py) |  |

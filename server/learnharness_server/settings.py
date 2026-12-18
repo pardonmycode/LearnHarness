@@ -88,6 +88,11 @@ ASGI_APPLICATION = "learnharness_server.asgi.application"
 # Built-in learning server: requests need a device token unless set to 0 (e.g. a closed lab
 # network without the administration). AI keys: ANTHROPIC_API_KEY, OPENAI_API_KEY, VLLM_API_KEY.
 TUTOR_REQUIRE_TOKEN = _env_bool("TUTOR_REQUIRE_TOKEN", True)
+# AI calls per minute for one PC (device token) and for the whole server; the limit per child
+# is set in the admin (AI settings).
+TUTOR_AI_CALLS_PER_MINUTE_PER_DEVICE = int(os.environ.get("TUTOR_AI_CALLS_PER_DEVICE", "60"))
+TUTOR_AI_CALLS_PER_MINUTE_TOTAL = int(os.environ.get("TUTOR_AI_CALLS_TOTAL", "300"))
+TUTOR_SESSIONS_PER_MINUTE_PER_DEVICE = 30
 
 if os.environ.get("POSTGRES_DB"):
     DATABASES = {

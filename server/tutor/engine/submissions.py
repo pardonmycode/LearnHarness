@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from django.core.cache import cache
+from ..rate_limits import over_limit
 
 # After this many wrong answers the exercise is locked; a new round brings a new one.
 MAX_WRONG_ATTEMPTS = 3
@@ -18,11 +18,4 @@ LOCKED = (
 
 def submissions_too_fast(session_id: str) -> bool:
     """More than SUBMISSIONS_PER_MINUTE answers in one session within a minute."""
-    key = f"tutor:submissions:{session_id}"
-    cache.add(key, 0, 60)
-    try:
-        count = cache.incr(key)
-    except ValueError:  # expired between add and incr
-        cache.set(key, 1, 60)
-        count = 1
-    return count > SUBMISSIONS_PER_MINUTE
+    return over_limit(f"submissions:{session_id}", SUBMISSIONS_PER_MINUTE)

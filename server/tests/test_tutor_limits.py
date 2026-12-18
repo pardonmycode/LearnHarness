@@ -1,11 +1,14 @@
-"""Exercise answers cannot be guessed: few attempts, no per-blank oracle, a rate limit."""
+"""Limits that keep the code earned and the AI affordable: attempts, answers, calls, sessions."""
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 from learnharness_protocol import ErrorMessage, StudentMessage, Submission
-from tutor_helpers import ScriptedProvider, exercise_json
+from tutor_helpers import ScriptedProvider, auth_headers, exercise_json
 
+from children.models import ApiClient
 from tutor import engine
 from tutor.engine import submissions
 from tutor.models import TutorSession
@@ -64,3 +67,39 @@ def test_submissions_are_rate_limited(
     tutor.review_submission(Submission(exercise_id=exercise_id, answers={"b1": "if"}))
     second = tutor.review_submission(Submission(exercise_id=exercise_id, answers={"b1": "var"}))
     assert isinstance(second, ErrorMessage) and second.code == "rate_limited"
+
+
+@pytest.mark.django_db
+def test_new_profile_ids_do_not_get_around_the_limit_of_a_device(
+    scripted: dict[str, ScriptedProvider], settings: Any
+) -> None:
+    settings.TUTOR_AI_CALLS_PER_MINUTE_PER_DEVICE = 2
+    device = ApiClient.objects.create(name="PC 1", token_hash="x" * 64)
+    scripted["provider"] = ScriptedProvider(chunks=["Hallo"])
+    answers = []
+    for number in range(3):
+        session = TutorSession.objects.create(
+            profile_id=f"zufall-{number}", pseudonym="Fuchs", project_id="p", api_client=device
+        )
+        message = StudentMessage(session_id=session.id, project_id="p", message="Hi")
+        answers.append(engine.Tutor(session).handle(message))
+    assert isinstance(answers[-1], ErrorMessage) and answers[-1].code == "rate_limited"
+
+
+@pytest.mark.django_db
+def test_new_sessions_per_device_are_limited(client: Any, token: str, settings: Any) -> None:
+    settings.TUTOR_SESSIONS_PER_MINUTE_PER_DEVICE = 1
+    body = {
+        "project_id": "spiel",
+        "client_version": "0.1",
+        "student_profile_id": "p1",
+        "student_pseudonym": "Fuchs",
+        "experience_level": 1,
+    }
+    statuses = [
+        client.post(
+            "/api/v1/sessions", body, content_type="application/json", **auth_headers(token)
+        ).status_code
+        for _ in range(2)
+    ]
+    assert statuses == [201, 429]

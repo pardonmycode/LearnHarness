@@ -8,6 +8,7 @@ from collections.abc import Callable
 from datetime import timedelta
 from typing import Any, TypeVar
 
+from django.conf import settings as django_settings
 from django.core.cache import cache
 from django.utils import timezone
 from learnharness_protocol import LearningResponse, Mission, ReviewResult, StudentMessage
@@ -43,11 +44,19 @@ class AiClient:
         self.settings = context.settings
 
     def rate_limited(self) -> bool:
-        since = timezone.now() - timedelta(minutes=1)
-        recent = AiCall.objects.filter(
-            session__profile_id=self.session.profile_id, created_at__gte=since
-        ).count()
-        return recent >= self.settings.requests_per_minute
+        """Per child, per PC and for the whole server: the profile id is chosen by the app, so
+        a new id per request must not get around the limit."""
+        recent = AiCall.objects.filter(created_at__gte=timezone.now() - timedelta(minutes=1))
+        if recent.count() >= django_settings.TUTOR_AI_CALLS_PER_MINUTE_TOTAL:
+            return True
+        device = self.session.api_client_id
+        if device is not None and (
+            recent.filter(session__api_client_id=device).count()
+            >= django_settings.TUTOR_AI_CALLS_PER_MINUTE_PER_DEVICE
+        ):
+            return True
+        mine = recent.filter(session__profile_id=self.session.profile_id).count()
+        return mine >= self.settings.requests_per_minute
 
     def _log(self, **fields: Any) -> AiCall:
         if not self.settings.log_prompts:
