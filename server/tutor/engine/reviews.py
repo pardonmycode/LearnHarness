@@ -134,7 +134,7 @@ class TutorReviews:
                 message.excerpt_start_line or 1,
             )
             if message.language == "gdscript"
-            else []
+            else harness.logic_findings(message.file, code, message.excerpt_start_line or 1)
         )
         found_lines = {line for _, line in findings if line is not None}
 

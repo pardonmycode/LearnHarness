@@ -120,7 +120,7 @@ def learn_exercise_schema(level: int) -> dict[str, Any]:
 def mission_schema(topics: list[str], *, other_file: bool = False) -> dict[str, Any]:
     """The mission format with only these topics to choose from.
 
-    With other_file the AI may name another script instead of planning (Godot projects)."""
+    With other_file the AI may name another script instead of planning."""
     properties = dict(MISSION_SCHEMA["properties"])
     properties["skill"] = {"type": "string", "enum": topics}
     if other_file:

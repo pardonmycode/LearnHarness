@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 # Only these requests build the project; talking about the idea needs no architecture.
-BLUEPRINT_INTENTS = frozenset({"chat", "learn", "mission", "mission_step"})
+BLUEPRINT_INTENTS = frozenset({"chat", "learn", "mission", "mission_step", "review"})
 
 _WORD = re.compile(r"[a-zäöüß]+(?:-[a-zäöüß]+)*")
 _GAME_WORDS = frozenset(
@@ -26,7 +26,12 @@ Bauplan. Es ändert keine der festen Regeln:
 - Geschriebener Code geht nur in die aktuelle Datei. Fehlt ein Baustein in einer anderen Datei,
   nenne den genauen Pfad aus der Ordnerstruktur und schlage ihn als nächsten Schritt vor.
 - Schritte für neue Dateien nennen den Pfad, z. B. „Spielfigur in entities/player/ anlegen“.
-- Passt der vorhandene Code nicht zum Bauplan, baue darauf auf, statt alles umzustellen."""
+- Halte den Aufbau sauber, während das Spiel wächst: Neues kommt gleich in die Datei, in die es
+  gehört, auch wenn dafür eine neue Datei nötig ist.
+- Passt der vorhandene Code nicht zum Bauplan, stelle nie alles auf einmal um. Ist eine Datei zu
+  lang geworden oder mischt sie Aufgaben, schlage als eigenen kleinen Schritt vor, einen Teil
+  umzuziehen, zum Beispiel eine Klasse in ihre eigene Datei. Das Kind verschiebt ihn selbst; sag
+  ihm genau, wohin und welcher Import danach nötig ist."""
 
 _GODOT = """Grundgerüst für Godot 4:
 res://
@@ -75,33 +80,49 @@ main.py                 startet nur das Spiel
 game/
   __init__.py
   settings.py           feste Werte wie Größe, Tempo und Farben
-  game.py               Klasse Game mit der Spielschleife
-  states/               menu.py, playing.py, game_over.py
-  entities/             player.py, enemy.py, coin.py
-  systems/              Regeln über mehrere Figuren, z. B. collisions.py, score.py
-  ui/                   hud.py, menu_view.py
+  app.py                Klasse App mit der Spielschleife: Eingabe, Logik, Anzeige
+  logic/                Spiellogik in reinem Python: rechnet nur mit Daten
+    world.py            Klasse World: alle Figuren, Punkte und der Zustand (Menü, Spiel, Ende)
+    player.py           je Figur eine Datei, z. B. auch enemy.py und coin.py
+    rules.py            Regeln über mehrere Figuren, z. B. Zusammenstöße und Punkte
+  view/                 Anzeige und Eingabe mit pgzero, pygame oder ursina
+    renderer.py         zeichnet die World
+    hud.py              Punkte und Leben
+    controls.py         macht aus Tasten Befehle an die World, z. B. world.player.jump()
 assets/
   images/  sounds/  fonts/   nur bei Grafik oder Ton
-(states/, entities/, systems/ und ui/ enthalten je eine __init__.py.)
+(logic/ und view/ enthalten je eine __init__.py.)
 
 Ordnerregeln:
 - Das Kind startet selbst im Terminal der App: python main.py
-- Importe immer vom Projektordner aus, z. B. from game.entities.player import Player.
+- Importe immer vom Projektordner aus, z. B. from game.logic.player import Player.
 - Eine Datei, eine Aufgabe. Datei- und Ordnernamen klein_mit_unterstrich.
 - Keine Datei so nennen wie ein Python-Modul, also nicht random.py, math.py oder pygame.py.
-- Abhängigkeiten zeigen nach innen: entities/ und systems/ kennen weder ui/ noch states/.
-- Ein kleines Textspiel startet mit main.py und game/game.py. Weitere Ordner erst anlegen,
-  wenn der erste Baustein dafür entsteht.
+- Abhängigkeiten zeigen nach innen: view/ und app.py kennen logic/, aber logic/ kennt weder
+  view/ noch pgzero, pygame oder ursina. Die App lehnt Code in logic/ ab, der sie importiert.
+- Ein kleines Textspiel startet mit main.py (fragt ab und gibt aus) und game/logic/world.py
+  (die Regeln). Weitere Ordner erst anlegen, wenn der erste Baustein dafür entsteht.
 
 Architektur:
-- Die Spielschleife hat immer drei getrennte Schritte: Eingabe, Aktualisieren, Zeichnen.
-- Spielregeln rechnen nur mit Daten. Eingabe und Anzeige bleiben davon getrennt.
-- Jede Spielfigur ist ein Objekt mit update() und draw().
+- Logik und Anzeige sind getrennt. Figuren in logic/ haben Daten (Position, Tempo, Leben) und
+  update(dt), aber kein draw(). Gezeichnet wird nur in view/, das die Daten liest und nie ändert.
+- Die Spielschleife hat immer drei getrennte Schritte: Eingabe (controls), Aktualisieren
+  (world.update(dt)), Zeichnen (renderer).
+- Auch print() und input() gehören nicht in logic/: Die Logik gibt Ergebnisse zurück, die
+  Anzeige gibt sie aus.
 - Zustände wie Menü, Spiel und Spielende klar benennen, statt viele True/False-Variablen.
 - Feste Werte stehen in game/settings.py, nicht verstreut im Code.
 - Nur main.py startet etwas: if __name__ == "__main__".
-- Beginne als Textspiel in der Konsole ohne Zusatzpakete. pygame nur, wenn das Kind Grafik will
-  oder pygame schon im Projekt nutzt. Die Installation macht das Kind mit seiner Lehrkraft.
+
+Grafik und Ton (in der App schon installiert, kein pip nötig):
+- Ohne Wunsch nach Grafik beginnt das Spiel als Textspiel in der Konsole.
+- pgzero für den leichten Einstieg in 2D: main.py hat draw() und update(), die nur view/ und
+  world.update(dt) aufrufen, und endet mit import pgzrun und pgzrun.go().
+- pygame für mehr Kontrolle: app.py mit eigener Schleife und Uhr (clock.tick(60)).
+- ursina für 3D: In view/ gehört zu jeder Figur aus logic/ ein Entity, das in seinem update()
+  nur Position und Drehung aus der Logik übernimmt. Spielregeln nie in Entity-Unterklassen.
+- pymunk für Physik gehört nach logic/. pytmx lädt Karten aus dem Editor Tiled. Beides nur,
+  wenn das Spiel es wirklich braucht.
 
 Reihenfolge: Start und Schleife → Figur oder Eingabe → eine Spielregel → Punkte → Gewinnen und
 Verlieren → Menü oder Neustart → Feinschliff."""

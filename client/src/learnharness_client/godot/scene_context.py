@@ -127,6 +127,16 @@ def input_actions(root: Path) -> list[str]:
     return list(names)[:64]
 
 
+def python_files(root: Path) -> list[str]:
+    """The .py files of a Python project, so the helper knows its modules."""
+    try:
+        guard = PathGuard(root, language="python")
+    except PathNotAllowed:
+        return []
+    files = [path.relative_to(guard.root).as_posix() for path in guard.iter_scripts()]
+    return files[:MAX_PROJECT_FILES]
+
+
 def project_files(root: Path) -> list[str]:
     """Scenes and scripts of the project, so new code only loads files that exist."""
     try:

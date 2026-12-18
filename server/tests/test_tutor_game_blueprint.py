@@ -51,7 +51,8 @@ def test_blueprint_matches_the_language_and_keeps_the_rules() -> None:
     godot = harness.system_prompt("mission", settings, game=True)
     python = harness.system_prompt("learn", settings, language="python", game=True)
     assert "Call down, signal up" in godot and "game.py" not in godot
-    assert "Eingabe, Aktualisieren, Zeichnen" in python and "move_and_slide" not in python
+    assert "Logik und Anzeige sind getrennt" in python and "move_and_slide" not in python
+    assert "logic/ kennt weder" in python and "pgzrun.go()" in python
     assert "Zeige das Grundgerüst nie als Ganzes" in python
     assert python.index("Feste Regeln") < python.index("Grundgerüst für ein Python-Spiel")
 
@@ -99,8 +100,8 @@ def test_blueprint_contains_a_folder_structure_for_each_language() -> None:
     python = harness.game_blueprint("mission", "python")
     for folder in ("entities/", "components/", "autoload/", "levels/", "assets/"):
         assert folder in godot
-    for folder in ("game/", "states/", "entities/", "systems/"):
+    for folder in ("game/", "logic/", "view/", "settings.py"):
         assert folder in python
     assert "Godot-Dateisystem verschieben" in godot
-    assert "from game.entities.player import Player" in python
+    assert "from game.logic.player import Player" in python
     assert "pyproject.toml" not in python and "tests/" not in python

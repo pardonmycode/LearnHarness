@@ -43,13 +43,20 @@ class TutorMissions:
         godot = message.language == "gdscript"
 
         def build(data: dict[str, Any]) -> tuple[Mission | None, str]:
-            other = (
-                harness.check_open_file(data.get("open_file"), message.project_files, message.file)
-                if godot
-                else None
-            )
-            if other:
-                return None, other
+            if godot:
+                other = harness.check_open_file(
+                    data.get("open_file"), message.project_files, message.file
+                )
+                if other:
+                    return None, _OTHER_FILE[other.endswith(".gd")].format(file=other)
+            else:
+                module = harness.check_python_open_file(
+                    data.get("open_file"), message.project_files, message.file
+                )
+                if module:
+                    path, exists = module
+                    text = harness.OTHER_PYTHON_FILE if exists else harness.NEW_PYTHON_FILE
+                    return None, text.format(file=path)
             try_title = (
                 "Starte dein Programm"
                 if message.language == "python"
@@ -76,11 +83,11 @@ class TutorMissions:
             "mission",
             self._system("mission", message),
             [{"role": "user", "content": prompt}],
-            harness.mission_schema(topics, other_file=godot),
+            harness.mission_schema(topics, other_file=True),
             build,
         )
         if mission is None:
-            return _error("open_other_file", _OTHER_FILE[text.endswith(".gd")].format(file=text))
+            return _error("open_other_file", text)
         self.session.wish_missions = {
             **self.session.wish_missions,
             mission.id: mission.model_dump(mode="json"),

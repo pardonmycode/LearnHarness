@@ -17,6 +17,7 @@ from learnharness_client.godot.scene_context import (
     find_scene,
     input_actions,
     project_files,
+    python_files,
     read_scene,
     scene_context,
 )
@@ -148,6 +149,18 @@ def test_project_files_list_scenes_first(tmp_path: Path) -> None:
     root = _project(tmp_path)
     (root / "main.gd").write_text("extends Node\n", encoding="utf-8")
     assert project_files(root) == ["player/player.tscn", "main.gd", "player/player.gd"]
+
+
+def test_python_files_skip_caches_and_venvs(tmp_path: Path) -> None:
+    (tmp_path / "game" / "logic").mkdir(parents=True)
+    (tmp_path / "main.py").write_text("", encoding="utf-8")
+    (tmp_path / "game" / "logic" / "world.py").write_text("", encoding="utf-8")
+    (tmp_path / "game" / "__pycache__").mkdir()
+    (tmp_path / "game" / "__pycache__" / "x.py").write_text("", encoding="utf-8")
+    (tmp_path / ".venv").mkdir()
+    (tmp_path / ".venv" / "pyvenv.cfg").write_text("", encoding="utf-8")
+    (tmp_path / ".venv" / "y.py").write_text("", encoding="utf-8")
+    assert python_files(tmp_path) == ["game/logic/world.py", "main.py"]
 
 
 def test_switches_are_never_cut_off() -> None:

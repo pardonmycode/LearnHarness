@@ -124,6 +124,9 @@ class TutorRounds:
                     reason = harness.check_python_syntax(before, built.new_file_content)
                     if reason:
                         raise harness.HarnessRejected(f"Code abgelehnt: {reason}")
+                    reason = harness.check_logic_code(message.file, before, built.new_file_content)
+                    if reason:
+                        raise harness.HarnessRejected(f"Code abgelehnt: {reason}")
                 reason = harness.check_keeps_code(before, built.new_file_content)
                 if reason:
                     raise harness.HarnessRejected(f"Code abgelehnt: {reason}")

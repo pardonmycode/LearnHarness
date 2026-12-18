@@ -6,6 +6,7 @@ from learnharness_protocol import Mission, MissionStep, StudentMessage
 
 from ..models import AiSettings
 from .game_blueprint import game_blueprint
+from .python_layers import MISSION_PYTHON_FILES_NOTE, REVIEW_PYTHON_NOTE
 from .rules import (
     BASE_RULES,
     EXPERIENCE,
@@ -69,6 +70,10 @@ def system_prompt(
         parts.append(MISSION_TOPIC_GUIDE)
         if language == "gdscript":
             parts.append(MISSION_FILES_NOTE)
+        else:
+            parts.append(MISSION_PYTHON_FILES_NOTE)
+    if intent == "review" and language == "python":
+        parts.append(REVIEW_PYTHON_NOTE)
     blueprint = game_blueprint(intent, language) if game else ""
     if blueprint:
         parts.append(blueprint)
@@ -151,6 +156,9 @@ def user_prompt(message: StudentMessage, *, task: str | None = None, extra: str 
             "Szenen und Skripte des Projekts:\n"
             + _tag("dateien", files_text(message.project_files))
         )
+    if message.language == "python" and message.intent in FILES_INTENTS:
+        files = "\n".join(message.project_files) or "(keine)"
+        parts.append("Python-Dateien des Projekts:\n" + _tag("dateien", files))
     if message.last_error:
         source = LANGUAGES[message.language]["error_source"]
         parts.append(

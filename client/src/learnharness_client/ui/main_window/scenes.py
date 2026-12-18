@@ -15,6 +15,7 @@ from learnharness_client.godot.scene_context import (
     find_scene,
     input_actions,
     project_files,
+    python_files,
     read_scene,
     scene_context,
 )
@@ -53,8 +54,11 @@ class SceneActions:
     def _scene_request_context(self) -> dict[str, object]:
         """Scene and input map for a request; the scene is kept as the base of a change."""
         self._last_scene = None
-        if not self.project or self.project.language != "gdscript":
+        if not self.project:
             return {}
+        if self.project.language == "python":
+            # The helper puts new code into the right module instead of one long script.
+            return {"project_files": python_files(self.project.root)}
         found = self._find_open_scene()
         self._last_scene = found
         return {

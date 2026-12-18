@@ -46,6 +46,15 @@ from .prompts import (
     topic_levels,
     user_prompt,
 )
+from .python_layers import (
+    MISSION_PYTHON_FILES_NOTE,
+    NEW_PYTHON_FILE,
+    OTHER_PYTHON_FILE,
+    REVIEW_PYTHON_NOTE,
+    check_logic_code,
+    check_python_open_file,
+    logic_findings,
+)
 from .rules import BASE_RULES, EXPERIENCE, INTENTS, LANGUAGES, LEVELS, SKILLS
 from .scene_check import SCENE_EXPLANATION, checked_scene_changes, scene_preview
 from .scene_code import scene_findings
@@ -151,6 +160,13 @@ __all__ = [
     "check_kind_in_file",
     "check_mission_plan",
     "check_open_file",
+    "check_logic_code",
+    "check_python_open_file",
+    "logic_findings",
+    "MISSION_PYTHON_FILES_NOTE",
+    "NEW_PYTHON_FILE",
+    "OTHER_PYTHON_FILE",
+    "REVIEW_PYTHON_NOTE",
     "check_python_syntax",
     "check_generated_code",
     "clean_description",
