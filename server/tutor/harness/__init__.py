@@ -40,6 +40,15 @@ from .mission_code import (
     check_python_syntax,
 )
 from .mission_plan import check_mission_plan, check_open_file
+from .project_digest import (
+    DIGEST_FROM_LENGTH,
+    DIGEST_MAX_LENGTH,
+    DIGEST_SCHEMA,
+    DIGEST_SYSTEM,
+    check_digest,
+    description_hash,
+    needs_digest,
+)
 from .prompts import (
     findings_text,
     history_entry,
@@ -165,6 +174,13 @@ __all__ = [
     "check_mission_plan",
     "check_open_file",
     "check_logic_code",
+    "DIGEST_FROM_LENGTH",
+    "DIGEST_MAX_LENGTH",
+    "DIGEST_SCHEMA",
+    "DIGEST_SYSTEM",
+    "check_digest",
+    "description_hash",
+    "needs_digest",
     "check_python_open_file",
     "logic_findings",
     "MISSION_PYTHON_FILES_NOTE",

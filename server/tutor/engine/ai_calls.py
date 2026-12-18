@@ -13,7 +13,7 @@ from django.utils import timezone
 from learnharness_protocol import LearningResponse, Mission, ReviewResult, StudentMessage
 
 from .. import harness
-from ..models import AiCall
+from ..models import AiCall, ProjectDigest
 from ..providers import Message, Provider, ProviderError, parse_json
 
 LOG = logging.getLogger(__name__)
@@ -60,6 +60,34 @@ class AiCalls:
         if cache.add("tutor:purge", True, 24 * 3600):  # at most once a day
             limit = timezone.now() - timedelta(days=self.settings.log_retention_days)
             AiCall.objects.filter(created_at__lt=limit).delete()
+            # Made again when needed; the child's idea is not kept longer than the log.
+            ProjectDigest.objects.filter(created_at__lt=limit).delete()
+
+    def _description_for_ai(self, intent: str, message: StudentMessage) -> dict[str, Any]:
+        """The project description for the system prompt: a long one as its compact version."""
+        description = message.project_description
+        if not description or not harness.needs_digest(intent, description):
+            return {"description": description}
+        key = harness.description_hash(description)
+        stored = ProjectDigest.objects.filter(description_hash=key).first()
+        if stored is not None:
+            return {"description": stored.digest, "digest": True}
+        prompt = "Projektidee des Kindes:\n<projekt>\n{}\n</projekt>".format(
+            description.replace("</projekt>", "</ projekt>")
+        )
+        try:
+            digest, _ = self._call_json(
+                "digest",
+                harness.DIGEST_SYSTEM,
+                [{"role": "user", "content": prompt}],
+                harness.DIGEST_SCHEMA,
+                harness.check_digest,
+            )
+        except (ProviderError, harness.HarnessRejected) as exc:
+            LOG.warning("No digest of the project description: %s", exc)
+            return {"description": description}
+        ProjectDigest.objects.get_or_create(description_hash=key, defaults={"digest": digest})
+        return {"description": digest, "digest": True}
 
     def _call_stream(
         self,
@@ -204,7 +232,7 @@ class AiCalls:
                 {
                     "language": message.language,
                     "game": harness.is_game_project(message.language, message.project_description),
-                    "description": message.project_description,
+                    **self._description_for_ai(intent, message),
                 }
                 if message
                 else {}

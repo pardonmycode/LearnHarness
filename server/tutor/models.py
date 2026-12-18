@@ -222,3 +222,20 @@ class AiCall(models.Model):
 
     def __str__(self) -> str:
         return f"{self.created_at:%d.%m.%Y %H:%M} {self.intent} ({self.provider})"
+
+
+class ProjectDigest(models.Model):
+    """A compact version of a long project description, made by the AI for the AI.
+
+    Found again by the hash of the description, so it is made once per version of the text."""
+
+    description_hash = models.CharField("Prüfsumme der Beschreibung", max_length=64, unique=True)
+    digest = models.TextField("Kurzfassung")
+    created_at = models.DateTimeField("Erstellt", auto_now_add=True, db_index=True)
+
+    class Meta:
+        verbose_name = "Kurzfassung einer Projektidee"
+        verbose_name_plural = "Kurzfassungen der Projektideen"
+
+    def __str__(self) -> str:
+        return self.digest[:60]
