@@ -8,7 +8,9 @@ from pydantic import ValidationError
 
 
 def test_child_profile_normalizes_pseudonym_and_defaults_level() -> None:
-    profile = ChildProfile(profile_id=uuid4().hex, pseudonym="  Roter  Fuchs ", experience_level=0)
+    profile = ChildProfile(
+        profile_id=uuid4().hex, pseudonym="  Roter  Fuchs ", experience_level=0
+    )
     assert profile.pseudonym == "Roter Fuchs"
     assert profile.max_level == 1
 

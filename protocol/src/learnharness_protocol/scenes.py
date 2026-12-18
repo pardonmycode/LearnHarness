@@ -64,12 +64,22 @@ def value_problem(property_name: str, value: str) -> str | None:
     if len(value) > MAX_VALUE_LENGTH:
         return "Wert zu lang"
     if property_name == "shape":
-        return None if SHAPE_VALUE.match(value) else "Form muss z. B. CircleShape2D(radius=16) sein"
-    return None if _VALUE.match(value) else f"Wert „{value}“ ist kein einfacher Godot-Wert"
+        return (
+            None
+            if SHAPE_VALUE.match(value)
+            else "Form muss z. B. CircleShape2D(radius=16) sein"
+        )
+    return (
+        None if _VALUE.match(value) else f"Wert „{value}“ ist kein einfacher Godot-Wert"
+    )
 
 
-NodePath = Annotated[str, Field(min_length=1, max_length=300, pattern=NODE_PATH.pattern)]
-Identifier = Annotated[str, Field(min_length=1, max_length=64, pattern=IDENTIFIER.pattern)]
+NodePath = Annotated[
+    str, Field(min_length=1, max_length=300, pattern=NODE_PATH.pattern)
+]
+Identifier = Annotated[
+    str, Field(min_length=1, max_length=64, pattern=IDENTIFIER.pattern)
+]
 
 
 class SceneNode(ProtocolModel):
@@ -91,7 +101,9 @@ class SceneContext(ProtocolModel):
     """The scene the open script belongs to, as far as the AI needs it."""
 
     path: str = Field(min_length=6, max_length=500)  # relative to the project
-    root_name: str = Field(default="", max_length=80)  # as Godot shows it, e.g. "Player"
+    root_name: str = Field(
+        default="", max_length=80
+    )  # as Godot shows it, e.g. "Player"
     script_node: NodePath  # the node the open script is attached to
     nodes: list[SceneNode] = Field(min_length=1, max_length=150)
     connections: list[SceneConnection] = Field(default_factory=list, max_length=80)

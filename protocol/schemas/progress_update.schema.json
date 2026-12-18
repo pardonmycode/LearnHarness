@@ -4,15 +4,18 @@
       "additionalProperties": false,
       "properties": {
         "protocol_version": {
-          "default": "1.15",
+          "default": "1.16",
           "title": "Protocol Version",
           "type": "string"
         },
         "id": {
+          "maxLength": 64,
+          "minLength": 1,
           "title": "Id",
           "type": "string"
         },
         "label": {
+          "maxLength": 120,
           "title": "Label",
           "type": "string"
         },
@@ -42,7 +45,7 @@
   "additionalProperties": false,
   "properties": {
     "protocol_version": {
-      "default": "1.15",
+      "default": "1.16",
       "title": "Protocol Version",
       "type": "string"
     },

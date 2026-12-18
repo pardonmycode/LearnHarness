@@ -14,7 +14,9 @@ def clamp_level(level: int) -> int:
     return max(MIN_LEVEL, min(MAX_LEVEL, level))
 
 
-ExerciseKind = Literal["multiple_choice", "fill_blanks", "ordering", "text_blanks", "find_bug"]
+ExerciseKind = Literal[
+    "multiple_choice", "fill_blanks", "ordering", "text_blanks", "find_bug"
+]
 
 # Stable skill ids, shared with the progress in the administration.
 SKILLS: dict[str, str] = {

@@ -100,11 +100,16 @@ Erzeugt von `tools/file_lists.py`; bitte nicht von Hand ändern.
 | [test_admin.py](../server/tests/test_admin.py) | Smoke tests for the teacher administration. |
 | [test_api.py](../server/tests/test_api.py) | API contract tests: bodies are validated with the shared protocol models. |
 | [test_architecture.py](../server/tests/test_architecture.py) | Layer rules: the harness is pure rules over protocol data, without Django or the database. |
+| [test_column_limits.py](../server/tests/test_column_limits.py) | Every protocol string the server stores fits its database column, so a long value is an |
 | [test_contract.py](../server/tests/test_contract.py) | The learning server answers the scenarios of protocol/contract/responses.json as agreed. |
+| [test_device_changes.py](../server/tests/test_device_changes.py) | Changes made with a device token are traceable, and missions follow the child's group. |
 | [test_device_requests.py](../server/tests/test_device_requests.py) | A PC asks for access; a teacher approves it under „Wartende Geräte“ without any token typing. |
 | [test_exercise_builders.py](../server/tests/test_exercise_builders.py) | Every exercise kind of the protocol has exactly one builder on the server. |
+| [test_login_throttle.py](../server/tests/test_login_throttle.py) | The staff login is locked for a user name after too many wrong passwords. |
 | [test_missions_and_history.py](../server/tests/test_missions_and_history.py) | Missions maintained by teachers, the progress history and the CSV/print exports. |
 | [test_overview.py](../server/tests/test_overview.py) | Group overview for teachers (/uebersicht/). |
+| [test_races.py](../server/tests/test_races.py) | Requests that arrive twice at the same moment end in one result, not in an HTTP 500. |
+| [test_session_binding.py](../server/tests/test_session_binding.py) | A session belongs to the PC that opened it, and a server error reaches the child as a |
 | [test_teststand_commands.py](../server/tests/test_teststand_commands.py) | The commands that set up and check the local test stand. |
 | [test_tutor_channels.py](../server/tests/test_tutor_channels.py) | WebSocket, admin pages and prompt logging. |
 | [test_tutor_chat.py](../server/tests/test_tutor_chat.py) | The tutor chat works on the child's project and keeps its history small. |
@@ -117,6 +122,7 @@ Erzeugt von `tools/file_lists.py`; bitte nicht von Hand ändern.
 | [test_tutor_harness.py](../server/tests/test_tutor_harness.py) | Rules of the harness: filters, prompts, exercises. |
 | [test_tutor_learn_levels.py](../server/tests/test_tutor_learn_levels.py) | Each LearnAgent level has its own kind of exercise, checked by the server. |
 | [test_tutor_learn_prompt.py](../server/tests/test_tutor_learn_prompt.py) | The LearnAgent prompt has no contradicting rules. |
+| [test_tutor_limits.py](../server/tests/test_tutor_limits.py) | Limits that keep the code earned and the AI affordable: attempts, answers, calls, sessions. |
 | [test_tutor_mission_blanks.py](../server/tests/test_tutor_mission_blanks.py) | Mission exercises must not mark a right answer as wrong. |
 | [test_tutor_mission_code.py](../server/tests/test_tutor_mission_code.py) | The code released after a mission exercise matches the exercise and the child. |
 | [test_tutor_mission_order.py](../server/tests/test_tutor_mission_order.py) | Missions pick a topic and follow the learning order. |
