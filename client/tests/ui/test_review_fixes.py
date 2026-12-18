@@ -1,4 +1,4 @@
-"""Regression tests for fixes from the TODO_CLAUDE review."""
+"""Regression tests for fixes from the review in docs/archive/TODO_CLAUDE.md."""
 
 from __future__ import annotations
 

@@ -1,6 +1,7 @@
 # Dateien: Client
 
 Die App auf dem Rechner des Kindes. Die Beschreibung ist jeweils der Kopfkommentar der Datei.
+Erzeugt von `tools/file_lists.py`; bitte nicht von Hand ändern.
 
 [← Zur Übersicht](README.md)
 
@@ -9,11 +10,11 @@ Die App auf dem Rechner des Kindes. Die Beschreibung ist jeweils der Kopfkomment
 | Datei | Inhalt |
 |---|---|
 | [__init__.py](../client/src/learnharness_client/__init__.py) | LearnHarness desktop client. |
-| [__main__.py](../client/src/learnharness_client/__main__.py) |  |
 | [admin_sync.py](../client/src/learnharness_client/admin_sync.py) | Keep the local child profiles in step with the central administration. |
 | [app.py](../client/src/learnharness_client/app.py) | Application startup, logging, and last-resort recovery. |
 | [design.py](../client/src/learnharness_client/design.py) | Every value that decides how the app looks: fonts, colors, spacing and window sizes. |
 | [qtcompat.py](../client/src/learnharness_client/qtcompat.py) | Small typing helpers around PyQt6 stubs. |
+| [__main__.py](../client/src/learnharness_client/__main__.py) |  |
 
 ## `client/src/learnharness_client/config/`
 
@@ -42,18 +43,11 @@ Die App auf dem Rechner des Kindes. Die Beschreibung ist jeweils der Kopfkomment
 | [project.py](../client/src/learnharness_client/domain/project.py) | Project discovery and metadata for Godot and Python projects. |
 | [project_plan.py](../client/src/learnharness_client/domain/project_plan.py) | A child's project description and the conversation that makes it clearer. |
 | [python_check.py](../client/src/learnharness_client/domain/python_check.py) | Syntax check for Python scripts. The code is only parsed, never executed. |
-| [run_target.py](../client/src/learnharness_client/domain/run_target.py) | The programs the terminal may start: a Python script of the project or the Godot game. |
-| [run_error.py](../client/src/learnharness_client/domain/run_error.py) | Finds the error of a finished program and removes private paths from it. |
-| [teststand/__init__.py](../client/src/learnharness_client/teststand/__init__.py) | Local test stand: try the real prompts with Claude or vLLM without a learning server. |
-| [teststand/__main__.py](../client/src/learnharness_client/teststand/__main__.py) | Entry point of the test stand window. |
-| [teststand/config.py](../client/src/learnharness_client/teststand/config.py) | What the test stand remembers and where its data lives (outside the repository). |
-| [teststand/runner.py](../client/src/learnharness_client/teststand/runner.py) | Starts the local learning server and the app for the test stand, step by step. |
-| [teststand/log_reader.py](../client/src/learnharness_client/teststand/log_reader.py) | Reads the AI calls the local server logged, straight from its SQLite file. |
-| [teststand/log_view.py](../client/src/learnharness_client/teststand/log_view.py) | Every AI call of the test stand: what went out, what came back, what the harness did. |
-| [teststand/window.py](../client/src/learnharness_client/teststand/window.py) | The test stand window: choose the AI, start server and app, read every prompt. |
-| [terminal_commands.py](../client/src/learnharness_client/domain/terminal_commands.py) | The few commands children can type. Nothing here reaches a system shell. |
 | [recovery.py](../client/src/learnharness_client/domain/recovery.py) | Crash-recovery drafts stored outside the Godot project. |
+| [run_error.py](../client/src/learnharness_client/domain/run_error.py) | Finds the error of a finished program and removes private paths from it. |
+| [run_target.py](../client/src/learnharness_client/domain/run_target.py) | The programs the terminal may start: a Python script of the project or the Godot game. |
 | [script_document.py](../client/src/learnharness_client/domain/script_document.py) | In-memory representation of a GDScript file. |
+| [terminal_commands.py](../client/src/learnharness_client/domain/terminal_commands.py) | The few commands children can type. Nothing here reaches a system shell. |
 
 ## `client/src/learnharness_client/godot/`
 
@@ -63,10 +57,10 @@ Die App auf dem Rechner des Kindes. Die Beschreibung ist jeweils der Kopfkomment
 | [log_reader.py](../client/src/learnharness_client/godot/log_reader.py) | Read recent errors from Godot's runtime log (only if file logging is enabled). |
 | [output_parser.py](../client/src/learnharness_client/godot/output_parser.py) | Parse Godot console and log output into file/line messages. |
 | [paths.py](../client/src/learnharness_client/godot/paths.py) | Where Godot 4 keeps its files on Windows, Linux and macOS. |
+| [project_list.py](../client/src/learnharness_client/godot/project_list.py) | Projects that the local Godot project manager already knows. |
 | [scene_context.py](../client/src/learnharness_client/godot/scene_context.py) | Finds the scene of the open script and the input actions of the project. |
 | [scene_edit.py](../client/src/learnharness_client/godot/scene_edit.py) | Applies checked scene changes to the text of a Godot 4 scene. |
 | [scene_file.py](../client/src/learnharness_client/godot/scene_file.py) | Reads Godot 4 scene files (.tscn, format=3) without changing a single character. |
-| [project_list.py](../client/src/learnharness_client/godot/project_list.py) | Projects that the local Godot project manager already knows. |
 | [syntax_check.py](../client/src/learnharness_client/godot/syntax_check.py) | Optional syntax check via ``godot --headless --check-only`` without blocking the UI. |
 
 ## `client/src/learnharness_client/net/`
@@ -75,8 +69,8 @@ Die App auf dem Rechner des Kindes. Die Beschreibung ist jeweils der Kopfkomment
 |---|---|
 | [__init__.py](../client/src/learnharness_client/net/__init__.py) | Learning-server clients. |
 | [admin_client.py](../client/src/learnharness_client/net/admin_client.py) | HTTP client for the central administration (Django server in server/). |
-| [device_pairing.py](../client/src/learnharness_client/net/device_pairing.py) | Asks the administration for access and waits until a teacher approves this PC. |
 | [connection_monitor.py](../client/src/learnharness_client/net/connection_monitor.py) | Periodic health checks without blocking editor work. |
+| [device_pairing.py](../client/src/learnharness_client/net/device_pairing.py) | Asks the administration for access and waits until a teacher approves this PC. |
 | [tutor_client.py](../client/src/learnharness_client/net/tutor_client.py) | Qt signal-based interface shared by fake and network tutor clients. |
 
 ## `client/src/learnharness_client/net/fake_content/`
@@ -88,7 +82,7 @@ Die App auf dem Rechner des Kindes. Die Beschreibung ist jeweils der Kopfkomment
 | [focus.py](../client/src/learnharness_client/net/fake_content/focus.py) | Demo rounds for one skill. |
 | [mission_parts.py](../client/src/learnharness_client/net/fake_content/mission_parts.py) | Building blocks and code of the demo missions. |
 | [missions.py](../client/src/learnharness_client/net/fake_content/missions.py) | The demo missions. |
-| [plans.py](../client/src/learnharness_client/net/fake_content/plans.py) | Demo project-plan answers. |
+| [plans.py](../client/src/learnharness_client/net/fake_content/plans.py) | Questions of the offline helper about a child's project. |
 
 ## `client/src/learnharness_client/net/fake_tutor_client/`
 
@@ -110,6 +104,18 @@ Die App auf dem Rechner des Kindes. Die Beschreibung ist jeweils der Kopfkomment
 | [helpers.py](../client/src/learnharness_client/net/http_tutor_client/helpers.py) | Server addresses: normal form, and comparison for the device token. |
 | [rest.py](../client/src/learnharness_client/net/http_tutor_client/rest.py) | HTTP requests to the learning server. |
 
+## `client/src/learnharness_client/teststand/`
+
+| Datei | Inhalt |
+|---|---|
+| [__init__.py](../client/src/learnharness_client/teststand/__init__.py) | Local test stand: try the real prompts with Claude or vLLM without a learning server. |
+| [__main__.py](../client/src/learnharness_client/teststand/__main__.py) | Entry point of the test stand window. |
+| [config.py](../client/src/learnharness_client/teststand/config.py) | What the test stand remembers and where its data lives (outside the repository). |
+| [log_reader.py](../client/src/learnharness_client/teststand/log_reader.py) | Reads the AI calls the local server logged, straight from its SQLite file. |
+| [log_view.py](../client/src/learnharness_client/teststand/log_view.py) | Every AI call of the test stand: what went out, what came back, what the harness did. |
+| [runner.py](../client/src/learnharness_client/teststand/runner.py) | Starts the local learning server and the app for the test stand, step by step. |
+| [window.py](../client/src/learnharness_client/teststand/window.py) | The test stand window: choose the AI, start server and app, read every prompt. |
+
 ## `client/src/learnharness_client/texts/`
 
 | Datei | Inhalt |
@@ -122,6 +128,7 @@ Die App auf dem Rechner des Kindes. Die Beschreibung ist jeweils der Kopfkomment
 | [missions.py](../client/src/learnharness_client/texts/missions.py) | Code explainer and missions. |
 | [onboarding.py](../client/src/learnharness_client/texts/onboarding.py) | First start, tutorial and login. |
 | [projects.py](../client/src/learnharness_client/texts/projects.py) | Project choice, project plan and agent changes. |
+| [scenes.py](../client/src/learnharness_client/texts/scenes.py) | Godot scenes: the node tree and changes made by the learning helper. |
 | [settings.py](../client/src/learnharness_client/texts/settings.py) | Settings and diagnostics. |
 | [teacher.py](../client/src/learnharness_client/texts/teacher.py) | Teacher area and central administration. |
 | [terminal.py](../client/src/learnharness_client/texts/terminal.py) | Terminal below the code. |
@@ -134,8 +141,8 @@ Die App auf dem Rechner des Kindes. Die Beschreibung ist jeweils der Kopfkomment
 | [__init__.py](../client/src/learnharness_client/ui/__init__.py) | Qt widgets for LearnHarness. |
 | [markdown.py](../client/src/learnharness_client/ui/markdown.py) | Safe Markdown for tutor answers: formatting yes, links, images and HTML no. |
 | [project_picker.py](../client/src/learnharness_client/ui/project_picker.py) | Project selection: known projects first, folder dialog as fallback, new Python projects. |
-| [script_tree.py](../client/src/learnharness_client/ui/script_tree.py) | Safe, compact script tree built only from PathGuard-approved files. |
 | [scene_tree_view.py](../client/src/learnharness_client/ui/scene_tree_view.py) | Read-only node tree of the scene the open script belongs to, with coming changes. |
+| [script_tree.py](../client/src/learnharness_client/ui/script_tree.py) | Safe, compact script tree built only from PathGuard-approved files. |
 
 ## `client/src/learnharness_client/ui/dialogs/`
 
@@ -208,14 +215,14 @@ Die App auf dem Rechner des Kindes. Die Beschreibung ist jeweils der Kopfkomment
 | [__init__.py](../client/src/learnharness_client/ui/main_window/__init__.py) | Main application window tying safe editing and tutoring together. |
 | [actions.py](../client/src/learnharness_client/ui/main_window/actions.py) | Menus, signal wiring and the recent-projects menu. |
 | [checks.py](../client/src/learnharness_client/ui/main_window/checks.py) | Syntax checks for Godot and Python, and the Godot log. |
-| [scenes.py](../client/src/learnharness_client/ui/main_window/scenes.py) | The Godot scene of the open script: shown, sent along and changed after a correct answer. |
 | [constants.py](../client/src/learnharness_client/ui/main_window/constants.py) | Shared constants and rules of the main window. |
 | [explain_missions.py](../client/src/learnharness_client/ui/main_window/explain_missions.py) | Requests of the tabs Code verstehen and Missionen. |
 | [learning.py](../client/src/learnharness_client/ui/main_window/learning.py) | LearnAgent rounds, tutor messages and exercise reviews. |
+| [project_flow.py](../client/src/learnharness_client/ui/main_window/project_flow.py) | Connects the project description with the other tabs. |
 | [projects.py](../client/src/learnharness_client/ui/main_window/projects.py) | Opening and creating projects and scripts, and the project plan. |
 | [responses.py](../client/src/learnharness_client/ui/main_window/responses.py) | Answers, connection state and progress from the learning server. |
 | [running.py](../client/src/learnharness_client/ui/main_window/running.py) | What the terminal needs from the main window. |
-| [project_flow.py](../client/src/learnharness_client/ui/main_window/project_flow.py) | Connects the project description with the other tabs. |
+| [scenes.py](../client/src/learnharness_client/ui/main_window/scenes.py) | The Godot scene of the open script: shown, sent along and changed after a correct answer. |
 | [window_dialogs.py](../client/src/learnharness_client/ui/main_window/window_dialogs.py) | Dialogs opened from the main window. |
 
 ## `client/src/learnharness_client/ui/panels/`
@@ -262,6 +269,6 @@ Die App auf dem Rechner des Kindes. Die Beschreibung ist jeweils der Kopfkomment
 
 | Datei | Inhalt |
 |---|---|
-| [__init__.py](../client/src/learnharness_client/ui/theme/__init__.py) | Design tokens, palettes and the generated application stylesheet. |
+| [__init__.py](../client/src/learnharness_client/ui/theme/__init__.py) | Palettes and the generated application stylesheet; the values live in ``design.py``. |
 | [palettes.py](../client/src/learnharness_client/ui/theme/palettes.py) | Color sets of the themes. |
 | [stylesheet.py](../client/src/learnharness_client/ui/theme/stylesheet.py) | Qt palette and stylesheet built from a color set. |

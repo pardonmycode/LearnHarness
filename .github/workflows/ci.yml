@@ -36,8 +36,11 @@ jobs:
 
       - name: Ruff
         run: |
-          ruff check client protocol server
-          ruff format --check client protocol server
+          ruff check client protocol server tools
+          ruff format --check client protocol server tools
+
+      - name: File lists in docs/ are up to date
+        run: python tools/file_lists.py --check
 
       - name: Mypy (strict, scope in client/pyproject.toml)
         working-directory: client

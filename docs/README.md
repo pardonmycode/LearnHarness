@@ -17,12 +17,15 @@ Hier findest du schnell die richtige Stelle im Code. Wenn du etwas ändern wills
 | Dokument | Inhalt |
 |---|---|
 | [Wo ändere ich was?](WO_AENDERN.md) | Von der Aufgabe direkt zur Datei |
-| [Entwicklung](ENTWICKLUNG.md) | Befehle, Tests und Regeln für den Code |
+| [Entwicklung](ENTWICKLUNG.md) | Einrichten, prüfen, bauen und Regeln für den Code |
+| [Funktionen](FUNKTIONEN.md) | Was App und Verwaltung können, Harness, Datenschutz |
+| [Betrieb](BETRIEB.md) | Server einrichten, KI-Anbieter, Gerätetokens, Sicherung |
 | [TESTSTAND.md](TESTSTAND.md) | Prompts mit Claude oder vLLM ausprobieren, ohne Lernserver einzurichten |
 
 ## Alle Dateien
 
-Diese Listen enthalten jede Python-Datei mit ihrer Aufgabe.
+Diese Listen enthalten jede Python-Datei mit ihrer Aufgabe. Sie entstehen mit
+`python tools/file_lists.py` aus den Kopfkommentaren.
 
 | Liste | Bereich |
 |---|---|
@@ -31,4 +34,4 @@ Diese Listen enthalten jede Python-Datei mit ihrer Aufgabe.
 | [Dateien: Protokoll](DATEIEN_PROTOKOLL.md) | `protocol/src/` |
 | [Dateien: Tests](DATEIEN_TESTS.md) | alle Testordner |
 
-Die Bedienung und alle Befehle für den Betrieb stehen im [Haupt-README](../README.md).
+Alte Planungsdokumente liegen im [Archiv](archive/README.md).

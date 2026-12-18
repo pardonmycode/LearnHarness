@@ -1,0 +1,21 @@
+# systemd user service for the learning server without Docker (see docs/BETRIEB.md).
+# Copy to ~/.config/systemd/user/ and replace REPO with the repository path below the
+# home directory (e.g. LearnHarness) and VENV with the virtual environment (e.g. LearnHarness/.venv).
+[Unit]
+Description=LearnHarness-Lernserver (ohne Docker)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/REPO/server
+# The later file wins: server-local.env points the database to localhost.
+EnvironmentFile=%h/REPO/server/.env
+EnvironmentFile=%h/.config/learnharness/server-local.env
+Environment=PYTHONUNBUFFERED=1
+ExecStartPre=%h/VENV/bin/python manage.py collectstatic --noinput -v 0
+ExecStartPre=%h/VENV/bin/python manage.py migrate --noinput
+ExecStart=%h/VENV/bin/daphne -b 0.0.0.0 -p 8000 learnharness_server.asgi:application
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,6 @@
+# Opens the database only to this machine, for the web server running without Docker.
+# Copy to ~/.config/learnharness/ and start only db and backup (see docs/BETRIEB.md).
+services:
+  db:
+    ports:
+      - "127.0.0.1:5432:5432"

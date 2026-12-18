@@ -3,7 +3,7 @@
 [← Zur Übersicht](README.md) · [Alle Protokoll-Dateien](DATEIEN_PROTOKOLL.md)
 
 Das Paket `learnharness_protocol` definiert alle Nachrichten mit Pydantic. Client und Server
-nutzen dieselben Modelle. Die aktuelle Version ist **1.13**
+nutzen dieselben Modelle. Die aktuelle Version ist **1.15**
 ([`base.py`](../protocol/src/learnharness_protocol/base.py)). Unbekannte Felder werden abgelehnt,
 deshalb sollten Client und Server immer zusammen aktualisiert werden.
 
@@ -71,6 +71,32 @@ geprüfte Schritte (`SceneChange`), nie eine ganze Datei:
 liefert die Änderungen erst nach einer richtigen Antwort. Der Client schreibt die Szene nur, wenn
 sie seit der Anfrage gleich geblieben ist und der Code geschrieben wurde, und legt vorher eine
 Sicherung unter „Ältere Versionen“ an.
+
+## Schnittstelle (`/api/v1/`)
+
+Jede Anfrage trägt den Gerätetoken im Header `Authorization: Bearer <token>`.
+
+Die Inhalte sind die Pydantic-Modelle aus `protocol/` (`ChildProfile`, `ChildProfileList`,
+`ChildProfileUpdate`, `LevelUnlock`, `ProgressUpdate`, `MissionList`, `Mission`, Fehler als
+`ErrorMessage`).
+
+| Methode | Pfad | Wer | Zweck |
+|---|---|---|---|
+| GET | `children/?group=…` | App, Lernserver | aktive Kinder, optional nach Gruppe |
+| POST | `children/` | App, Lernserver | Profil anlegen (mehrfach senden ist harmlos) |
+| GET, PATCH | `children/<id>/` | App, Lernserver | Profil lesen, Spitzname/Vorkenntnisse ändern |
+| POST | `children/<id>/unlock/` | App, Lernserver | Level erhöhen (nie senken) |
+| GET | `children/<id>/progress/` | App, Lernserver | Stand pro Fähigkeit |
+| PUT | `children/<id>/progress/` | nur Lernserver | Stand pro Fähigkeit eintragen (Änderungen landen im Verlauf) |
+| GET | `children/<id>/missions/` | App, Lernserver | Missionen für die Gruppe des Kindes + erledigte IDs (ohne Hinweise) |
+| POST | `children/<id>/missions/<mission-id>/done/` | App, Lernserver | Mission als abgeschlossen melden (mehrfach harmlos) |
+| GET | `missions/`, `missions/<mission-id>/` | nur Lernserver | aktive Missionen mit Lehrkraft-Hinweisen je Schritt |
+
+Level senken, Fortschritt zurücksetzen und archivieren geht nur im Admin durch die Lehrkraft.
+
+Lernserver-Protokoll für die App (gleicher Token): `GET health`, `POST sessions`,
+`WS sessions/<id>/stream`, `POST sessions/<id>/hints`, `GET tasks/<id>`,
+`POST tasks/<id>/submissions`, `POST exercises/<id>/submissions`, `GET progress?session_id=…`.
 
 ## Protokoll ändern
 
