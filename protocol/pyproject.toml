@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "learnharness-protocol"
-version = "0.2.0"
+version = "0.3.1"
 description = "Shared protocol models for LearnHarness"
 requires-python = ">=3.12"
 dependencies = ["pydantic>=2.12,<3"]

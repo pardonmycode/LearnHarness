@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "learnharness-client"
-version = "0.3.0"
+version = "0.3.1"
 description = "Child-friendly Godot programming learning client"
 requires-python = ">=3.12"
 dependencies = [
     "PyQt6>=6.7,<7",
     "pydantic>=2.12,<3",
-    "learnharness-protocol>=0.2.0",
+    "learnharness-protocol>=0.3.1",
 ]
 
 [project.optional-dependencies]
