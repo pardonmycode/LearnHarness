@@ -9,9 +9,9 @@ import secrets
 from .base import SettingsBase
 
 _PBKDF2_ITERATIONS = 200_000
-# Only valid until a teacher sets an own password. Readable in the source code, so it is no
-# real protection: change it on every PC that children use.
-DEFAULT_TEACHER_PASSWORD = "coden"
+# There is no default password: the repository is public. The first opening of the teacher
+# area asks for one. A local password only stops casual misuse; the real limits are on the
+# server.
 
 
 def _hash_password(password: str, salt: bytes, iterations: int) -> bytes:
@@ -34,7 +34,7 @@ class TeacherSettings(SettingsBase):
     def check_teacher_password(self, password: str) -> bool:
         stored = str(self._settings.value("teacher/password", ""))
         if not stored:
-            return hmac.compare_digest(password.encode(), DEFAULT_TEACHER_PASSWORD.encode())
+            return False
         try:
             iterations_text, salt_hex, digest_hex = stored.split("$")
             expected = bytes.fromhex(digest_hex)
