@@ -57,7 +57,6 @@ from .prompts import (
     mission_step_context,
     system_prompt,
     topic_levels,
-    user_prompt,
 )
 from .python_layers import (
     MISSION_PYTHON_FILES_NOTE,
@@ -106,6 +105,7 @@ from .topics import (
     stage_for,
     stage_instructions,
 )
+from .user_prompt import user_prompt
 
 __all__ = [
     "BASE_RULES",
