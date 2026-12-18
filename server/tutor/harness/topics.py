@@ -107,15 +107,29 @@ def known_topics_note(levels: dict[str, int], topic: str | None) -> str:
     )
 
 
+UNCLOSED = "\x00"  # never part of an expected answer, so an open string is always wrong
+
+
 def normalize_typed(text: str) -> str:
-    """Spaces around symbols and the kind of quotes must not make a typed answer wrong."""
+    """Spaces around symbols and the kind of quotes must not make a typed answer wrong.
+    A string still ends with the quote it started with: 'Hallo" is not "Hallo"."""
     result: list[str] = []
     quote = ""
     space = False
+    escaped = False
     for char in text.strip():
         if quote:
-            result.append('"' if char == quote else char)
-            quote = "" if char == quote else quote
+            if escaped:
+                escaped = False
+                result.append('\\"' if char == '"' else char)
+            elif char == "\\":
+                escaped = True
+            elif char == quote:
+                quote = ""
+                result.append('"')
+            else:
+                # Inside 'a "b"' the double quotes are text, written as in "a \"b\"".
+                result.append('\\"' if char == '"' else char)
         elif char.isspace():
             space = True
         else:
@@ -128,4 +142,4 @@ def normalize_typed(text: str) -> str:
                 result.append('"')
             else:
                 result.append(char)
-    return "".join(result)
+    return "".join(result) + (UNCLOSED if quote else "")

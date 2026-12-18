@@ -19,9 +19,15 @@ _CODE_LINE = re.compile(
     r"if\s.+:\s*$|elif\s.+:\s*$|else\s*:\s*$|for\s.+\sin\s.+:\s*$|while\s.+:\s*$|"
     r"match\s.+:\s*$|return\b|pass\s*$|"
     r"[A-Za-z_][\w.\[\]\"']*\s*([+\-*/]?=)\s*\S|"
-    r"[A-Za-z_][\w.]*\(.*\)\s*$"
+    r"[A-Za-z_][\w.]*\(.*\)\s*$|"
+    r"[$%]\w"  # GDScript node access such as $Sprite.play("run")
     r")"
 )
+FENCES = ("```", "~~~")
+
+
+def _fence_marker(stripped: str) -> str | None:
+    return next((marker for marker in FENCES if stripped.startswith(marker)), None)
 
 
 def looks_like_code(line: str) -> bool:
@@ -36,8 +42,10 @@ class StreamGuard:
     max_lines: int
     notes: list[str] = field(default_factory=list)
     _line: str = ""
-    _fence: list[str] | None = None  # lines inside ``` … ```
+    _fence: list[str] | None = None  # lines inside ``` … ``` or ~~~ … ~~~
+    _marker: str = "```"
     _loose: list[str] = field(default_factory=list)  # unfenced code-like lines
+    _shown: int = 0  # code lines already shown in this answer: the limit is per answer
 
     def feed(self, text: str) -> str:
         out = []
@@ -58,14 +66,15 @@ class StreamGuard:
     def _take(self, line: str) -> str:
         stripped = line.strip()
         if self._fence is not None:
-            if stripped.startswith("```"):
+            if stripped.startswith(self._marker):
                 block, self._fence = self._fence, None
                 return self._close_fence(block, closed=True)
             self._fence.append(line)
             return ""
-        if stripped.startswith("```"):
+        marker = _fence_marker(stripped)
+        if marker is not None:
             pending = self._flush_loose()
-            self._fence = [line]
+            self._fence, self._marker = [line], marker
             return pending
         if stripped and looks_like_code(line):
             self._loose.append(line)
@@ -77,18 +86,26 @@ class StreamGuard:
 
     def _close_fence(self, block: list[str], *, closed: bool) -> str:
         code = [line for line in block[1:] if line.strip()]
-        if len(code) > self.max_lines:
+        if not self._fits(len(code)):
             self.notes.append(f"Codeblock mit {len(code)} Zeilen ersetzt")
             return REPLACEMENT
-        return "".join(block) + ("```\n" if closed else "\n```\n")
+        end = self._marker + "\n"
+        return "".join(block) + (end if closed else "\n" + end)
 
     def _flush_loose(self) -> str:
         lines, self._loose = self._loose, []
         code = [line for line in lines if line.strip()]
-        if len(code) > self.max_lines:
+        if not self._fits(len(code)):
             self.notes.append(f"Code ohne Codeblock ({len(code)} Zeilen) ersetzt")
             return REPLACEMENT
         return "".join(lines)
+
+    def _fits(self, count: int) -> bool:
+        """Several short blocks together must not add up to a finished solution."""
+        if self._shown + count > self.max_lines:
+            return False
+        self._shown += count
+        return True
 
 
 def filter_text(text: str, max_lines: int) -> tuple[str, list[str]]:

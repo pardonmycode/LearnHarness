@@ -26,6 +26,13 @@ from ..models import ExerciseRecord
 from ..providers import ProviderError
 from .ai_calls import AiClient
 from .skills import SkillProgress
+from .submissions import (
+    LOCKED,
+    MAX_WRONG_ATTEMPTS,
+    NOT_YET,
+    NOT_YET_MARKED,
+    submissions_too_fast,
+)
 from .tasks import TOO_FAST, UNAVAILABLE, Response, error_message
 
 
@@ -72,18 +79,28 @@ class ReviewService:
         ).first()
         if record is None:
             return error_message("unknown_exercise", "Diese Aufgabe kenne ich nicht (mehr).")
+        if submissions_too_fast(self.ai.session.id):
+            return error_message("rate_limited", TOO_FAST, retry_after=30)
+        if record.solved_at is None and record.wrong_attempts >= MAX_WRONG_ATTEMPTS:
+            # Guessing through the options must not release the code.
+            return ReviewResult(correct=False, feedback=LOCKED)
         results = harness.check_answers(record.answers, submission.answers)
         correct = all(results.values())
         per_item = [ReviewItem(id=key, correct=value) for key, value in results.items()]
         if not correct:
-            if record.solved_at is None:
-                ExerciseRecord.objects.filter(pk=record.pk).update(
-                    wrong_attempts=F("wrong_attempts") + 1
-                )
+            if record.solved_at is not None:
+                return ReviewResult(correct=False, feedback=NOT_YET)
+            ExerciseRecord.objects.filter(pk=record.pk).update(
+                wrong_attempts=F("wrong_attempts") + 1
+            )
+            if record.wrong_attempts + 1 >= MAX_WRONG_ATTEMPTS:
+                return ReviewResult(correct=False, feedback=LOCKED)
+            # Which blank is wrong only after the first try, so blanks cannot be probed one by one.
+            first_try = record.wrong_attempts == 0
             return ReviewResult(
                 correct=False,
-                per_item=per_item,
-                feedback="Noch nicht ganz. Schau dir die markierten Stellen noch einmal an.",
+                per_item=per_item if first_try else [],
+                feedback=NOT_YET_MARKED if first_try else NOT_YET,
             )
         generated: list[GeneratedFile] = []
         if record.generated_content and record.generated_path:

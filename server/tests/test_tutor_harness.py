@@ -98,3 +98,33 @@ def test_stream_filter_catches_python_solutions() -> None:
     )
     text, notes = harness.filter_text(code, max_lines=3)
     assert "def main" not in text and notes
+
+
+def test_code_limit_counts_all_blocks_of_one_answer() -> None:
+    block = "```\nvar a = 1\nvar b = 2\nvar c = 3\n```\n"
+    text, notes = harness.filter_text(block + "Schritt 2:\n" + block, 3)
+    assert text.count("var a = 1") == 1 and notes
+
+
+def test_tilde_fences_and_node_access_lines_count_as_code() -> None:
+    code = '~~~\nfunc _ready():\n\t$Sprite.play("run")\n\tvar x = 1\n\tx += 1\n\tprint(x)\n~~~\n'
+    text, notes = harness.filter_text("So geht es:\n" + code, 3)
+    assert "$Sprite" not in text and notes
+    loose = 'var speed = 2\n$Sprite.play("run")\nvar jump = 3\nposition.x += 1\n'
+    text, notes = harness.filter_text(loose, 3)
+    assert "$Sprite" not in text and notes
+
+
+@pytest.mark.parametrize(
+    ("typed", "expected", "same"),
+    [
+        ("'Hallo\"", '"Hallo"', False),  # opened with ' and closed with "
+        ('"Hallo', '"Hallo"', False),  # never closed
+        ("print( 'hi' )", 'print("hi")', True),
+        ("'say \"hi\"'", '"say \\"hi\\""', True),
+    ],
+)
+def test_typed_strings_must_close_with_the_same_quote(
+    typed: str, expected: str, same: bool
+) -> None:
+    assert (harness.normalize_typed(typed) == harness.normalize_typed(expected)) is same

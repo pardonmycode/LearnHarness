@@ -96,6 +96,7 @@ Erzeugt von `tools/file_lists.py`; bitte nicht von Hand ändern.
 | [reviews.py](../server/tutor/engine/reviews.py) | Hints and checking of submissions. |
 | [rounds.py](../server/tutor/engine/rounds.py) | Chat, exercise rounds, explanations and project plans. |
 | [skills.py](../server/tutor/engine/skills.py) | The child's progress per skill and the stages of the mission topics. |
+| [submissions.py](../server/tutor/engine/submissions.py) | Limits on answering an exercise, so the code is earned and cannot be guessed. |
 | [tasks.py](../server/tutor/engine/tasks.py) | Shared texts, the response type and the error helper of the engine. |
 
 ## `server/tutor/harness/`
