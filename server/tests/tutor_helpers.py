@@ -37,11 +37,11 @@ class ScriptedProvider(providers.Provider):
         return True
 
 
-def _headers(token: str) -> dict[str, str]:
+def auth_headers(token: str) -> dict[str, str]:
     return {"HTTP_AUTHORIZATION": f"Bearer {token}"}
 
 
-def _exercise_json(**overrides: Any) -> dict[str, Any]:
+def exercise_json(**overrides: Any) -> dict[str, Any]:
     data = {
         "message": "Damit die Figur springt, braucht sie eine Sprungkraft.",
         "skill": "variables",

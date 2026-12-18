@@ -10,7 +10,7 @@ from learnharness_protocol import TASKS, LearningResponse, StudentMessage
 from .. import harness
 from ..models import ExerciseRecord
 from ..providers import Message
-from .tasks import HISTORY_TURNS, Response, _error, protocol_at_least
+from .tasks import HISTORY_TURNS, Response, error_message, protocol_at_least
 
 
 def _description_limit(message: StudentMessage) -> int:
@@ -183,7 +183,7 @@ class TutorRounds:
 
     def _learn(self, message: StudentMessage) -> Response:
         if not message.file:
-            return _error("no_file", "Öffne zuerst das Skript, in das der Code soll.")
+            return error_message("no_file", "Öffne zuerst das Skript, in das der Code soll.")
         built = self._exercise_round(
             "learn",
             message,
@@ -201,14 +201,14 @@ class TutorRounds:
 
     def _explain(self, message: StudentMessage) -> Response:
         if not message.code_excerpt:
-            return _error("no_code", "Markiere zuerst den Code, den ich erklären soll.")
+            return error_message("no_code", "Markiere zuerst den Code, den ich erklären soll.")
         built = self._exercise_round("explain", message, allow_code=False, prefix="explain")
         return LearningResponse(mode="explanation", message=built.message, exercise=built.exercise)
 
     def _plan_project(self, message: StudentMessage) -> Response:
         description = (message.project_description or "").strip()
         if not description:
-            return _error("no_project_idea", "Beschreibe zuerst kurz dein Projekt.")
+            return error_message("no_project_idea", "Beschreibe zuerst kurz dein Projekt.")
         answered = len(message.project_turns) + bool(message.project_question)
         extra = f"Bisher beantwortete Fragen: {answered}."
         if answered >= harness.PLAN_ENOUGH_ANSWERS:

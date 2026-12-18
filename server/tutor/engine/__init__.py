@@ -19,7 +19,7 @@ from .tasks import (
     TOO_FAST,
     UNAVAILABLE,
     Response,
-    _error,
+    error_message,
 )
 
 __all__ = [
@@ -58,7 +58,7 @@ class Tutor(AiCalls, TutorRounds, TutorMissions, TutorReviews):
         self.session.last_activity = timezone.now()
         self.session.save(update_fields=["last_activity"])
         if self._rate_limited():
-            return _error("rate_limited", TOO_FAST, retry_after=30)
+            return error_message("rate_limited", TOO_FAST, retry_after=30)
         handlers: dict[str, Callable[[StudentMessage], Response]] = {
             "learn": self._learn,
             "explain": self._explain,
@@ -72,4 +72,4 @@ class Tutor(AiCalls, TutorRounds, TutorMissions, TutorReviews):
                 return handlers[message.intent](message)
             return self._chat(message, on_chunk)
         except ProviderError:
-            return _error("model_unavailable", UNAVAILABLE, retry_after=10)
+            return error_message("model_unavailable", UNAVAILABLE, retry_after=10)

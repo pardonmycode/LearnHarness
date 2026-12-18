@@ -14,7 +14,7 @@ from PyQt6.QtWidgets import QApplication, QStyleFactory, QWidget
 from learnharness_client import design
 
 from .palettes import _THEMES, DARK, HIGH_CONTRAST, LIGHT, THEME_CHOICES, ThemeColors
-from .stylesheet import _palette, build_stylesheet
+from .stylesheet import build_palette, build_stylesheet
 
 __all__ = [
     "DARK",
@@ -96,6 +96,6 @@ def apply_theme(
     font = app.font()
     font.setPointSize(_base_point_size)
     app.setFont(font)
-    app.setPalette(_palette(_active))
+    app.setPalette(build_palette(_active))
     app.setStyleSheet(build_stylesheet(_active, _base_point_size))
     return _active

@@ -7,7 +7,7 @@ from learnharness_protocol import (
     LearningResponse,
     StudentMessage,
 )
-from mission_helpers import _plan
+from mission_helpers import mission_plan_json
 from tutor_helpers import ScriptedProvider
 
 from tutor import engine, harness
@@ -76,7 +76,9 @@ def test_project_button_follows_the_order_without_a_fake_message(
     session: TutorSession, scripted: dict[str, ScriptedProvider]
 ) -> None:
     session.child.set_skill("variables", "Variablen", 2)
-    scripted["provider"] = ScriptedProvider(json_answers=[_plan("classes"), _plan("operators")])
+    scripted["provider"] = ScriptedProvider(
+        json_answers=[mission_plan_json("classes"), mission_plan_json("operators")]
+    )
     message = StudentMessage(
         intent="mission",
         session_id=session.id,
@@ -97,7 +99,7 @@ def test_project_button_follows_the_order_without_a_fake_message(
 def test_explicit_wish_may_use_a_later_topic(
     session: TutorSession, scripted: dict[str, ScriptedProvider]
 ) -> None:
-    scripted["provider"] = ScriptedProvider(json_answers=[_plan("classes")])
+    scripted["provider"] = ScriptedProvider(json_answers=[mission_plan_json("classes")])
     message = StudentMessage(
         intent="mission", session_id=session.id, project_id="spiel", message="Ich will Klassen"
     )
@@ -109,7 +111,9 @@ def test_project_button_stays_on_a_topic_below_stage_two(
     session: TutorSession, scripted: dict[str, ScriptedProvider]
 ) -> None:
     session.child.set_skill("variables", "Variablen", 1)
-    scripted["provider"] = ScriptedProvider(json_answers=[_plan("operators"), _plan("variables")])
+    scripted["provider"] = ScriptedProvider(
+        json_answers=[mission_plan_json("operators"), mission_plan_json("variables")]
+    )
     message = StudentMessage(
         intent="mission",
         session_id=session.id,

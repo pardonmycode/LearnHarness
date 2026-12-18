@@ -7,7 +7,7 @@ import json
 import pytest
 from django.test import Client
 from learnharness_protocol import LearningResponse, ReviewResult, StudentMessage
-from tutor_helpers import PLAYER, ScriptedProvider, _exercise_json, _headers
+from tutor_helpers import PLAYER, ScriptedProvider, auth_headers, exercise_json
 
 from children.models import LearningMission, LearningMissionStep
 from tutor import engine
@@ -19,7 +19,7 @@ pytestmark = pytest.mark.django_db
 def test_learn_round_releases_code_only_after_correct_answer(
     client: Client, token: str, session: TutorSession, scripted: dict[str, ScriptedProvider]
 ) -> None:
-    scripted["provider"] = ScriptedProvider(json_answers=[_exercise_json()])
+    scripted["provider"] = ScriptedProvider(json_answers=[exercise_json()])
     message = StudentMessage(
         intent="learn",
         session_id=session.id,
@@ -44,7 +44,7 @@ def test_learn_round_releases_code_only_after_correct_answer(
             f"/api/v1/exercises/{exercise_id}/submissions",
             {"exercise_id": exercise_id, "session_id": session.id, "answers": {"b1": answer}},
             content_type="application/json",
-            **_headers(token),
+            **auth_headers(token),
         )
         return ReviewResult.model_validate(result.json())
 
@@ -67,7 +67,7 @@ def test_too_much_generated_code_is_retried_then_refused(
 ) -> None:
     whole_game = PLAYER + "".join(f"var v{i} = {i}\n" for i in range(30))
     scripted["provider"] = ScriptedProvider(
-        json_answers=[_exercise_json(new_file_content=whole_game), _exercise_json()]
+        json_answers=[exercise_json(new_file_content=whole_game), exercise_json()]
     )
     message = StudentMessage(
         intent="learn",
@@ -98,7 +98,7 @@ def test_mission_step_uses_the_teacher_note(
         kind="learn",
         note="Betone, dass Namen klein geschrieben werden.",
     )
-    first_stage = _exercise_json(
+    first_stage = exercise_json(
         kind="multiple_choice",
         code="",
         blanks=[],
@@ -137,7 +137,7 @@ def test_wish_mission_is_planned_and_its_steps_work(
                     {"title": "Zähler anlegen", "kind": "exercise"},
                 ],
             },
-            _exercise_json(
+            exercise_json(
                 kind="multiple_choice",
                 blanks=[],
                 choices=[{"text": "ja", "correct": True}, {"text": "nein", "correct": False}],
@@ -165,7 +165,7 @@ def test_learn_round_rejects_code_that_drops_the_childs_lines(
     session: TutorSession, scripted: dict[str, ScriptedProvider]
 ) -> None:
     scripted["provider"] = ScriptedProvider(
-        json_answers=[_exercise_json(new_file_content="# nur neu\nprint(1)\n"), _exercise_json()]
+        json_answers=[exercise_json(new_file_content="# nur neu\nprint(1)\n"), exercise_json()]
     )
     message = StudentMessage(
         intent="learn",

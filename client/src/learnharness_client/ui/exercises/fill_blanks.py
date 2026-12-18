@@ -9,7 +9,7 @@ from ...texts import T
 from .base import ExerciseWidget, blank_order, chain_tab_order, inline_blanks_view
 
 
-def _mark_blanks(code: str) -> str:
+def mark_blanks(code: str) -> str:
     """Show {{blank_id}} placeholders as numbered gaps: [ 1 ], [ 2 ] …"""
     result = code
     index = 1
@@ -45,7 +45,7 @@ class FillBlanksWidget(ExerciseWidget):
             inline_blanks_view(
                 exercise.code,
                 dict(self.inputs),
-                accessible_name=T.BLANKS_CODE_A11Y.format(code=_mark_blanks(exercise.code)),
+                accessible_name=T.BLANKS_CODE_A11Y.format(code=mark_blanks(exercise.code)),
             )
         )
         self.finish_layout()

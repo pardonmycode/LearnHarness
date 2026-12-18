@@ -10,7 +10,7 @@ from learnharness_protocol import (
     TextBlank,
     TextBlanksExercise,
 )
-from mission_helpers import _answer, _start
+from mission_helpers import start_mission_message, step_answer_json
 from tutor_helpers import ScriptedProvider
 
 from tutor import engine, harness
@@ -67,14 +67,14 @@ def test_unclear_task_gets_a_second_try(
     session: TutorSession, scripted: dict[str, ScriptedProvider]
 ) -> None:
     session.child.set_skill("loops", "Schleifen", 3)
-    unclear = _answer(3) | {
+    unclear = step_answer_json(3) | {
         "prompt": "Setze die Münzen.",
         "code": "muenzen = {{1}}",
         "blanks": [{"answer": "5", "alternatives": []}],
     }
     clear = unclear | {"prompt": "Der Fuchs startet mit 5 Münzen."}
     scripted["provider"] = ScriptedProvider(json_answers=[unclear, clear])
-    response = engine.Tutor(session).handle(_start(session))
+    response = engine.Tutor(session).handle(start_mission_message(session))
     assert isinstance(response, LearningResponse) and response.exercise.prompt == clear["prompt"]
     assert "nicht eindeutig" in scripted["provider"].calls[1][1][-1]["content"]
 

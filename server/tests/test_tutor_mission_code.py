@@ -11,7 +11,7 @@ from learnharness_protocol import (
     Submission,
     TextBlanksExercise,
 )
-from mission_helpers import _answer, _start
+from mission_helpers import start_mission_message, step_answer_json
 from tutor_helpers import ScriptedProvider
 
 from tutor import engine, harness
@@ -21,7 +21,7 @@ pytestmark = pytest.mark.django_db
 
 
 def _code_step(session: TutorSession) -> StudentMessage:
-    message = _start(session)
+    message = start_mission_message(session)
     mission = Mission.model_validate(session.wish_missions["wunsch-1"])
     mission.steps[0].kind = "exercise"
     session.wish_missions = {mission.id: mission.model_dump(mode="json")}
@@ -30,7 +30,7 @@ def _code_step(session: TutorSession) -> StudentMessage:
 
 
 def _typed_code(new_file: str) -> dict[str, Any]:
-    return _answer(3) | {
+    return step_answer_json(3) | {
         "code": "for i in {{1}}:\n    muenzen += 1",
         "blanks": [{"answer": "range(5)", "alternatives": ["range(0, 5)"]}],
         "new_file_content": new_file,
@@ -115,8 +115,8 @@ def test_step_knows_which_topics_the_child_has_met(
     session: TutorSession, scripted: dict[str, ScriptedProvider]
 ) -> None:
     session.child.set_skill("variables", "Variablen", 2)
-    scripted["provider"] = ScriptedProvider(json_answers=[_answer(1)])
-    engine.Tutor(session).handle(_start(session))
+    scripted["provider"] = ScriptedProvider(json_answers=[step_answer_json(1)])
+    engine.Tutor(session).handle(start_mission_message(session))
     prompt = scripted["provider"].calls[0][1][0]["content"]
     assert "kennt das Kind schon: variables, loops." in prompt
     assert "classes" not in prompt

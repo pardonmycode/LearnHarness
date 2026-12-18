@@ -10,7 +10,12 @@ from learnharness_protocol import (
     Submission,
     TextBlanksExercise,
 )
-from mission_helpers import _answer, _level, _solve, _start
+from mission_helpers import (
+    solve_mission_step,
+    start_mission_message,
+    step_answer_json,
+    topic_level_of,
+)
 from tutor_helpers import ScriptedProvider
 
 from tutor import engine, harness
@@ -24,11 +29,11 @@ def test_child_moves_through_the_three_stages(
 ) -> None:
     for stage, kind in ((1, MultipleChoiceExercise), (2, FillBlanksExercise)):
         for _ in range(harness.STAGE_UP_AFTER):
-            assert _level(session) == stage if session.child.skills.exists() else stage == 1
-            assert isinstance(_solve(session, scripted, stage), kind)
-        assert _level(session) == stage + 1
-    assert isinstance(_solve(session, scripted, 3), TextBlanksExercise)
-    assert _level(session) == 3
+            assert topic_level_of(session) == stage if session.child.skills.exists() else stage == 1
+            assert isinstance(solve_mission_step(session, scripted, stage), kind)
+        assert topic_level_of(session) == stage + 1
+    assert isinstance(solve_mission_step(session, scripted, 3), TextBlanksExercise)
+    assert topic_level_of(session) == 3
 
 
 def test_only_first_try_answers_move_the_child_up(
@@ -36,26 +41,26 @@ def test_only_first_try_answers_move_the_child_up(
 ) -> None:
     session.child.set_skill("loops", "Schleifen", 1)
     for _ in range(harness.STAGE_UP_AFTER):
-        scripted["provider"] = ScriptedProvider(json_answers=[_answer(1)])
+        scripted["provider"] = ScriptedProvider(json_answers=[step_answer_json(1)])
         tutor = engine.Tutor(session)
-        exercise = tutor.handle(_start(session)).exercise
+        exercise = tutor.handle(start_mission_message(session)).exercise
         wrong = Submission(exercise_id=exercise.id, answers={"choice": "b"})
         assert tutor.review_submission(wrong).correct is False
         right = Submission(exercise_id=exercise.id, answers={"choice": "a"})
         assert tutor.review_submission(right).correct is True
         assert ExerciseRecord.objects.get(pk=exercise.id).wrong_attempts == 1
-    assert _level(session) == 1
+    assert topic_level_of(session) == 1
     for _ in range(harness.STAGE_UP_AFTER - 1):
-        _solve(session, scripted, 1)
-    assert _level(session) == 1
-    _solve(session, scripted, 1)
-    assert _level(session) == 2
+        solve_mission_step(session, scripted, 1)
+    assert topic_level_of(session) == 1
+    solve_mission_step(session, scripted, 1)
+    assert topic_level_of(session) == 2
 
 
 def test_wrong_answer_after_solving_changes_nothing(
     session: TutorSession, scripted: dict[str, ScriptedProvider]
 ) -> None:
-    exercise = _solve(session, scripted, 1)
+    exercise = solve_mission_step(session, scripted, 1)
     wrong = Submission(exercise_id=exercise.id, answers={"choice": "b"})
     engine.Tutor(session).review_submission(wrong)
     assert ExerciseRecord.objects.get(pk=exercise.id).wrong_attempts == 0
@@ -64,8 +69,8 @@ def test_wrong_answer_after_solving_changes_nothing(
 def test_wrong_kind_for_the_stage_is_rejected_once(
     session: TutorSession, scripted: dict[str, ScriptedProvider]
 ) -> None:
-    scripted["provider"] = ScriptedProvider(json_answers=[_answer(2), _answer(1)])
-    response = engine.Tutor(session).handle(_start(session))
+    scripted["provider"] = ScriptedProvider(json_answers=[step_answer_json(2), step_answer_json(1)])
+    response = engine.Tutor(session).handle(start_mission_message(session))
     assert isinstance(response, LearningResponse)
     assert isinstance(response.exercise, MultipleChoiceExercise)
     assert len(scripted["provider"].calls) == 2
@@ -75,9 +80,9 @@ def test_typed_answer_never_reaches_the_child_and_accepts_spellings(
     session: TutorSession, scripted: dict[str, ScriptedProvider]
 ) -> None:
     session.child.set_skill("loops", "Schleifen", 3)
-    scripted["provider"] = ScriptedProvider(json_answers=[_answer(3)])
+    scripted["provider"] = ScriptedProvider(json_answers=[step_answer_json(3)])
     tutor = engine.Tutor(session)
-    response = tutor.handle(_start(session))
+    response = tutor.handle(start_mission_message(session))
     assert isinstance(response.exercise, TextBlanksExercise)
     assert "range" not in response.exercise.model_dump_json()
     for typed, right in (("print(5)", False), ("", False), ("range(0,5)", True)):
@@ -110,17 +115,17 @@ def test_other_exercises_do_not_unlock_higher_stages(session: TutorSession) -> N
     tutor = engine.Tutor(session)
     for _ in range(3):
         tutor._raise_skill("loops")
-    assert _level(session) == 1
+    assert topic_level_of(session) == 1
     for _ in range(3):
         tutor._raise_skill("movement")
-    assert _level(session, "movement") == 3
+    assert topic_level_of(session, "movement") == 3
 
 
 def test_old_mission_without_topic_starts_gently(
     session: TutorSession, scripted: dict[str, ScriptedProvider]
 ) -> None:
-    scripted["provider"] = ScriptedProvider(json_answers=[_answer(1, "conditions")])
-    response = engine.Tutor(session).handle(_start(session, "movement"))
+    scripted["provider"] = ScriptedProvider(json_answers=[step_answer_json(1, "conditions")])
+    response = engine.Tutor(session).handle(start_mission_message(session, "movement"))
     assert isinstance(response.exercise, MultipleChoiceExercise)
     assert response.exercise.skill == "Bedingungen"
 

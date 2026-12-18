@@ -10,7 +10,7 @@ from learnharness_client import design
 from ...texts import T
 from ..theme import monospace_font
 from .base import ExerciseWidget, chain_tab_order, inline_blanks_view
-from .fill_blanks import _mark_blanks, numbered_ids
+from .fill_blanks import mark_blanks, numbered_ids
 
 
 class TextBlanksWidget(ExerciseWidget):
@@ -33,7 +33,7 @@ class TextBlanksWidget(ExerciseWidget):
             inline_blanks_view(
                 exercise.code,
                 dict(self.inputs),
-                accessible_name=T.TEXT_BLANKS_CODE_A11Y.format(code=_mark_blanks(exercise.code)),
+                accessible_name=T.TEXT_BLANKS_CODE_A11Y.format(code=mark_blanks(exercise.code)),
             )
         )
         self.finish_layout()

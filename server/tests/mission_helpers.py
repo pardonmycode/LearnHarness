@@ -17,7 +17,7 @@ from tutor import engine
 from tutor.models import TutorSession
 
 
-def _answer(stage: int, skill: str = "loops") -> dict[str, Any]:
+def step_answer_json(stage: int, skill: str = "loops") -> dict[str, Any]:
     base: dict[str, Any] = {
         "message": "Los",
         "skill": skill,
@@ -48,7 +48,7 @@ def _answer(stage: int, skill: str = "loops") -> dict[str, Any]:
     return base
 
 
-def _start(session: TutorSession, topic: str | None = "loops") -> StudentMessage:
+def start_mission_message(session: TutorSession, topic: str | None = "loops") -> StudentMessage:
     mission = Mission(
         id="wunsch-1",
         title="Fünf Münzen",
@@ -72,10 +72,12 @@ def _start(session: TutorSession, topic: str | None = "loops") -> StudentMessage
     )
 
 
-def _solve(session: TutorSession, scripted: dict[str, ScriptedProvider], stage: int) -> Any:
-    scripted["provider"] = ScriptedProvider(json_answers=[_answer(stage)])
+def solve_mission_step(
+    session: TutorSession, scripted: dict[str, ScriptedProvider], stage: int
+) -> Any:
+    scripted["provider"] = ScriptedProvider(json_answers=[step_answer_json(stage)])
     tutor = engine.Tutor(session)
-    response = tutor.handle(_start(session))
+    response = tutor.handle(start_mission_message(session))
     assert isinstance(response, LearningResponse) and response.exercise is not None
     exercise = response.exercise
     answers: dict[str, Any] = {"choice": "a"} if stage == 1 else {"b1": "range"}
@@ -85,11 +87,11 @@ def _solve(session: TutorSession, scripted: dict[str, ScriptedProvider], stage: 
     return exercise
 
 
-def _level(session: TutorSession, topic: str = "loops") -> int:
+def topic_level_of(session: TutorSession, topic: str = "loops") -> int:
     return session.child.skills.get(skill_id=topic).level
 
 
-def _plan(skill: str) -> dict[str, Any]:
+def mission_plan_json(skill: str) -> dict[str, Any]:
     return {
         "title": "Münzen",
         "goal": "Zählen",

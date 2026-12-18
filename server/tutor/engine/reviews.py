@@ -26,7 +26,7 @@ from children.models import Child
 from .. import harness
 from ..models import ExerciseRecord
 from ..providers import ProviderError
-from .tasks import TOO_FAST, UNAVAILABLE, Response, _error
+from .tasks import TOO_FAST, UNAVAILABLE, Response, error_message
 
 
 class TutorReviews:
@@ -35,9 +35,9 @@ class TutorReviews:
     def hint(self, task_id: str) -> Response:
         task = TASKS.get(task_id)
         if task is None:
-            return _error("unknown_task", "Diese Aufgabe kenne ich nicht.")
+            return error_message("unknown_task", "Diese Aufgabe kenne ich nicht.")
         if self._rate_limited():
-            return _error("rate_limited", TOO_FAST, retry_after=30)
+            return error_message("rate_limited", TOO_FAST, retry_after=30)
         level = min(4, int(self.session.hint_levels.get(task_id, 0)) + 1)
         language = TASK_LANGUAGES.get(task_id, "gdscript")
         message = StudentMessage(
@@ -56,7 +56,7 @@ class TutorReviews:
                 None,
             )
         except ProviderError:
-            return _error("model_unavailable", UNAVAILABLE, retry_after=10)
+            return error_message("model_unavailable", UNAVAILABLE, retry_after=10)
         self.session.hint_levels = {**self.session.hint_levels, task_id: level}
         self.session.save(update_fields=["hint_levels"])
         return LearningResponse(mode="hint", message=text, hint_level=level)
@@ -67,7 +67,7 @@ class TutorReviews:
             id=submission.exercise_id, session=self.session
         ).first()
         if record is None:
-            return _error("unknown_exercise", "Diese Aufgabe kenne ich nicht (mehr).")
+            return error_message("unknown_exercise", "Diese Aufgabe kenne ich nicht (mehr).")
         results = harness.check_answers(record.answers, submission.answers)
         correct = all(results.values())
         per_item = [ReviewItem(id=key, correct=value) for key, value in results.items()]
@@ -125,7 +125,7 @@ class TutorReviews:
         """Feedback on the open script; it never changes the child's progress."""
         code = message.code_excerpt or ""
         if not code.strip():
-            return _error("no_code", "Öffne zuerst das Skript, das ich prüfen soll.")
+            return error_message("no_code", "Öffne zuerst das Skript, das ich prüfen soll.")
         task = None if message.project_description else TASKS.get(message.current_task or "")
         line_count = len(code.splitlines())
         findings = (
@@ -175,9 +175,9 @@ class TutorReviews:
     def review_code(self, submission: CodeSubmission) -> ReviewResult | ErrorMessage:
         task = TASKS.get(submission.task_id)
         if task is None:
-            return _error("unknown_task", "Diese Aufgabe kenne ich nicht.")
+            return error_message("unknown_task", "Diese Aufgabe kenne ich nicht.")
         if self._rate_limited():
-            return _error("rate_limited", TOO_FAST, retry_after=30)
+            return error_message("rate_limited", TOO_FAST, retry_after=30)
         language = TASK_LANGUAGES.get(task.id, "gdscript")
         message = StudentMessage(
             intent="chat",
@@ -211,7 +211,7 @@ class TutorReviews:
                 build,
             )
         except ProviderError:
-            return _error("model_unavailable", UNAVAILABLE, retry_after=10)
+            return error_message("model_unavailable", UNAVAILABLE, retry_after=10)
         if review.correct:
             self._raise_skill(TASK_SKILLS.get(task.id, "movement"))
         return review

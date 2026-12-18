@@ -6,7 +6,7 @@ import pytest
 from django.contrib.auth.models import User
 from django.test import Client
 from learnharness_protocol import SessionInfo
-from tutor_helpers import ScriptedProvider, _headers
+from tutor_helpers import ScriptedProvider, auth_headers
 
 from children.models import ApiClient, Child
 from tutor import engine
@@ -38,7 +38,7 @@ def session(client: Client, token: str) -> TutorSession:
             "experience_level": 1,
         },
         content_type="application/json",
-        **_headers(token),
+        **auth_headers(token),
     )
     assert response.status_code == 201
     info = SessionInfo.model_validate(response.json())

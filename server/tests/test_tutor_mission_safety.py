@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 from learnharness_protocol import LearningResponse, TextBlank, TextBlanksExercise
-from mission_helpers import _answer, _start
+from mission_helpers import start_mission_message, step_answer_json
 from tutor_helpers import ScriptedProvider
 
 from tutor import engine, harness
@@ -58,13 +58,13 @@ def test_broken_python_gets_a_second_try(
     from learnharness_protocol import Mission
 
     session.child.set_skill("loops", "Schleifen", 3)
-    message = _start(session)
+    message = start_mission_message(session)
     mission = Mission.model_validate(session.wish_missions["wunsch-1"])
     mission.steps[0].kind = "exercise"
     session.wish_missions = {mission.id: mission.model_dump(mode="json")}
     session.save(update_fields=["wish_missions"])
     message = message.model_copy(update={"file": "main.py", "code_excerpt": "muenzen = 0\n"})
-    answer = _answer(3) | {"code": "for i in {{1}}:\n    muenzen += 1"}
+    answer = step_answer_json(3) | {"code": "for i in {{1}}:\n    muenzen += 1"}
     broken = answer | {"new_file_content": "muenzen = 0\nfor i in range(5)\n    muenzen += 1\n"}
     good = answer | {"new_file_content": "muenzen = 0\nfor i in range(5):\n    muenzen += 1\n"}
     scripted["provider"] = ScriptedProvider(json_answers=[broken, good])

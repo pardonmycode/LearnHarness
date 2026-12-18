@@ -27,10 +27,11 @@ from learnharness_protocol import (
     SessionInfo,
     Submission,
 )
-from pydantic import BaseModel, ValidationError
+from pydantic import ValidationError
 
-from children.api import _authenticate
+from children.auth import authenticate
 from children.models import ApiClient, Child
+from learnharness_server.api_common import error_response, json_response
 
 from .engine import Tutor
 from .models import TutorSession
@@ -39,20 +40,12 @@ from .providers import model_available
 View = Callable[..., JsonResponse]
 
 
-def _json(model: BaseModel, status: int = 200) -> JsonResponse:
-    return JsonResponse(model.model_dump(mode="json"), status=status)
-
-
-def _error(status: int, code: str, message: str) -> JsonResponse:
-    return _json(ErrorMessage(code=code, message_for_child=message), status)
-
-
 def _status(error: ErrorMessage) -> int:
     return {"rate_limited": 429, "model_unavailable": 503}.get(error.code, 400)
 
 
 def tutor_client(request: HttpRequest) -> tuple[bool, ApiClient | None]:
-    client = _authenticate(request)
+    client = authenticate(request)
     return (client is not None or not settings.TUTOR_REQUIRE_TOKEN), client
 
 
@@ -62,16 +55,18 @@ def tutor_view(methods: set[str]) -> Callable[[View], View]:
         @wraps(view)
         def wrapper(request: HttpRequest, *args: Any, **kwargs: Any) -> JsonResponse:
             if request.method not in methods:
-                return _error(405, "method_not_allowed", "Diese Aktion gibt es hier nicht.")
+                return error_response(405, "method_not_allowed", "Diese Aktion gibt es hier nicht.")
             allowed, client = tutor_client(request)
             if not allowed:
-                return _error(401, "unauthorized", "Die App ist nicht beim Server angemeldet.")
+                return error_response(
+                    401, "unauthorized", "Die App ist nicht beim Server angemeldet."
+                )
             try:
                 return view(request, client, *args, **kwargs)
             except ValidationError:
-                return _error(400, "invalid_request", "Die Anfrage war nicht gültig.")
+                return error_response(400, "invalid_request", "Die Anfrage war nicht gültig.")
             except TutorSession.DoesNotExist:
-                return _error(404, "unknown_session", "Die Lernsitzung ist abgelaufen.")
+                return error_response(404, "unknown_session", "Die Lernsitzung ist abgelaufen.")
 
         return wrapper
 
@@ -82,7 +77,7 @@ def tutor_view(methods: set[str]) -> Callable[[View], View]:
 def health(request: HttpRequest) -> JsonResponse:
     # No token needed: the app shows the connection status before anything else.
     ok, latency = model_available()
-    return _json(HealthStatus(server_ok=True, model_ok=ok, latency_ms=latency))
+    return json_response(HealthStatus(server_ok=True, model_ok=ok, latency_ms=latency))
 
 
 @tutor_view({"POST"})
@@ -99,7 +94,7 @@ def sessions(request: HttpRequest, client: ApiClient | None) -> JsonResponse:
         project_id=data.project_id[:200],
         api_client=client,
     )
-    return _json(
+    return json_response(
         SessionInfo(
             session_id=session.id,
             student_pseudonym=session.pseudonym,
@@ -119,15 +114,15 @@ def _session(session_id: str) -> TutorSession:
 def hints(request: HttpRequest, client: ApiClient | None, session_id: str) -> JsonResponse:
     request_data = HintRequest.model_validate_json(request.body)
     result = Tutor(_session(session_id)).hint(request_data.task_id)
-    return _json(result, _status(result) if isinstance(result, ErrorMessage) else 200)
+    return json_response(result, _status(result) if isinstance(result, ErrorMessage) else 200)
 
 
 @tutor_view({"GET"})
 def task_detail(request: HttpRequest, client: ApiClient | None, task_id: str) -> JsonResponse:
     task = TASKS.get(task_id)
     if task is None:
-        return _error(404, "unknown_task", "Diese Aufgabe kenne ich nicht.")
-    return _json(task)
+        return error_response(404, "unknown_task", "Diese Aufgabe kenne ich nicht.")
+    return json_response(task)
 
 
 @tutor_view({"POST"})
@@ -136,19 +131,19 @@ def exercise_submission(
 ) -> JsonResponse:
     submission = Submission.model_validate_json(request.body)
     if submission.exercise_id != exercise_id or not submission.session_id:
-        return _error(400, "invalid_request", "Die Anfrage war nicht gültig.")
+        return error_response(400, "invalid_request", "Die Anfrage war nicht gültig.")
     result = Tutor(_session(submission.session_id)).review_submission(submission)
     status = 404 if isinstance(result, ErrorMessage) else 200
-    return _json(result, status)
+    return json_response(result, status)
 
 
 @tutor_view({"POST"})
 def code_submission(request: HttpRequest, client: ApiClient | None, task_id: str) -> JsonResponse:
     submission = CodeSubmission.model_validate_json(request.body)
     if submission.task_id != task_id:
-        return _error(400, "invalid_request", "Die Anfrage war nicht gültig.")
+        return error_response(400, "invalid_request", "Die Anfrage war nicht gültig.")
     result = Tutor(_session(submission.session_id)).review_code(submission)
-    return _json(result, _status(result) if isinstance(result, ErrorMessage) else 200)
+    return json_response(result, _status(result) if isinstance(result, ErrorMessage) else 200)
 
 
 @tutor_view({"GET"})
@@ -156,5 +151,5 @@ def progress(request: HttpRequest, client: ApiClient | None) -> JsonResponse:
     session_id = request.GET.get("session_id", "")
     session = TutorSession.objects.select_related("child").filter(pk=session_id).first()
     if session is None or session.child is None:
-        return _json(ProgressUpdate())
-    return _json(session.child.progress())
+        return json_response(ProgressUpdate())
+    return json_response(session.child.progress())

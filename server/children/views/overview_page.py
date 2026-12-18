@@ -11,7 +11,7 @@ from django.shortcuts import redirect, render
 from django.utils.text import slugify
 
 from ..models import LearningGroup, SkillLevel
-from .common import ALL, UNGROUPED, _csv_response, _local, _select, build_table
+from .common import ALL, UNGROUPED, build_table, csv_response, local_time, select_rows
 
 
 @staff_member_required
@@ -25,7 +25,7 @@ def overview(request: HttpRequest, selection: str = ALL) -> HttpResponse:
     if selection not in (ALL, UNGROUPED) and not selection.isdigit():
         return redirect("overview")
 
-    chosen_selection = _select(selection)
+    chosen_selection = select_rows(selection)
     columns, rows = build_table(list(chosen_selection.children.order_by("pseudonym")))
     context = {
         **admin.site.each_context(request),
@@ -45,10 +45,10 @@ def overview(request: HttpRequest, selection: str = ALL) -> HttpResponse:
 
 @staff_member_required
 def overview_csv(request: HttpRequest, selection: str = ALL) -> HttpResponse:
-    chosen = _select(selection)
+    chosen = select_rows(selection)
     columns, rows = build_table(list(chosen.children.order_by("pseudonym")))
     name = chosen.group.name if chosen.group else selection
-    response = _csv_response(f"uebersicht-{slugify(name) or 'gruppe'}.csv")
+    response = csv_response(f"uebersicht-{slugify(name) or 'gruppe'}.csv")
     writer = csv.writer(response, delimiter=";")
     writer.writerow(
         ["Spitzname", "Gruppe", "Level", "Zuletzt gesehen", *[c.label for c in columns]]
@@ -59,7 +59,7 @@ def overview_csv(request: HttpRequest, selection: str = ALL) -> HttpResponse:
                 row.child.pseudonym,
                 row.child.group.name if row.child.group else "",
                 row.child.max_level,
-                _local(row.child.last_seen_at),
+                local_time(row.child.last_seen_at),
                 *[cell.get_level_display() if cell else "" for cell in row.cells],
             ]
         )

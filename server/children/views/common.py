@@ -55,7 +55,7 @@ class Selection:
     title: str
 
 
-def _select(selection: str) -> Selection:
+def select_rows(selection: str) -> Selection:
     children = (
         Child.objects.filter(active=True)
         .select_related("group")
@@ -76,7 +76,7 @@ def _select(selection: str) -> Selection:
     return Selection(children.filter(group=group), group, f"Übersicht: {group.name}")
 
 
-def _csv_response(filename: str) -> HttpResponse:
+def csv_response(filename: str) -> HttpResponse:
     response = HttpResponse(content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     # BOM + semicolon: German Excel opens the file with umlauts and columns intact.
@@ -84,5 +84,5 @@ def _csv_response(filename: str) -> HttpResponse:
     return response
 
 
-def _local(moment: datetime | None) -> str:
+def local_time(moment: datetime | None) -> str:
     return timezone.localtime(moment).strftime("%d.%m.%Y %H:%M") if moment else ""

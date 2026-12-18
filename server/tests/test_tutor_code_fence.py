@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 from learnharness_protocol import LearningResponse, StudentMessage
-from tutor_helpers import PLAYER, ScriptedProvider, _exercise_json
+from tutor_helpers import PLAYER, ScriptedProvider, exercise_json
 
 from tutor import engine, harness
 from tutor.models import AiSettings, ExerciseRecord, TutorSession
@@ -43,7 +43,7 @@ def test_fenced_file_is_stored_without_the_fence(
     session: TutorSession, scripted: dict[str, ScriptedProvider]
 ) -> None:
     fenced = f"```gdscript\n{NEW}```"
-    scripted["provider"] = ScriptedProvider(json_answers=[_exercise_json(new_file_content=fenced)])
+    scripted["provider"] = ScriptedProvider(json_answers=[exercise_json(new_file_content=fenced)])
     response = engine.Tutor(session).handle(_learn(session))
     assert isinstance(response, LearningResponse) and response.exercise is not None
     record = ExerciseRecord.objects.get(pk=response.exercise.id)
@@ -56,7 +56,7 @@ def test_fence_inside_the_file_gets_a_second_try(
 ) -> None:
     broken = PLAYER + "```\nvar jump_force = 400\n"
     scripted["provider"] = ScriptedProvider(
-        json_answers=[_exercise_json(new_file_content=broken), _exercise_json()]
+        json_answers=[exercise_json(new_file_content=broken), exercise_json()]
     )
     response = engine.Tutor(session).handle(_learn(session))
     assert isinstance(response, LearningResponse) and response.exercise is not None

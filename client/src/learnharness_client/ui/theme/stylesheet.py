@@ -9,7 +9,7 @@ from learnharness_client import design as d
 from .palettes import HIGH_CONTRAST, ThemeColors
 
 
-def _palette(c: ThemeColors) -> QPalette:
+def build_palette(c: ThemeColors) -> QPalette:
     palette = QPalette()
     role = QPalette.ColorRole
     palette.setColor(role.Window, QColor(c.window))

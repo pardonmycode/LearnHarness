@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from ..models import Child, ProgressEvent, SkillLevel
-from .common import _csv_response, _local
+from .common import csv_response, local_time
 
 
 @dataclass(frozen=True)
@@ -112,7 +112,7 @@ def child_history(request: HttpRequest, profile_id: str) -> HttpResponse:
 def child_history_csv(request: HttpRequest, profile_id: str) -> HttpResponse:
     child = get_object_or_404(Child, pk=profile_id)
     period = Period.from_request(request)
-    response = _csv_response(f"verlauf-{slugify(child.pseudonym) or child.pk}.csv")
+    response = csv_response(f"verlauf-{slugify(child.pseudonym) or child.pk}.csv")
     writer = csv.writer(response, delimiter=";")
     writer.writerow(["Zeitpunkt", "Art", "Bezeichnung", "Stand"])
     for event in reversed(list(period.filter(child.events.all()))):  # oldest first
@@ -122,5 +122,7 @@ def child_history_csv(request: HttpRequest, profile_id: str) -> HttpResponse:
             state = f"Level {event.value}"
         else:
             state = "abgeschlossen"
-        writer.writerow([_local(event.recorded_at), event.get_kind_display(), event.label, state])
+        writer.writerow(
+            [local_time(event.recorded_at), event.get_kind_display(), event.label, state]
+        )
     return response

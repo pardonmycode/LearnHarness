@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 from learnharness_protocol import StudentMessage
-from tutor_helpers import PLAYER, _exercise_json
+from tutor_helpers import PLAYER, exercise_json
 
 from tutor import harness
 from tutor.models import AiSettings
@@ -36,14 +36,14 @@ def test_stream_guard_catches_code_without_fence() -> None:
 
 
 def test_build_exercise_keeps_answers_on_the_server() -> None:
-    built = harness.build_exercise(_exercise_json(), max_lines=3, prefix="learn")
+    built = harness.build_exercise(exercise_json(), max_lines=3, prefix="learn")
     sent = built.exercise.model_dump_json()
     assert built.answers == {"b1": "var"}
     assert "{{b1}}" in built.exercise.code  # type: ignore[union-attr]
     assert '"answer"' not in sent and "correct" not in sent
 
     choice = harness.build_exercise(
-        _exercise_json(
+        exercise_json(
             kind="multiple_choice",
             blanks=[],
             choices=[{"text": "falsch", "correct": False}, {"text": "richtig", "correct": True}],
@@ -54,7 +54,7 @@ def test_build_exercise_keeps_answers_on_the_server() -> None:
     assert choice.answers == {"choice": "b"}
     with pytest.raises(harness.HarnessRejected):
         harness.build_exercise(
-            _exercise_json(
+            exercise_json(
                 kind="multiple_choice",
                 blanks=[],
                 choices=[{"text": "a", "correct": True}, {"text": "b", "correct": True}],

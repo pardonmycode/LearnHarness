@@ -13,7 +13,7 @@ from learnharness_protocol import (
     SceneNode,
     StudentMessage,
 )
-from tutor_helpers import PLAYER, ScriptedProvider, _exercise_json, _headers
+from tutor_helpers import PLAYER, ScriptedProvider, auth_headers, exercise_json
 
 from tutor import engine, harness
 from tutor.models import ExerciseRecord, TutorSession
@@ -70,7 +70,7 @@ def _submit(client: Client, token: str, session: TutorSession, exercise_id: str,
         f"/api/v1/exercises/{exercise_id}/submissions",
         {"exercise_id": exercise_id, "session_id": session.id, "answers": {"b1": answer}},
         content_type="application/json",
-        **_headers(token),
+        **auth_headers(token),
     )
     return ReviewResult.model_validate(result.json())
 
@@ -78,7 +78,7 @@ def _submit(client: Client, token: str, session: TutorSession, exercise_id: str,
 def test_scene_changes_are_previewed_and_released_after_the_right_answer(
     client: Client, token: str, session: TutorSession, scripted: dict[str, ScriptedProvider]
 ) -> None:
-    answer = _exercise_json(new_file_content=TIMER_CODE, scene_changes=TIMER_CHANGES)
+    answer = exercise_json(new_file_content=TIMER_CODE, scene_changes=TIMER_CHANGES)
     scripted["provider"] = ScriptedProvider(json_answers=[answer])
     response = _learn(
         session, scene=SCENE, input_actions=["springen"], project_files=["player/player.tscn"]
@@ -111,13 +111,13 @@ def test_scene_changes_are_previewed_and_released_after_the_right_answer(
 def test_code_with_a_missing_node_is_retried(
     session: TutorSession, scripted: dict[str, ScriptedProvider]
 ) -> None:
-    broken = _exercise_json(
+    broken = exercise_json(
         new_file_content=PLAYER
         + "# Wie stark die Figur springt\nvar jump_force = 400\n\n"
         + "# Startet den Timer\nfunc _ready():\n\t$Timer.start()\n",
         scene_changes=[],
     )
-    fixed = _exercise_json(new_file_content=TIMER_CODE, scene_changes=TIMER_CHANGES)
+    fixed = exercise_json(new_file_content=TIMER_CODE, scene_changes=TIMER_CHANGES)
     scripted["provider"] = ScriptedProvider(json_answers=[broken, fixed])
     response = _learn(session, scene=SCENE)
     retry = scripted["provider"].calls[1][1]
@@ -128,7 +128,7 @@ def test_code_with_a_missing_node_is_retried(
 def test_without_a_scene_nothing_in_the_scene_changes(
     session: TutorSession, scripted: dict[str, ScriptedProvider]
 ) -> None:
-    scripted["provider"] = ScriptedProvider(json_answers=[_exercise_json()])
+    scripted["provider"] = ScriptedProvider(json_answers=[exercise_json()])
     response = _learn(session, input_actions=[])
     system = scripted["provider"].calls[0][0]
     assert "keine Szene bekannt" in system and response.scene_preview is None
@@ -140,7 +140,7 @@ def test_python_projects_get_no_scene_help(
     session: TutorSession, scripted: dict[str, ScriptedProvider]
 ) -> None:
     python_code = "speed = 200\n"
-    answer = _exercise_json(
+    answer = exercise_json(
         new_file_content=python_code + "# Wie stark die Figur springt\njump_force = 400\n",
         code="{{1}} = 400",
         blanks=[{"options": ["jump_force", "def", "if"], "answer": "jump_force"}],
@@ -164,12 +164,12 @@ def test_python_projects_get_no_scene_help(
 def test_code_that_loads_a_missing_scene_is_retried(
     session: TutorSession, scripted: dict[str, ScriptedProvider]
 ) -> None:
-    loads_slime = _exercise_json(
+    loads_slime = exercise_json(
         new_file_content=PLAYER
         + "# Wie stark die Figur springt\nvar jump_force = 400\n"
         + '# Die Schleim-Szene\nvar slime = preload("res://slime.tscn")\n',
     )
-    scripted["provider"] = ScriptedProvider(json_answers=[loads_slime, _exercise_json()])
+    scripted["provider"] = ScriptedProvider(json_answers=[loads_slime, exercise_json()])
     _learn(session, scene=SCENE, project_files=["player/player.tscn"])
     retry = scripted["provider"].calls[1][1]
     assert "res://slime.tscn gibt es im Projekt nicht" in retry[-1]["content"]
@@ -182,7 +182,7 @@ def test_step_without_code_promises_no_scene_change(
 
     mission = LearningMission.objects.create(mission_id="timer", title="Timer", goal="Warten")
     LearningMissionStep.objects.create(mission=mission, step_id="s1", title="Was?", kind="learn")
-    choice = _exercise_json(
+    choice = exercise_json(
         kind="multiple_choice",
         code="",
         blanks=[],

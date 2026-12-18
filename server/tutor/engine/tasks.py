@@ -25,5 +25,5 @@ def protocol_at_least(message: StudentMessage, version: tuple[int, ...]) -> bool
     return own >= version
 
 
-def _error(code: str, message: str, retry_after: int | None = None) -> ErrorMessage:
+def error_message(code: str, message: str, retry_after: int | None = None) -> ErrorMessage:
     return ErrorMessage(code=code, message_for_child=message, retry_after=retry_after)

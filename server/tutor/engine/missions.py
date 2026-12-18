@@ -18,7 +18,7 @@ from children.models import LearningMission
 from .. import harness
 from ..models import ExerciseRecord
 from .file_redirects import other_file_redirect
-from .tasks import Response, _error
+from .tasks import Response, error_message
 
 
 class TutorMissions:
@@ -101,7 +101,7 @@ class TutorMissions:
             else None
         )
         if mission is None or step is None:
-            return _error("unknown_step", "Diesen Missionsschritt kenne ich nicht.")
+            return error_message("unknown_step", "Diesen Missionsschritt kenne ich nicht.")
         if step.kind == "try":
             return LearningResponse(
                 mode="explanation",
