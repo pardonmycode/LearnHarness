@@ -29,7 +29,7 @@ the product's own promises rather than in classic web security:
 | SEC-3 | Device tokens are not scoped: any PC can change any child | **Medium** |
 | SEC-4 | AI rate limit is keyed by a client-chosen profile id | **Medium** |
 | SEC-5 | Public deployment: admin login without brute-force protection, daphne on `0.0.0.0` | **Medium** |
-| SEC-6 | Default teacher password `coden` is public and comes back when the setting is deleted | **Medium** |
+| SEC-6 | Default teacher password is public and comes back when the setting is deleted | **Medium** |
 | SEC-7 | CSV formula injection through child pseudonyms in teacher exports | **Medium** |
 | SEC-8 | Claude CLI runs in shared `/tmp`, picks up `CLAUDE.md`, inherits all server secrets | Low–Medium |
 | SEC-9 | Plain HTTP by default: device token in clear text on the LAN | Low |
@@ -158,7 +158,7 @@ reverse tunnel (`-R 127.0.0.1:8000:127.0.0.1:8000`).
 
 ### SEC-6. Default teacher password (medium)
 
-`client/.../config/teacher.py:15` sets `DEFAULT_TEACHER_PASSWORD = "coden"`. The repository is
+`client/.../config/teacher.py:15` sets a default teacher password. The repository is
 public, and the comment already says it is no protection. Two extra problems:
 
 - The app does not force a change on first use of the teacher area.
@@ -172,6 +172,10 @@ The teacher area can reset progress, delete profiles and set levels locally.
 an empty value, lock the area until a teacher sets one again (the admin server could also push
 a password hash to the PC). Accept that a local password only stops casual misuse; real limits
 belong on the server (SEC-3).
+
+**Decision:** not changed. The default password stays on purpose, so the app is usable
+without setup; FUNKTIONEN.md says so and asks teachers to change it. The limits that matter are
+on the server.
 
 ### SEC-7. CSV formula injection (medium)
 

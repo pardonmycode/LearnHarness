@@ -8,8 +8,7 @@ class TeacherTexts:
     TEACHER_MENU = "Lehrkraft-Bereich …"
     TEACHER_TITLE = "Lehrkraft-Bereich"
     TEACHER_SET_PASSWORD_INTRO = (
-        "Für den Lehrkraft-Bereich gibt es noch kein Passwort. Lege jetzt eines fest; "
-        "Kinder brauchen es nicht."
+        "Lege einmalig ein Passwort für den Lehrkraft-Bereich fest. Kinder brauchen es nicht."
     )
     TEACHER_PASSWORD = "Passwort:"
     TEACHER_PASSWORD_REPEAT = "Wiederholen:"

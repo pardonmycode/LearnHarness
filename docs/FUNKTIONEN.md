@@ -36,9 +36,11 @@ Was die App für Kinder und der Server für Lehrkräfte kann. Einrichtung und Be
 | **Fortschritt** | Stand je Fähigkeit (Noch nicht begonnen · Mit Hilfe · Fast selbstständig · Sicher), ohne Punktestand. |
 
 ### Lehrkraft-Bereich in der App
-**Bearbeiten → Lehrkraft-Bereich …** (mit Passwort; beim ersten Öffnen legt die Lehrkraft es
-fest, ein Standardpasswort gibt es nicht. Es schützt nur vor neugierigen Kindern; verbindliche
-Grenzen setzt der Server):
+**Bearbeiten → Lehrkraft-Bereich …** (mit Passwort; bis eine Lehrkraft es über „Passwort
+ändern …“ ändert, gilt ein Standardpasswort – bitte vor dem Einsatz mit Kindern ändern). Das
+Standardpasswort ist **gewollt**: Die App soll ohne Einrichtung sofort nutzbar sein. Es steht im
+öffentlichen Quelltext und kehrt zurück, wenn jemand das gespeicherte Passwort löscht; es schützt
+also nur vor neugierigen Kindern. Verbindliche Grenzen setzt der Server:
 - Level setzen oder senken, Fortschritt zurücksetzen, Profile löschen (nur ohne zentrale
   Verwaltung – sonst passiert das im Admin).
 - **Zentrale Verwaltung …**: Serveradresse, Name des PCs und „Zugang anfragen“ (oder ein

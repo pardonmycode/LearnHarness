@@ -32,33 +32,19 @@ def test_teacher_password_is_hashed_and_checked(settings: AppSettings) -> None:
     assert not settings.check_teacher_password("falsch")
 
 
-def test_there_is_no_default_password(settings: AppSettings) -> None:
-    for guess in ("coden", "", "schlüssel"):
-        assert not settings.check_teacher_password(guess)
+def test_default_password_only_until_an_own_one_is_set(settings: AppSettings) -> None:
+    assert settings.check_teacher_password("coden")
+    assert not settings.check_teacher_password("")
+    assert not settings.check_teacher_password("schlüssel")
+    settings.set_teacher_password("geheim123")
+    assert settings.check_teacher_password("geheim123")
+    assert not settings.check_teacher_password("coden")
 
 
-def test_teacher_area_first_asks_for_a_new_password(
-    qtbot: QtBot, settings: AppSettings, monkeypatch: MonkeyPatch
-) -> None:
-    def set_password(dialog: PasswordDialog) -> int:
-        qtbot.addWidget(dialog)
-        assert dialog.create
-        dialog.password.setText("lehrerin1")
-        dialog.repeat.setText("lehrerin1")
-        dialog._accept()
-        return dialog.result()
-
-    monkeypatch.setattr(PasswordDialog, "exec", set_password)
-    assert unlock_teacher_area(settings)
-    assert settings.check_teacher_password("lehrerin1")
-
-
-@pytest.mark.parametrize(("entered", "opened"), [("geheim123", True), ("coden", False)])
-def test_teacher_area_asks_for_the_password(
+@pytest.mark.parametrize(("entered", "opened"), [("coden", True), ("falsch", False)])
+def test_teacher_area_asks_for_the_default_password(
     qtbot: QtBot, settings: AppSettings, monkeypatch: MonkeyPatch, entered: str, opened: bool
 ) -> None:
-    settings.set_teacher_password("geheim123")
-
     def enter_password(dialog: PasswordDialog) -> int:
         qtbot.addWidget(dialog)
         assert not dialog.create
