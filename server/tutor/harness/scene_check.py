@@ -7,9 +7,6 @@ from typing import Any
 
 from learnharness_protocol import (
     AddNode,
-    ConnectSignal,
-    DisconnectSignal,
-    RemoveNode,
     SceneChange,
     SceneContext,
     SceneEdit,
@@ -19,7 +16,8 @@ from learnharness_protocol.scenes import MAX_SCENE_CHANGES
 from pydantic import TypeAdapter, ValidationError
 
 from .errors import HarnessRejected
-from .scene_code import check_code_uses_scene, check_loaded_files, inside
+from .scene_code import check_code_uses_scene, check_loaded_files
+from .scene_replay import node_path, replay_problem
 
 _FIELDS = {
     "add_node": ("parent", "name", "type"),
@@ -29,24 +27,6 @@ _FIELDS = {
     "disconnect": ("signal", "from", "to", "method"),
 }
 _RENAMED = {"from": "from_node", "to": "to_node"}
-# Signals of common nodes: a wrong name would only show up as an error in Godot.
-_COMMON = {"ready", "tree_entered", "tree_exited", "visibility_changed"}
-_AREA = {"body_entered", "body_exited", "area_entered", "area_exited", "input_event"}
-_AREA |= {"mouse_entered", "mouse_exited"}
-_BUTTON = {"pressed", "toggled", "button_down", "button_up", "mouse_entered", "mouse_exited"}
-SIGNALS: dict[str, set[str]] = {
-    "Timer": {"timeout"},
-    "Button": _BUTTON,
-    "CheckBox": _BUTTON,
-    "Area2D": _AREA,
-    "Area3D": _AREA,
-    "VisibleOnScreenNotifier2D": {"screen_entered", "screen_exited"},
-    "AnimationPlayer": {"animation_finished", "animation_started"},
-    "AnimatedSprite2D": {"animation_finished", "animation_looped", "frame_changed"},
-    "LineEdit": {"text_changed", "text_submitted"},
-    "AudioStreamPlayer": {"finished"},
-    "AudioStreamPlayer2D": {"finished"},
-}
 _ADAPTER: TypeAdapter[SceneChange] = TypeAdapter(SceneChange)
 
 
@@ -70,58 +50,9 @@ def parse_scene_changes(items: Any) -> list[SceneChange]:
     return changes
 
 
-def _method_defined(code: str, method: str) -> bool:
-    return re.search(rf"^\s*func\s+{re.escape(method)}\s*\(", code, re.MULTILINE) is not None
-
-
 def check_scene_changes(scene: SceneContext, changes: list[SceneChange], code: str) -> str | None:
     """Plays the changes through on the node list; a reason if one does not fit."""
-    types = {node.path: node.type for node in scene.nodes}
-    instances = {node.path for node in scene.nodes if node.instance}
-    shapes = {node.path: node.properties for node in scene.nodes}
-    links = {(c.signal, c.from_node, c.to_node, c.method) for c in scene.connections}
-    for change in changes:
-        if isinstance(change, AddNode):
-            path = change.name if change.parent == "." else f"{change.parent}/{change.name}"
-            if change.parent not in types:
-                return f"Elternknoten {change.parent} gibt es nicht"
-            if change.parent in instances:
-                return f"In die Instanz {change.parent} kommen keine neuen Knoten"
-            if path in types:
-                return f"Knoten {path} gibt es schon"
-            types[path] = change.type
-        elif isinstance(change, SetProperty):
-            if change.node not in types:
-                return f"Knoten {change.node} gibt es nicht"
-            if change.property == "shape" and "shape" in shapes.get(change.node, {}):
-                return f"Knoten {change.node} hat schon eine Form; die bleibt unverändert"
-        elif isinstance(change, RemoveNode):
-            if change.node not in types or inside(scene.script_node, change.node):
-                return f"Knoten {change.node} darf nicht entfernt werden"
-            types = {p: t for p, t in types.items() if not inside(p, change.node)}
-            links = {
-                link for link in links if not any(inside(end, change.node) for end in link[1:3])
-            }
-        else:
-            key = (change.signal, change.from_node, change.to_node, change.method)
-            if isinstance(change, DisconnectSignal):
-                if key not in links:
-                    return "Diese Signalverbindung gibt es nicht"
-                links.discard(key)
-                continue
-            assert isinstance(change, ConnectSignal)
-            for end in (change.from_node, change.to_node):
-                if end not in types:
-                    return f"Knoten {end} gibt es nicht"
-            known = SIGNALS.get(types[change.from_node])
-            if known is not None and change.signal not in known | _COMMON:
-                return f"{types[change.from_node]} hat kein Signal {change.signal}"
-            if key in links:
-                return "Signal ist schon verbunden"
-            if change.to_node == scene.script_node and not _method_defined(code, change.method):
-                return f"func {change.method}() fehlt im Code"
-            links.add(key)
-    return _new_nodes_work(changes, code)
+    return replay_problem(scene, changes, code) or _new_nodes_work(changes, code)
 
 
 def _new_nodes_work(changes: list[SceneChange], code: str) -> str | None:
@@ -134,7 +65,7 @@ def _new_nodes_work(changes: list[SceneChange], code: str) -> str | None:
     for change in changes:
         if not isinstance(change, AddNode):
             continue
-        path = change.name if change.parent == "." else f"{change.parent}/{change.name}"
+        path = node_path(change)
         if change.type == "Timer":
             started = re.search(rf"\b{re.escape(change.name)}\.start\(", code) is not None
             if values.get((path, "autostart")) != "true" and not started:

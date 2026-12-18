@@ -151,7 +151,7 @@ def check_loaded_files(files: list[str], before: str, after: str) -> str | None:
     return None
 
 
-def _method_defined(code: str, method: str) -> bool:
+def method_defined(code: str, method: str) -> bool:
     return re.search(rf"^\s*func\s+{re.escape(method)}\s*\(", code, re.MULTILINE) is not None
 
 
@@ -172,7 +172,7 @@ def scene_findings(
     if scene is not None:
         root = scene.root_name or "(Wurzel)"
         for link in scene.connections:
-            if link.to_node == scene.script_node and not _method_defined(code, link.method):
+            if link.to_node == scene.script_node and not method_defined(code, link.method):
                 sender = root if link.from_node == "." else link.from_node
                 found.append(
                     (f"Signal {sender}.{link.signal} führt zu {link.method}(), die fehlt", None)
