@@ -17,28 +17,8 @@ from children.models import LearningMission
 
 from .. import harness
 from ..models import ExerciseRecord
-from .tasks import Response, _error, protocol_at_least
-
-_OTHER_FILE = {
-    True: "Das gehört in {file}. Öffne dieses Skript und frag dort noch einmal.",
-    False: (
-        "Das gehört in die Szene {file}. Hänge dort in Godot zuerst ein Skript an (Rechtsklick "
-        "auf den obersten Knoten → Skript anhängen), öffne es hier und frag dort noch einmal."
-    ),
-}
-
-
-# From this protocol version on the app reads "file" and opens or creates the script itself.
-_FILE_IN_ERRORS = (1, 14)
-
-
-def _redirect(message: StudentMessage, code: str, text: str, file: str | None) -> ErrorMessage:
-    """The wish belongs in another script: the app opens it, or creates it first.
-
-    Older apps reject unknown fields, so they get only the text and the old code."""
-    if not protocol_at_least(message, _FILE_IN_ERRORS):
-        return ErrorMessage(code="open_other_file", message_for_child=text)
-    return ErrorMessage(code=code, message_for_child=text, file=file)
+from .file_redirects import other_file_redirect
+from .tasks import Response, _error
 
 
 class TutorMissions:
@@ -59,32 +39,10 @@ class TutorMissions:
                 "Baustein für <projekt> mit einem dieser Themen: " + ", ".join(topics)
             )
 
-        godot = message.language == "gdscript"
-
         def build(data: dict[str, Any]) -> tuple[Mission | ErrorMessage, str]:
-            if godot:
-                other = harness.check_open_file(
-                    data.get("open_file"), message.project_files, message.file
-                )
-                if other:
-                    script = other.endswith(".gd")
-                    text = _OTHER_FILE[script].format(file=other)
-                    # A scene without a script cannot be opened here: the child attaches one.
-                    return _redirect(
-                        message, "open_other_file", text, other if script else None
-                    ), ""
-            else:
-                module = harness.check_python_open_file(
-                    data.get("open_file"), message.project_files, message.file
-                )
-                if module:
-                    path, exists = module
-                    if exists:
-                        text = harness.OTHER_PYTHON_FILE.format(file=path)
-                        return _redirect(message, "open_other_file", text, path), ""
-                    # The app creates the file itself; the text is for older apps.
-                    text = harness.NEW_PYTHON_FILE.format(file=path)
-                    return _redirect(message, "create_file", text, path), ""
+            redirect = other_file_redirect(message, data.get("open_file"))
+            if redirect is not None:
+                return redirect, ""
             try_title = (
                 "Starte dein Programm"
                 if message.language == "python"

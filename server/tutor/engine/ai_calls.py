@@ -15,6 +15,7 @@ from learnharness_protocol import LearningResponse, Mission, ReviewResult, Stude
 from .. import harness
 from ..models import AiCall, ProjectDigest
 from ..providers import Message, Provider, ProviderError, parse_json
+from .digests import ProjectDigests
 
 LOG = logging.getLogger(__name__)
 
@@ -31,7 +32,7 @@ def _delivered(result: Any) -> str:
     return ""
 
 
-class AiCalls:
+class AiCalls(ProjectDigests):
     """Every AI call goes through here."""
 
     def _rate_limited(self) -> bool:
@@ -62,32 +63,6 @@ class AiCalls:
             AiCall.objects.filter(created_at__lt=limit).delete()
             # Made again when needed; the child's idea is not kept longer than the log.
             ProjectDigest.objects.filter(created_at__lt=limit).delete()
-
-    def _description_for_ai(self, intent: str, message: StudentMessage) -> dict[str, Any]:
-        """The project description for the system prompt: a long one as its compact version."""
-        description = message.project_description
-        if not description or not harness.needs_digest(intent, description):
-            return {"description": description}
-        key = harness.description_hash(description)
-        stored = ProjectDigest.objects.filter(description_hash=key).first()
-        if stored is not None:
-            return {"description": stored.digest, "digest": True}
-        prompt = "Projektidee des Kindes:\n<projekt>\n{}\n</projekt>".format(
-            description.replace("</projekt>", "</ projekt>")
-        )
-        try:
-            digest, _ = self._call_json(
-                "digest",
-                harness.DIGEST_SYSTEM,
-                [{"role": "user", "content": prompt}],
-                harness.DIGEST_SCHEMA,
-                harness.check_digest,
-            )
-        except (ProviderError, harness.HarnessRejected) as exc:
-            LOG.warning("No digest of the project description: %s", exc)
-            return {"description": description}
-        ProjectDigest.objects.get_or_create(description_hash=key, defaults={"digest": digest})
-        return {"description": digest, "digest": True}
 
     def _call_stream(
         self,
