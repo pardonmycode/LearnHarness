@@ -5,13 +5,11 @@ from __future__ import annotations
 from learnharness_protocol import Mission, MissionStep
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import (
-    QFrame,
     QHBoxLayout,
     QLabel,
     QLineEdit,
     QProgressBar,
     QPushButton,
-    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
@@ -21,6 +19,7 @@ from learnharness_client import design
 from ....texts import T
 from ..exercise_host import ExerciseHost
 from ..learn_agent_panel import card
+from ..panel_frame import panel_column, scroll_frame
 from .choosing import MissionChoosing
 from .step_view import READY, MissionStepView
 from .steps import MissionSteps
@@ -53,11 +52,8 @@ class MissionPanel(MissionChoosing, MissionSteps, MissionStepView, QWidget):
         self._reveal_timer.setInterval(0)
         self._reveal_timer.timeout.connect(self._scroll_to_target)
 
-        content = QWidget()
-        layout = QVBoxLayout(content)
-        left, top, right, bottom = design.PANEL_MARGINS
-        layout.setContentsMargins(left, 0, right, bottom)
-        layout.setSpacing(design.PANEL_SPACING)
+        content, layout = panel_column(top_margin=False)
+        left, top, right, _bottom = design.PANEL_MARGINS
         heading = QLabel(T.MISSION_HEADING)
         heading.setProperty("role", "heading")
         # Leaves the current mission, so it sits above all cards and never scrolls away.
@@ -173,17 +169,7 @@ class MissionPanel(MissionChoosing, MissionSteps, MissionStepView, QWidget):
         layout.addWidget(self.choose_card)
         layout.addWidget(self.mission_card)
         layout.addWidget(self.step_card)
-        layout.addStretch(1)
-
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QFrame.Shape.NoFrame)
-        scroll.setWidget(content)
-        outer = QVBoxLayout(self)
-        outer.setContentsMargins(0, 0, 0, 0)
-        outer.setSpacing(0)
-        outer.addLayout(header)
-        outer.addWidget(scroll)
+        scroll = scroll_frame(self, content, layout, header)
         self._scroll = scroll
         # Qt hands the focus to the first widget when the window opens or a focused button hides.
         # That must be the scroll area: a stray space bar must not leave the mission.

@@ -5,12 +5,10 @@ from __future__ import annotations
 from learnharness_protocol import LearningResponse, ReviewResult
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
-    QFrame,
     QHBoxLayout,
     QLabel,
     QLineEdit,
     QPushButton,
-    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
@@ -23,6 +21,7 @@ from ..exercises.base import code_view
 from ..theme import set_state
 from .exercise_host import ExerciseHost
 from .learn_agent_panel import card
+from .panel_frame import panel_column, scroll_frame
 
 
 class ExplainPanel(QWidget):
@@ -39,10 +38,7 @@ class ExplainPanel(QWidget):
         self._busy = False
         self._streamed = ""
 
-        content = QWidget()
-        layout = QVBoxLayout(content)
-        layout.setContentsMargins(*design.PANEL_MARGINS)
-        layout.setSpacing(design.PANEL_SPACING)
+        content, layout = panel_column()
         heading = QLabel(T.EXPLAIN_HEADING)
         heading.setProperty("role", "heading")
         intro = QLabel(T.EXPLAIN_INTRO)
@@ -98,16 +94,7 @@ class ExplainPanel(QWidget):
         layout.addWidget(self.code_card)
         layout.addWidget(self.questions_card)
         layout.addWidget(self.answer_card)
-        layout.addStretch(1)
-
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QFrame.Shape.NoFrame)
-        scroll.setWidget(content)
-        outer = QVBoxLayout(self)
-        outer.setContentsMargins(0, 0, 0, 0)
-        outer.addWidget(scroll)
-        self._scroll = scroll
+        self._scroll = scroll_frame(self, content, layout)
 
     # Code and questions ----------------------------------------------------------
 

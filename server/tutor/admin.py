@@ -48,7 +48,8 @@ class AiSettingsAdmin(admin.ModelAdmin):
         return False
 
     def changelist_view(self, request: HttpRequest, extra_context: object = None) -> HttpResponse:
-        # Only one row: go straight to it.
+        # Only one row: go straight to it. Django passes extra_context by name, so it stays.
+        del extra_context
         AiSettings.load()
         return HttpResponseRedirect(reverse("admin:tutor_aisettings_change", args=[1]))
 

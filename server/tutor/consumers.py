@@ -59,6 +59,8 @@ class TutorStreamConsumer(WebsocketConsumer):
         self.send(text_data=model.model_dump_json())
 
     def receive(self, text_data: str | None = None, bytes_data: bytes | None = None) -> None:
+        # Channels passes both by name; the app only sends text, binary frames are ignored.
+        del bytes_data
         if self.session is None:
             return
         if not text_data or len(text_data.encode("utf-8")) > MAX_MESSAGE_BYTES:

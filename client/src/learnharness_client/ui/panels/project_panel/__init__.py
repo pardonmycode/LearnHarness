@@ -4,14 +4,11 @@ from __future__ import annotations
 
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
-    QFrame,
     QHBoxLayout,
     QLabel,
     QLineEdit,
     QPlainTextEdit,
     QPushButton,
-    QScrollArea,
-    QVBoxLayout,
     QWidget,
 )
 
@@ -20,6 +17,7 @@ from learnharness_client.domain.project_plan import MAX_ANSWER, ProjectPlan
 
 from ....texts import T
 from ..learn_agent_panel import card
+from ..panel_frame import panel_column, scroll_frame
 from .planning import PanelPlanning
 from .rendering import PanelRendering
 
@@ -41,10 +39,7 @@ class ProjectPanel(PanelPlanning, PanelRendering, QWidget):
         self._asked_description = ""
         self._skipping = ""
 
-        content = QWidget()
-        layout = QVBoxLayout(content)
-        layout.setContentsMargins(*design.PANEL_MARGINS)
-        layout.setSpacing(design.PANEL_SPACING)
+        content, layout = panel_column()
         heading = QLabel(T.PLAN_HEADING)
         heading.setProperty("role", "heading")
         intro = QLabel(T.PLAN_INTRO)
@@ -122,15 +117,7 @@ class ProjectPanel(PanelPlanning, PanelRendering, QWidget):
         layout.addWidget(self.message)
         layout.addWidget(self.suggestion_card)
         layout.addWidget(self.helper_card)
-        layout.addStretch(1)
-
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QFrame.Shape.NoFrame)
-        scroll.setWidget(content)
-        outer = QVBoxLayout(self)
-        outer.setContentsMargins(0, 0, 0, 0)
-        outer.addWidget(scroll)
+        scroll_frame(self, content, layout)
         self.content = content
         self.content.setEnabled(False)
         self._render_all()

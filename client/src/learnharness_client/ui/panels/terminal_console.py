@@ -24,6 +24,9 @@ _NAVIGATION = {
     Qt.Key.Key_Alt,
 }
 
+# How QTextDocument marks the end of a block in characterAt().
+PARAGRAPH_SEPARATOR = "\u2029"
+
 
 class TerminalConsole(QPlainTextEdit):
     line_entered = pyqtSignal(str)
@@ -84,7 +87,7 @@ class TerminalConsole(QPlainTextEdit):
 
     def at_line_start(self) -> bool:
         position = self._input_start.position()
-        return position == 0 or self.document().characterAt(position - 1) == " "
+        return position == 0 or self.document().characterAt(position - 1) == PARAGRAPH_SEPARATOR
 
     def focus_input(self) -> None:
         cursor = self.textCursor()

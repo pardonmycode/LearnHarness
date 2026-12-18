@@ -235,6 +235,7 @@ Erzeugt von `tools/file_lists.py`; bitte nicht von Hand ändern.
 | [diagnostics_panel.py](../client/src/learnharness_client/ui/panels/diagnostics_panel.py) | Technical details kept out of the main child-facing UI. |
 | [exercise_host.py](../client/src/learnharness_client/ui/panels/exercise_host.py) | Shared helper: a place in a panel that shows one exercise at a time. |
 | [explain_panel.py](../client/src/learnharness_client/ui/panels/explain_panel.py) | Interactive code explainer: questions about the selected code plus a check question. |
+| [panel_frame.py](../client/src/learnharness_client/ui/panels/panel_frame.py) | The frame the learning tabs share: a column of cards in a frameless scroll area. |
 | [problems_panel.py](../client/src/learnharness_client/ui/panels/problems_panel.py) | Problems from Godot, Python or server review. |
 | [progress_panel.py](../client/src/learnharness_client/ui/panels/progress_panel.py) | Per-skill progress without scores or rankings. |
 | [terminal_console.py](../client/src/learnharness_client/ui/panels/terminal_console.py) | Text area that behaves like a console: only the current input line can be edited. |

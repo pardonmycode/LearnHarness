@@ -6,13 +6,11 @@ from learnharness_protocol import MAX_LEVEL, MIN_LEVEL, clamp_level
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QComboBox,
-    QFrame,
     QHBoxLayout,
     QLabel,
     QPlainTextEdit,
     QProgressBar,
     QPushButton,
-    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
@@ -20,6 +18,7 @@ from PyQt6.QtWidgets import (
 from learnharness_client import design
 
 from ....texts import T
+from ..panel_frame import panel_column, scroll_frame
 from .cards import card
 from .levels import LEVEL_DESCRIPTIONS, AgentLevels
 from .rounds import AgentRounds
@@ -39,10 +38,7 @@ class LearnAgentPanel(AgentLevels, AgentRounds, QWidget):
         self._online = True
         self._busy = False
 
-        content = QWidget()
-        layout = QVBoxLayout(content)
-        layout.setContentsMargins(*design.PANEL_MARGINS)
-        layout.setSpacing(design.PANEL_SPACING)
+        content, layout = panel_column()
 
         heading = QLabel(T.AGENT_HEADING)
         heading.setProperty("role", "heading")
@@ -120,16 +116,7 @@ class LearnAgentPanel(AgentLevels, AgentRounds, QWidget):
         layout.addWidget(wish_card)
         layout.addWidget(self.feedback)
         layout.addWidget(self.exercise_host)
-        layout.addStretch(1)
-
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QFrame.Shape.NoFrame)
-        scroll.setWidget(content)
-        outer = QVBoxLayout(self)
-        outer.setContentsMargins(0, 0, 0, 0)
-        outer.addWidget(scroll)
-        self._scroll = scroll
+        self._scroll = scroll_frame(self, content, layout)
 
         self.level_choice.currentIndexChanged.connect(self._level_changed)
         self.set_max_unlocked(self.max_unlocked_level)

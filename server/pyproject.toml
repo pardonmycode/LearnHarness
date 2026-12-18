@@ -37,7 +37,7 @@ line-length = 100
 extend-exclude = ["*/migrations/*"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM", "DJ"]
+select = ["E", "F", "I", "UP", "B", "SIM", "DJ", "PGH003", "PGH004"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "learnharness_server.test_settings"
