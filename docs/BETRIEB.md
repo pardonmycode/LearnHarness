@@ -38,6 +38,9 @@ durchs Schulnetz; Caddy mit eigener Zertifizierungsstelle (`tls internal`) reich
   (Standard ein Tag). `/api/v1/health` bleibt ohne Umleitung.
 - **Prüfen:** `python manage.py check --deploy` meldet fehlende Einstellungen; die CI führt es mit
   Produktionswerten aus.
+- **Gerätetoken:** Jeder genehmigte PC darf alle Kinder sehen, umbenennen und ihr Level
+  heben, denn Kinder wechseln die Plätze. Jede solche Änderung steht mit dem Namen des PCs im
+  Verlauf des Kindes. Bei Missbrauch den PC im Admin unter **API-Clients** deaktivieren.
 - **Geräte genehmigen:** Der vierstellige Code im Admin **muss** zu dem am PC passen. Eine
   Anfrage namens „PC 3“ kann jeder stellen, der den Server erreicht.
 

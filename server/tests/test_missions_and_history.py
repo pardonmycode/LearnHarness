@@ -189,7 +189,7 @@ def test_history_page_and_csv(teacher_client: Client) -> None:
     assert export["Content-Type"].startswith("text/csv")
     text = export.content.decode("utf-8-sig")
     lines = text.strip().splitlines()
-    assert lines[0] == "Zeitpunkt;Art;Bezeichnung;Stand"
+    assert lines[0] == "Zeitpunkt;Art;Bezeichnung;Stand;Gerät"
     assert "Schleifen;Noch nicht begonnen" in lines[1]  # oldest first
     assert any("Mission;Doppelsprung;abgeschlossen" in line for line in lines)
 

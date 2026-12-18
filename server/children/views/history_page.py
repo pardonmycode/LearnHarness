@@ -90,7 +90,7 @@ def skill_histories(events: list[ProgressEvent]) -> list[SkillHistory]:
 def child_history(request: HttpRequest, profile_id: str) -> HttpResponse:
     child = get_object_or_404(Child.objects.select_related("group"), pk=profile_id)
     period = Period.from_request(request)
-    events = list(period.filter(child.events.all()))
+    events = list(period.filter(child.events.select_related("device")))
     context = {
         **admin.site.each_context(request),
         "title": f"Verlauf: {child.pseudonym}",
@@ -112,15 +112,19 @@ def child_history_csv(request: HttpRequest, profile_id: str) -> HttpResponse:
     child = get_object_or_404(Child, pk=profile_id)
     period = Period.from_request(request)
     response, writer = csv_response(f"verlauf-{slugify(child.pseudonym) or child.pk}.csv")
-    writer.writerow(["Zeitpunkt", "Art", "Bezeichnung", "Stand"])
-    for event in reversed(list(period.filter(child.events.all()))):  # oldest first
+    writer.writerow(["Zeitpunkt", "Art", "Bezeichnung", "Stand", "Gerät"])
+    events = period.filter(child.events.select_related("device"))
+    for event in reversed(list(events)):  # oldest first
         if event.kind == ProgressEvent.Kind.SKILL:
             state = SkillLevel(event.value).label
         elif event.kind == ProgressEvent.Kind.LEVEL:
             state = f"Level {event.value}"
+        elif event.kind == ProgressEvent.Kind.RENAME:
+            state = "umbenannt"
         else:
             state = "abgeschlossen"
+        device = event.device.name if event.device else ""
         writer.writerow(
-            [local_time(event.recorded_at), event.get_kind_display(), event.label, state]
+            [local_time(event.recorded_at), event.get_kind_display(), event.label, state, device]
         )
     return response

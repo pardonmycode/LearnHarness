@@ -18,6 +18,7 @@ from learnharness_protocol import (
 )
 
 from .common import ExperienceLevel, LearningGroup, SkillLevel, new_profile_id
+from .devices import ApiClient
 from .missions import LearningMission
 
 
@@ -64,6 +65,9 @@ class Child(models.Model):
             ),
         ]
 
+    # The PC whose token made the current change; lands in the history (not a field).
+    changed_by: ApiClient | None = None
+
     def __str__(self) -> str:
         return self.pseudonym
 
@@ -82,7 +86,22 @@ class Child(models.Model):
                 item_id="level",
                 label="Level",
                 value=self.max_level,
+                device=self.changed_by,
             )
+
+    def rename(self, pseudonym: str) -> None:
+        """A new pseudonym from the app; teachers see the old one and the PC in the history."""
+        if pseudonym == self.pseudonym:
+            return
+        ProgressEvent.objects.create(
+            child=self,
+            kind=ProgressEvent.Kind.RENAME,
+            item_id="pseudonym",
+            label=f"{self.pseudonym} → {pseudonym}",
+            value=0,
+            device=self.changed_by,
+        )
+        self.pseudonym = pseudonym
 
     def to_protocol(self) -> ChildProfile:
         return ChildProfile(
@@ -148,7 +167,11 @@ class Child(models.Model):
             child=self,
             kind=ProgressEvent.Kind.MISSION,
             item_id=mission.mission_id,
-            defaults={"label": mission.title, "value": mission.steps.count()},
+            defaults={
+                "label": mission.title,
+                "value": mission.steps.count(),
+                "device": self.changed_by,
+            },
         )
         return created
 
@@ -184,6 +207,7 @@ class ProgressEvent(models.Model):
         SKILL = "skill", "Fähigkeit"
         LEVEL = "level", "Level"
         MISSION = "mission", "Mission"
+        RENAME = "rename", "Umbenannt"
 
     child = models.ForeignKey(
         Child, verbose_name="Kind", related_name="events", on_delete=models.CASCADE
@@ -194,6 +218,15 @@ class ProgressEvent(models.Model):
     # skill: 0–3 (SkillLevel), level: 1–10, mission: number of steps
     value = models.PositiveSmallIntegerField("Wert")
     recorded_at = models.DateTimeField("Zeitpunkt", default=timezone.now, db_index=True)
+    # Which PC made the change through the API; empty for changes in the admin.
+    device = models.ForeignKey(
+        ApiClient,
+        verbose_name="Gerät",
+        related_name="+",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+    )
 
     class Meta:
         verbose_name = "Verlaufseintrag"
@@ -209,4 +242,6 @@ class ProgressEvent(models.Model):
             return f"{self.label}: {SkillLevel(self.value).label}"
         if self.kind == self.Kind.LEVEL:
             return f"Level {self.value}"
+        if self.kind == self.Kind.RENAME:
+            return f"Spitzname: {self.label}"
         return f"Mission „{self.label}“ abgeschlossen"

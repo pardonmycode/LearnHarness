@@ -122,10 +122,10 @@
     <h2 id="lh-all">Alle Einträge</h2>
     {% if events %}
     <table>
-      <thead><tr><th scope="col">Zeitpunkt</th><th scope="col">Art</th><th scope="col">Eintrag</th></tr></thead>
+      <thead><tr><th scope="col">Zeitpunkt</th><th scope="col">Art</th><th scope="col">Eintrag</th><th scope="col">Gerät</th></tr></thead>
       <tbody>
         {% for event in events %}
-          <tr><td>{{ event.recorded_at|date:"d.m.Y H:i" }}</td><td>{{ event.get_kind_display }}</td><td>{{ event.describe }}</td></tr>
+          <tr><td>{{ event.recorded_at|date:"d.m.Y H:i" }}</td><td>{{ event.get_kind_display }}</td><td>{{ event.describe }}</td><td>{{ event.device.name|default:"" }}</td></tr>
         {% endfor %}
       </tbody>
     </table>

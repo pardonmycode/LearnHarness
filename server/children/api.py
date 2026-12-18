@@ -65,8 +65,10 @@ def api_view(methods: set[str], kinds: frozenset[str] = ALL_KINDS) -> Callable[[
     return decorator
 
 
-def _active_child(profile_id: str) -> Child:
-    return Child.objects.select_related("group").get(pk=profile_id, active=True)
+def _active_child(profile_id: str, client: ApiClient) -> Child:
+    child = Child.objects.select_related("group").get(pk=profile_id, active=True)
+    child.changed_by = client
+    return child
 
 
 @api_view({"GET", "POST"})
@@ -89,7 +91,7 @@ def children(request: HttpRequest, client: ApiClient) -> JsonResponse:
             # Idempotent: a client may register the same local profile twice.
             return json_response(existing.to_protocol())
         group = LearningGroup.objects.filter(name=profile.group).first() if profile.group else None
-        child = Child.objects.create(
+        child = Child(
             profile_id=profile.profile_id,
             pseudonym=profile.pseudonym,
             experience_level=profile.experience_level,
@@ -98,16 +100,18 @@ def children(request: HttpRequest, client: ApiClient) -> JsonResponse:
             group=group,
             last_seen_at=timezone.now(),
         )
+        child.changed_by = client
+        child.save(force_insert=True)
     return json_response(child.to_protocol(), 201)
 
 
 @api_view({"GET", "PATCH"})
 def child_detail(request: HttpRequest, client: ApiClient, profile_id: str) -> JsonResponse:
-    child = _active_child(profile_id)
+    child = _active_child(profile_id, client)
     if request.method == "PATCH":
         update = ChildProfileUpdate.model_validate_json(request.body)
         if update.pseudonym is not None:
-            child.pseudonym = update.pseudonym
+            child.rename(update.pseudonym)
         if update.experience_level is not None:
             child.experience_level = update.experience_level
         child.save()
@@ -118,14 +122,14 @@ def child_detail(request: HttpRequest, client: ApiClient, profile_id: str) -> Js
 @api_view({"POST"})
 def child_unlock(request: HttpRequest, client: ApiClient, profile_id: str) -> JsonResponse:
     unlock = LevelUnlock.model_validate_json(request.body)
-    child = _active_child(profile_id)
+    child = _active_child(profile_id, client)
     child.unlock(unlock.level)
     return json_response(child.to_protocol())
 
 
 @api_view({"GET", "PUT"})
 def child_progress(request: HttpRequest, client: ApiClient, profile_id: str) -> JsonResponse:
-    child = _active_child(profile_id)
+    child = _active_child(profile_id, client)
     if request.method == "PUT":
         if client.kind != Kind.LEARNSERVER:
             return error_response(403, "forbidden", "Nur der Lernserver trägt Fortschritt ein.")
@@ -139,7 +143,7 @@ def child_progress(request: HttpRequest, client: ApiClient, profile_id: str) -> 
 @api_view({"GET"})
 def child_missions(request: HttpRequest, client: ApiClient, profile_id: str) -> JsonResponse:
     """Missions assigned to this child's group (or to everyone), without teacher notes."""
-    return json_response(_active_child(profile_id).missions())
+    return json_response(_active_child(profile_id, client).missions())
 
 
 @api_view({"POST"})
@@ -147,8 +151,9 @@ def child_mission_done(
     request: HttpRequest, client: ApiClient, profile_id: str, mission_id: str
 ) -> JsonResponse:
     """Idempotent: the app may report the same finished mission again after being offline."""
-    child = _active_child(profile_id)
-    mission = LearningMission.objects.get(mission_id=mission_id)
+    child = _active_child(profile_id, client)
+    # Only a mission the child can see: active and assigned to its group or to everyone.
+    mission = LearningMission.objects.for_group(child.group).get(mission_id=mission_id)
     child.complete_mission(mission)
     return json_response(child.missions())
 
