@@ -22,7 +22,24 @@ ist in der Gruppe `docker`.
 5. Kinder melden sich mit ihrem Spitznamen an und öffnen ihr Projekt.
 
 Für HTTPS einen Proxy (z. B. Caddy) vor den Server setzen und `DJANGO_SECURE=1` sowie
-`DJANGO_CSRF_TRUSTED_ORIGINS=https://…` setzen.
+`DJANGO_CSRF_TRUSTED_ORIGINS=https://…` setzen. Ohne HTTPS geht der Gerätetoken im Klartext
+durchs Schulnetz; Caddy mit eigener Zertifizierungsstelle (`tls internal`) reicht dafür.
+
+## Absichern, wenn der Server aus dem Internet erreichbar ist
+
+- **Nur über den Proxy oder Tunnel erreichbar machen:** `daphne -b 127.0.0.1` (so steht es in
+  der Vorlage [`learnharness-server.service`](../server/deploy/learnharness-server.service)).
+  Mit `DJANGO_SECURE=1` vertraut der Server dem Kopf `X-Forwarded-Proto`; den darf dann
+  niemand anderes als der Proxy setzen können.
+- **Admin-Anmeldung:** nach 5 falschen Passwörtern ist ein Benutzername 15 Minuten gesperrt.
+  Trotzdem lange Passwörter verwenden. `/admin/`, `/uebersicht/` und `/ki/` am besten nur im
+  Schulnetz oder hinter einer zusätzlichen Anmeldung des Proxys anbieten.
+- **HTTPS erzwingen:** `DJANGO_SSL_REDIRECT=1`, HSTS-Dauer über `DJANGO_HSTS_SECONDS`
+  (Standard ein Tag). `/api/v1/health` bleibt ohne Umleitung.
+- **Prüfen:** `python manage.py check --deploy` meldet fehlende Einstellungen; die CI führt es mit
+  Produktionswerten aus.
+- **Geräte genehmigen:** Der vierstellige Code im Admin **muss** zu dem am PC passen. Eine
+  Anfrage namens „PC 3“ kann jeder stellen, der den Server erreicht.
 
 ## Lokal ausprobieren (SQLite)
 
@@ -158,6 +175,7 @@ Vorlage: [`server/.env.example`](../server/.env.example).
 | `DJANGO_SECRET_KEY` | Langer Zufallswert (Pflicht) |
 | `DJANGO_ALLOWED_HOSTS` | Hostnamen des Servers, z. B. `learnserver,localhost` |
 | `DJANGO_SECURE`, `DJANGO_CSRF_TRUSTED_ORIGINS` | Hinter einem HTTPS-Proxy |
+| `DJANGO_SSL_REDIRECT`, `DJANGO_HSTS_SECONDS` | HTTPS erzwingen (nur mit `DJANGO_SECURE=1`) |
 | `POSTGRES_*` | Datenbank |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `VLLM_API_KEY` | KI-Schlüssel (nur die benötigten) |
 | `CLAUDE_CLI_PATH` | Pfad zum Programm `claude`, nur falls es nicht im `PATH` liegt |

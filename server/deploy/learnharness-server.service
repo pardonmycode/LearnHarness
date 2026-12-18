@@ -13,7 +13,10 @@ EnvironmentFile=%h/.config/learnharness/server-local.env
 Environment=PYTHONUNBUFFERED=1
 ExecStartPre=%h/VENV/bin/python manage.py collectstatic --noinput -v 0
 ExecStartPre=%h/VENV/bin/python manage.py migrate --noinput
-ExecStart=%h/VENV/bin/daphne -b 0.0.0.0 -p 8000 learnharness_server.asgi:application
+# Only reachable from this PC (the SSH tunnel or a proxy forwards to it). For direct access
+# from the school network use -b 0.0.0.0 instead, and never together with DJANGO_SECURE=1.
+# --proxy-headers takes the client address from X-Forwarded-For, which the proxy must set.
+ExecStart=%h/VENV/bin/daphne -b 127.0.0.1 -p 8000 --proxy-headers learnharness_server.asgi:application
 Restart=always
 RestartSec=5
 

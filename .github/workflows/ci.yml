@@ -90,6 +90,16 @@ jobs:
           DJANGO_SETTINGS_MODULE: learnharness_server.test_settings
         run: python manage.py makemigrations --check --dry-run
 
+      - name: Deployment check with production-like settings
+        working-directory: server
+        env:
+          DJANGO_SECRET_KEY: ci-only-${{ github.run_id }}-a-long-random-looking-value-for-the-check
+          DJANGO_SECURE: "1"
+          DJANGO_SSL_REDIRECT: "1"
+          DJANGO_HSTS_SECONDS: "31536000"
+          DJANGO_ALLOWED_HOSTS: learnserver.example
+        run: python manage.py check --deploy --fail-level WARNING
+
       - name: Pytest against PostgreSQL
         working-directory: server
         run: python -m pytest

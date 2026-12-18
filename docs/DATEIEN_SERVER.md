@@ -20,6 +20,7 @@ Erzeugt von `tools/file_lists.py`; bitte nicht von Hand ändern.
 | [auth.py](../server/children/auth.py) | Who is calling the API: the active API client behind a bearer token. |
 | [device_admin.py](../server/children/device_admin.py) | „Wartende Geräte“: PCs that asked for access, approved or rejected with one click. |
 | [device_api.py](../server/children/device_api.py) | A PC asks for access without a token; a teacher approves it under „Wartende Geräte“. |
+| [login_throttle.py](../server/children/login_throttle.py) | Brute-force protection for the staff login (/admin/): after too many wrong passwords for |
 | [__init__.py](../server/children/__init__.py) |  |
 | [apps.py](../server/children/apps.py) |  |
 | [urls.py](../server/children/urls.py) |  |

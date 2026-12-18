@@ -112,6 +112,9 @@ else:
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# Refuses further logins for a user name after too many wrong passwords (children/login_throttle).
+AUTHENTICATION_BACKENDS = ["children.login_throttle.ThrottledModelBackend"]
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
@@ -131,11 +134,21 @@ STORAGES = {
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
 
-# Behind a TLS-terminating proxy (e.g. Caddy or nginx) set DJANGO_SECURE=1.
+# Behind a TLS-terminating proxy (e.g. Caddy or nginx) set DJANGO_SECURE=1. The proxy header is
+# trusted from any sender, so the server must then be reachable only through the proxy
+# (daphne -b 127.0.0.1, see server/deploy/learnharness-server.service).
 if _env_bool("DJANGO_SECURE"):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_HSTS_SECONDS", "86400"))
+    SECURE_SSL_REDIRECT = _env_bool("DJANGO_SSL_REDIRECT")
+    SECURE_REDIRECT_EXEMPT = [r"^api/v1/health$"]  # health checks of the proxy stay on HTTP
+SECURE_CONTENT_TYPE_NOSNIFF = True
+# HSTS for subdomains and the preload list is a decision about the whole domain (often the
+# school's), not about this server.
+SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]
+X_FRAME_OPTIONS = "DENY"
 
 LOGGING = {
     "version": 1,
