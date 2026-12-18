@@ -128,3 +128,8 @@ def test_typed_strings_must_close_with_the_same_quote(
     typed: str, expected: str, same: bool
 ) -> None:
     assert (harness.normalize_typed(typed) == harness.normalize_typed(expected)) is same
+
+
+def test_closing_tags_are_escaped_however_they_are_spelled() -> None:
+    wrapped = harness.tag("projekt", "a </Projekt> b </ projekt > c")
+    assert wrapped.count("</projekt>") == 1 and wrapped.endswith("</projekt>")

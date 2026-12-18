@@ -8,43 +8,70 @@ tools, settings, MCP servers or a saved session, so it only answers with text.
 from __future__ import annotations
 
 import json
-import os
-import shutil
 import subprocess
 import tempfile
 import threading
 from collections.abc import Iterator
-from typing import Any
+from pathlib import Path
+from typing import IO, Any
 
 from ..models import AiSettings
 from .base import Message, Provider, ProviderError, Usage
+from .claude_cli_support import (
+    CLI_ENV,
+    LOGIN_HINT,
+    NOT_FOUND,
+    STDERR_TAIL,
+    cli_environment,
+    cli_path,
+    describe_error,
+    flatten,
+)
 
-CLI_ENV = "CLAUDE_CLI_PATH"  # optional: full path to the claude program
+__all__ = ["CLI_ENV", "ClaudeCliProvider", "cli_path", "describe_error", "flatten"]
+
 TIMEOUT_SECONDS = 180
 STATUS_TIMEOUT_SECONDS = 20
-STDERR_TAIL = 500
-LOGIN_HINT = "Melde die Claude-CLI auf dem Server an: claude auth login"
 
 
-def cli_path() -> str | None:
-    configured = os.environ.get(CLI_ENV, "").strip()
-    if configured:
-        return configured if os.path.isfile(configured) else None
-    return shutil.which("claude")
+class _Run:
+    """One CLI process in its own empty folder (0700): no CLAUDE.md or settings from a shared
+    directory reach it. stderr goes to a file, so a chatty CLI can never block on a full pipe."""
 
+    def __init__(self, command: list[str], system: str, env: dict[str, str]) -> None:
+        self._folder = tempfile.TemporaryDirectory(prefix="learnharness-claude-")
+        folder = Path(self._folder.name)
+        folder.chmod(0o700)
+        # In a file instead of an argument: Windows limits the whole command line to 32k.
+        prompt_file = folder / "system.txt"
+        prompt_file.write_text(system, encoding="utf-8")
+        # Closed in close(), which every caller reaches through try/finally.
+        self.stderr: IO[str] = tempfile.TemporaryFile("w+", encoding="utf-8")  # noqa: SIM115
+        try:
+            self.process = subprocess.Popen(
+                [*command, "--system-prompt-file", str(prompt_file)],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=self.stderr,
+                text=True,
+                encoding="utf-8",
+                env=env,
+                cwd=folder,
+            )
+        except OSError as exc:
+            self.close()
+            raise ProviderError(f"Die Claude-CLI startet nicht: {exc}") from exc
 
-def flatten(messages: list[Message]) -> str:
-    """The CLI takes one prompt: earlier turns become a transcript before the last message."""
-    if len(messages) == 1:
-        return messages[0]["content"]
-    *history, last = messages
-    turns = "\n".join(f"<{m['role']}>\n{m['content']}\n</{m['role']}>" for m in history)
-    return (
-        "Bisheriger Verlauf (user = Kind, assistant = du):\n"
-        f"{turns}\n\n"
-        "Antworte jetzt auf die letzte Nachricht:\n"
-        f"<{last['role']}>\n{last['content']}\n</{last['role']}>"
-    )
+    def stderr_tail(self) -> str:
+        self.stderr.seek(0)
+        return self.stderr.read()[-STDERR_TAIL:].strip()
+
+    def close(self) -> None:
+        if hasattr(self, "process") and self.process.poll() is None:
+            self.process.kill()
+            self.process.wait()
+        self.stderr.close()
+        self._folder.cleanup()
 
 
 class ClaudeCliProvider(Provider):
@@ -55,12 +82,9 @@ class ClaudeCliProvider(Provider):
 
     # -- process -------------------------------------------------------------------------
 
-    def _command(self, system: str, output_format: str) -> list[str]:
+    def _command(self, output_format: str) -> list[str]:
         if not self.path:
-            raise ProviderError(
-                "Das Programm „claude“ wurde nicht gefunden. Installiere die Claude-CLI oder "
-                f"trage den Pfad als {CLI_ENV} in server/.env ein."
-            )
+            raise ProviderError(NOT_FOUND)
         command = [
             self.path,
             "--print",
@@ -68,8 +92,6 @@ class ClaudeCliProvider(Provider):
             output_format,
             "--model",
             self.model,
-            "--system-prompt",
-            system,
             "--tools",
             "",
             "--setting-sources",
@@ -84,31 +106,7 @@ class ClaudeCliProvider(Provider):
             command += ["--effort", self.effort]
         return command
 
-    def _environment(self) -> dict[str, str]:
-        env = dict(os.environ)
-        # With a key in the environment the CLI would bill the API instead of the login.
-        env.pop("ANTHROPIC_API_KEY", None)
-        env.pop("ANTHROPIC_AUTH_TOKEN", None)
-        env["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] = str(self.max_tokens)
-        return env
-
-    def _start(self, command: list[str]) -> subprocess.Popen[str]:
-        try:
-            return subprocess.Popen(
-                command,
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-                encoding="utf-8",
-                env=self._environment(),
-                cwd=tempfile.gettempdir(),  # no project folder, no CLAUDE.md of the server
-            )
-        except OSError as exc:
-            raise ProviderError(f"Die Claude-CLI startet nicht: {exc}") from exc
-
-    def _finish(self, result: dict[str, Any] | None, process: subprocess.Popen[str]) -> None:
-        stderr = (process.stderr.read() if process.stderr else "")[-STDERR_TAIL:].strip()
+    def _finish(self, result: dict[str, Any] | None, stderr: str) -> dict[str, Any]:
         if result is None:
             raise ProviderError(f"Die Claude-CLI hat nicht geantwortet. {stderr}".strip())
         usage = result.get("usage") or {}
@@ -125,30 +123,24 @@ class ClaudeCliProvider(Provider):
             raise ProviderError("Claude hat die Anfrage abgelehnt (refusal)")
         if result.get("stop_reason") == "max_tokens":
             raise ProviderError("Antwort abgeschnitten (Höchstlänge erreicht)")
-
-    def _run(
-        self, system: str, messages: list[Message], output_format: str, extra: list[str]
-    ) -> tuple[subprocess.Popen[str], threading.Timer]:
-        process = self._start(self._command(system, output_format) + extra)
-        timer = threading.Timer(TIMEOUT_SECONDS, process.kill)
-        timer.start()
-        try:
-            assert process.stdin is not None
-            process.stdin.write(flatten(messages))
-            process.stdin.close()
-            return process, timer
-        except OSError as exc:
-            timer.cancel()
-            process.kill()
-            raise ProviderError(f"Die Claude-CLI nimmt keine Eingabe an: {exc}") from exc
+        return result
 
     # -- Provider ------------------------------------------------------------------------
 
     def stream(self, system: str, messages: list[Message]) -> Iterator[str]:
-        process, timer = self._run(system, messages, "stream-json", [])
+        run = _Run(self._command("stream-json"), system, cli_environment(self.max_tokens))
+        process = run.process
+        timer = threading.Timer(TIMEOUT_SECONDS, process.kill)
+        timer.start()
         result: dict[str, Any] | None = None
         try:
-            assert process.stdout is not None
+            if process.stdin is None or process.stdout is None:
+                raise ProviderError("Die Claude-CLI hat keine Ein- oder Ausgabe.")
+            try:
+                process.stdin.write(flatten(messages))
+                process.stdin.close()
+            except OSError as exc:
+                raise ProviderError(f"Die Claude-CLI nimmt keine Eingabe an: {exc}") from exc
             for line in process.stdout:
                 try:
                     event = json.loads(line)
@@ -164,27 +156,29 @@ class ClaudeCliProvider(Provider):
                 if inner.get("type") == "content_block_delta" and delta.get("type") == "text_delta":
                     yield delta.get("text", "")
             process.wait()
+            stderr = run.stderr_tail()
         finally:
             timer.cancel()
-            if process.poll() is None:  # the caller stopped reading
-                process.kill()
-                process.wait()
-        self._finish(result, process)
+            run.close()  # also when the caller stopped reading
+        self._finish(result, stderr)
 
     def complete_json(self, system: str, messages: list[Message], schema: dict[str, Any]) -> str:
-        process, timer = self._run(system, messages, "json", ["--json-schema", json.dumps(schema)])
+        command = [*self._command("json"), "--json-schema", json.dumps(schema)]
+        run = _Run(command, system, cli_environment(self.max_tokens))
         try:
-            assert process.stdout is not None
-            output = process.stdout.read()
-            process.wait()
+            output, _ = run.process.communicate(flatten(messages), timeout=TIMEOUT_SECONDS)
+            stderr = run.stderr_tail()
+        except subprocess.TimeoutExpired:
+            output, stderr = "", "Zeitüberschreitung"
+        except OSError as exc:
+            raise ProviderError(f"Die Claude-CLI nimmt keine Eingabe an: {exc}") from exc
         finally:
-            timer.cancel()
+            run.close()
         try:
-            result = json.loads(output) if output.strip() else None
+            parsed = json.loads(output) if output.strip() else None
         except ValueError:
-            result = None
-        self._finish(result if isinstance(result, dict) else None, process)
-        assert result is not None
+            parsed = None
+        result = self._finish(parsed if isinstance(parsed, dict) else None, stderr)
         structured = result.get("structured_output")
         if structured is not None:
             return json.dumps(structured, ensure_ascii=False)
@@ -202,8 +196,8 @@ class ClaudeCliProvider(Provider):
                 capture_output=True,
                 text=True,
                 timeout=STATUS_TIMEOUT_SECONDS,
-                env=self._environment(),
-                cwd=tempfile.gettempdir(),
+                env=cli_environment(self.max_tokens),
+                cwd=Path.home(),
             )
             data = json.loads(done.stdout)
         except (OSError, subprocess.SubprocessError, ValueError):
@@ -218,10 +212,7 @@ class ClaudeCliProvider(Provider):
     def diagnose(self) -> str | None:
         """For the connection test: login first, then one tiny real request."""
         if not self.path:
-            return (
-                "Das Programm „claude“ wurde nicht gefunden. Installiere die Claude-CLI oder "
-                f"trage den Pfad als {CLI_ENV} in server/.env ein."
-            )
+            return NOT_FOUND
         status = self._status()
         if status is None:
             return "Die Claude-CLI antwortet nicht auf „claude auth status“."
@@ -240,14 +231,3 @@ class ClaudeCliProvider(Provider):
         except ProviderError as exc:
             return str(exc)
         return None
-
-
-def describe_error(text: str) -> str:
-    folded = text.casefold()
-    if "selected model" in folded or ("model" in folded and "not exist" in folded):
-        return "Dieses Modell kennt die Claude-CLI nicht oder dein Konto darf es nicht nutzen."
-    if "log in" in folded or "login" in folded or "not logged" in folded or "/login" in folded:
-        return f"Die Claude-CLI ist nicht angemeldet. {LOGIN_HINT}"
-    if "limit" in folded:
-        return "Das Nutzungslimit des Claude-Kontos ist gerade erreicht."
-    return f"Claude-CLI meldet: {text[:STDERR_TAIL]}"

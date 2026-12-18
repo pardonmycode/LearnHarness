@@ -27,9 +27,7 @@ def description_for_ai(ai: AiClient, intent: str, message: StudentMessage) -> di
     stored = ProjectDigest.objects.filter(description_hash=key).first()
     if stored is not None:
         return {"description": stored.digest, "digest": True}
-    prompt = "Projektidee des Kindes:\n<projekt>\n{}\n</projekt>".format(
-        description.replace("</projekt>", "</ projekt>")
-    )
+    prompt = "Projektidee des Kindes:\n" + harness.tag("projekt", description)
     try:
         digest, _ = ai.call_json(
             "digest",

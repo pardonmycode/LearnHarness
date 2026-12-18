@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import re
+
 
 def tag(name: str, text: str) -> str:
-    # The closing tag inside the child's text must not end the block early.
-    return f"<{name}>\n{text.replace(f'</{name}>', f'</ {name}>')}\n</{name}>"
+    # No closing tag inside the child's text may end the block early, however it is spelled
+    # (</Projekt>, </ projekt >, ...).
+    closing = re.compile(rf"<\s*/\s*{re.escape(name)}", re.IGNORECASE)
+    return f"<{name}>\n{closing.sub(f'</ {name}', text)}\n</{name}>"

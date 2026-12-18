@@ -95,6 +95,7 @@ from .schemas import (
     mission_schema,
 )
 from .stream_guard import REPLACEMENT, StreamGuard, filter_text, looks_like_code
+from .tags import tag
 from .topics import (
     MISSION_TOPIC_GUIDE,
     MISSION_TOPICS,
@@ -108,6 +109,7 @@ from .topics import (
 from .user_prompt import user_prompt
 
 __all__ = [
+    "tag",
     "BASE_RULES",
     "BuiltExercise",
     "EXERCISE_FORMAT_HELP",

@@ -152,4 +152,5 @@ Erzeugt von `tools/file_lists.py`; bitte nicht von Hand ändern.
 | [anthropic_provider.py](../server/tutor/providers/anthropic_provider.py) | Claude through the Anthropic API. |
 | [base.py](../server/tutor/providers/base.py) | Common provider interface and JSON parsing. |
 | [claude_cli_provider.py](../server/tutor/providers/claude_cli_provider.py) | Claude through the Claude Code CLI (``claude -p``), with the login of the computer's user. |
+| [claude_cli_support.py](../server/tutor/providers/claude_cli_support.py) | What the Claude CLI provider needs around the process: path, prompt, environment, errors. |
 | [openai_provider.py](../server/tutor/providers/openai_provider.py) | vLLM and ChatGPT through the OpenAI-compatible API. |
