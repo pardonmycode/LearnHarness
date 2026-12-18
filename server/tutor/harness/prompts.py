@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from typing import Protocol
+
 from learnharness_protocol import MAX_LEVEL, SKILLS, Mission, MissionStep, StudentMessage
 
-from ..models import AiSettings
 from .game_blueprint import game_blueprint
 from .python_layers import MISSION_PYTHON_FILES_NOTE, REVIEW_PYTHON_NOTE
 from .rules import (
@@ -28,9 +29,17 @@ from .scene_prompt import (
 from .topics import MISSION_TOPIC_GUIDE, MISSION_TOPICS, stage_for
 
 
+class PromptSettings(Protocol):
+    """What the prompts need from the AI settings; the model AiSettings has these fields."""
+
+    max_code_lines_in_chat: int
+    max_changed_lines: int
+    teacher_instructions: str
+
+
 def system_prompt(
     intent: str,
-    settings: AiSettings,
+    settings: PromptSettings,
     *,
     learning_level: int | None = None,
     experience_level: int = 0,
